@@ -1,0 +1,574 @@
+"""FastAPI REST routes for VoxTel Multilingual Telecom Speech Assistant."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi.responses import RedirectResponse
+from pydantic import BaseModel, Field
+
+from config.settings import (
+    MODULE_OUTPUT_DIRS,
+    SUPPORTED_LANGUAGES,
+    get_module_output_dir,
+    settings,
+)
+from modules.module2_database_auth.connection import test_mysql_connection
+from modules.module2_database_auth.init_db import init_mysql_database
+from modules.module2_database_auth.repository import repo
+from modules.module1_voice_ai.stt_service import stt_service
+from modules.module1_voice_ai.intent_classifier import train_intent_model
+from modules.module1_voice_ai.retriever import rag_service
+from modules.module1_voice_ai.tts_service import tts_service
+from modules.module1_voice_ai.pipeline import run_voice_pipeline
+from modules.module2_database_auth.auth_service import auth_service
+from modules.module1_voice_ai.world_languages import world_languages
+from modules.module3_emergency_handover.emergency_service import emergency_service
+
+router = APIRouter(prefix="/api")
+
+
+class ChatRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1200)
+    customer_id: int = 1
+    session_id: Optional[str] = None
+    language_hint: Optional[str] = None
+    source: str = "web_speech_api"
+    stt_confidence: float = 0.92
+    skip_tts: bool = False
+    user_name: Optional[str] = None
+
+
+class HandoverUpdateRequest(BaseModel):
+    status: str = Field(..., pattern="^(pending|in_progress|resolved)$")
+    assigned_agent: Optional[str] = None
+    agent_note: Optional[str] = None
+
+
+class ComplaintCreateRequest(BaseModel):
+    customer_id: int = 1
+    category: str = "Network"
+    subject: str = Field(..., min_length=3, max_length=160)
+    description: str = Field(..., min_length=5, max_length=1500)
+    priority: str = "medium"
+
+
+@router.get("/health")
+def health():
+    db_status = test_mysql_connection(include_db=True)
+    return {
+        "status": "ok",
+        "service": "VoxTel Multilingual Speech Assistant",
+        "database": db_status,
+        "llm_configured": settings.llm_configured,
+        "google_oauth_configured": settings.google_oauth_configured,
+        "world_languages_count": world_languages.stats()["total_languages"],
+        "llm_mode": f"openai:{settings.openai_model}" if settings.llm_configured else "grounded_native_nlg",
+        "tts_provider": settings.tts_provider,
+        "languages": SUPPORTED_LANGUAGES,
+    }
+
+
+# --- Authentication & Google OAuth 2.0 (Module 9) ---
+class SignupRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=120)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=6, max_length=128)
+    preferred_language: str = "en-IN"
+    phone_number: Optional[str] = None
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    full_name: Optional[str] = None
+
+
+class DemoLoginRequest(BaseModel):
+    full_name: Optional[str] = None
+    preferred_language: Optional[str] = "en-IN"
+
+
+@router.post("/auth/signup")
+def auth_signup(req: SignupRequest):
+    try:
+        return auth_service.signup(
+            full_name=req.full_name,
+            email=req.email,
+            password=req.password,
+            preferred_language=req.preferred_language,
+            phone_number=req.phone_number,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/auth/login")
+def auth_login(req: LoginRequest):
+    try:
+        return auth_service.login(email=req.email, password=req.password, display_name=req.full_name)
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc))
+
+
+@router.post("/auth/demo")
+def auth_demo(req: Optional[DemoLoginRequest] = None):
+    return auth_service.login_demo_guest(
+        full_name=req.full_name if req else None,
+        preferred_language=req.preferred_language if req else "en-IN",
+    )
+
+
+@router.get("/auth/me")
+def auth_me(authorization: Optional[str] = Header(default=None)):
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+    user = auth_service.get_user_from_token(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return {"user": user}
+
+
+@router.post("/auth/logout")
+def auth_logout(authorization: Optional[str] = Header(default=None)):
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+    auth_service.logout(token)
+    return {"ok": True}
+
+
+@router.get("/auth/google/url")
+def auth_google_url():
+    return auth_service.get_google_auth_url()
+
+
+@router.get("/auth/google/callback")
+async def auth_google_callback(code: str = "", state: str = "", error: str = ""):
+    if error:
+        return RedirectResponse(url=f"/?auth_error={error}")
+    try:
+        result = await auth_service.handle_google_callback(code=code, state=state)
+        return RedirectResponse(url=f"/?oauth_token={result['token']}")
+    except Exception as exc:
+        from urllib.parse import quote_plus
+
+        return RedirectResponse(url=f"/?auth_error={quote_plus(str(exc))}")
+
+
+# --- 7,900+ World Languages Catalog (Module 1) ---
+class LanguageDetectRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=600)
+    language_hint: Optional[str] = None
+
+
+class UITranslateRequest(BaseModel):
+    target_code: str = Field(..., min_length=2, max_length=16)
+    strings: dict = Field(default_factory=dict)
+
+
+@router.post("/languages/detect")
+def languages_detect(req: LanguageDetectRequest):
+    from modules.module1_voice_ai.language_detector import detect_language
+
+    raw = req.text.strip()
+    # Check if the user typed an exact language name or ISO code (e.g. "Tamil", "Hindi", "Swahili", "tam", "swh")
+    wl_direct = world_languages.find_by_code(raw)
+    if not wl_direct and len(raw.split()) <= 2:
+        search_res = world_languages.search(query=raw, limit=5)
+        for item in search_res["items"]:
+            if item["name"].lower() == raw.lower():
+                wl_direct = item
+                break
+    if wl_direct:
+        return {
+            "language_code": wl_direct["code"],
+            "language_name": wl_direct["name"],
+            "confidence": 0.99,
+            "method": "direct_7923_catalog_match",
+            "tier": wl_direct["tier"],
+            "is_code_mixed": False,
+        }
+
+    detected = detect_language(raw, language_hint=req.language_hint if req.language_hint != "auto" else None)
+    wl = world_languages.find_by_code(detected["language_code"])
+    if wl:
+        detected["tier"] = wl["tier"]
+        detected["alpha_3"] = wl["alpha_3"]
+    return detected
+
+
+class LiveTranslateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1200)
+    target_code: str = Field(..., min_length=2, max_length=24)
+    source_code: str = "auto"
+    speak: bool = True
+
+
+@router.post("/translate")
+def live_translate(req: LiveTranslateRequest):
+    from modules.module1_voice_ai.live_translator import perform_live_translation
+
+    res = perform_live_translation(
+        text=req.text,
+        target_code=req.target_code,
+        source_code=req.source_code,
+    )
+    if req.speak and res.get("translated_text"):
+        tts = tts_service.synthesize(
+            text=res["translated_text"],
+            language_code=res["target_code"],
+            trace_id=res["translation_id"],
+        )
+        res["tts"] = tts
+    else:
+        res["tts"] = None
+    return res
+
+
+@router.post("/languages/translate-ui")
+def languages_translate_ui(req: UITranslateRequest):
+    from modules.module1_voice_ai.translator import translate_text
+
+    code = req.target_code.strip()
+    if not req.strings or code.lower().startswith("en"):
+        return {"target_code": code, "translated": False, "strings": req.strings}
+
+    # Join with a rare delimiter so translation runs in ONE fast request
+    keys = list(req.strings.keys())
+    values = [str(req.strings[k]) for k in keys]
+    sep = "\n[[|]]\n"
+    joined = sep.join(values)
+    out_text, did_translate = translate_text(joined, code)
+    if not did_translate:
+        return {"target_code": code, "translated": False, "strings": req.strings}
+    parts = [p.strip() for p in out_text.split("[[|]]")]
+    if len(parts) != len(keys):
+        return {"target_code": code, "translated": False, "strings": req.strings}
+    return {
+        "target_code": code,
+        "translated": True,
+        "strings": dict(zip(keys, parts)),
+    }
+
+
+@router.get("/languages/catalog")
+def languages_catalog(
+    q: str = Query(default=""),
+    tier: int = Query(default=0),
+    limit: int = Query(default=60, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+):
+    return world_languages.search(query=q, tier=tier, limit=limit, offset=offset)
+
+
+@router.get("/languages/stats")
+def languages_stats():
+    return world_languages.stats()
+
+
+# --- Emergency SOS & Humanitarian Help Hub (Module 11) ---
+class EmergencySOSRequest(BaseModel):
+    category: str = "national"
+    message: str = ""
+    language_code: str = "en-IN"
+    reporter_name: str = "Community Member"
+    phone_number: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    user_id: Optional[int] = None
+
+
+class EmergencySpeakRequest(BaseModel):
+    phrase_text: str
+    language_code: str = "en-IN"
+
+
+@router.get("/emergency/directory")
+def emergency_directory():
+    return emergency_service.get_directory()
+
+
+@router.post("/emergency/sos")
+def emergency_sos(req: EmergencySOSRequest):
+    alert = emergency_service.trigger_sos(
+        category=req.category,
+        message=req.message,
+        language_code=req.language_code,
+        reporter_name=req.reporter_name,
+        phone_number=req.phone_number,
+        latitude=req.latitude,
+        longitude=req.longitude,
+        user_id=req.user_id,
+    )
+    return alert
+
+
+@router.post("/emergency/speak")
+def emergency_speak(req: EmergencySpeakRequest):
+    import uuid
+
+    tid = f"sos-{uuid.uuid4().hex[:8]}"
+    return tts_service.synthesize(text=req.phrase_text, language_code=req.language_code, trace_id=tid)
+
+
+# --- Live Location Tracking & Shortest Safe Emergency Route (Module 3) ---
+class EmergencyRouteRequest(BaseModel):
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
+    category: str = "ambulance"
+    travel_mode: str = "driving"
+    dest_lat: Optional[float] = None
+    dest_lon: Optional[float] = None
+    dest_name: Optional[str] = None
+    language_code: str = "en-IN"
+
+
+class LocationTrackRequest(BaseModel):
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
+    accuracy_m: Optional[float] = None
+    user_name: str = "User"
+    note: str = "Live GPS tracking update"
+
+
+@router.get("/emergency/presets")
+def emergency_city_presets():
+    from modules.module3_emergency_handover.routing_service import CITY_PRESETS
+
+    return {"cities": CITY_PRESETS}
+
+
+@router.post("/emergency/route")
+def emergency_route(req: EmergencyRouteRequest):
+    from modules.module3_emergency_handover.routing_service import compute_emergency_route
+
+    return compute_emergency_route(
+        lat=req.lat,
+        lon=req.lon,
+        category=req.category,
+        travel_mode=req.travel_mode,
+        dest_lat=req.dest_lat,
+        dest_lon=req.dest_lon,
+        dest_name=req.dest_name,
+        language_code=req.language_code,
+    )
+
+
+@router.post("/emergency/track")
+def emergency_track(req: LocationTrackRequest):
+    from modules.module3_emergency_handover.routing_service import log_location_ping
+
+    return log_location_ping(
+        lat=req.lat,
+        lon=req.lon,
+        accuracy_m=req.accuracy_m,
+        user_name=req.user_name,
+        note=req.note,
+    )
+
+
+@router.post("/db/init")
+def trigger_db_init():
+    report = init_mysql_database()
+    if report.get("success"):
+        rag_service.build_index()
+        repo.export_snapshot_to_output()
+    return report
+
+
+@router.get("/languages")
+def list_languages():
+    return {"languages": SUPPORTED_LANGUAGES}
+
+
+@router.get("/customers")
+def list_customers():
+    return {
+        "storage_mode": repo.active_storage_mode(),
+        "customers": repo.list_customers(),
+    }
+
+
+@router.get("/customers/{customer_id}/overview")
+def customer_overview(customer_id: int):
+    ctx = repo.get_customer_context(customer_id)
+    if not ctx:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return ctx
+
+
+@router.get("/packages")
+def list_packages(category: Optional[str] = None):
+    return {
+        "storage_mode": repo.active_storage_mode(),
+        "packages": repo.list_packages(category=category),
+    }
+
+
+@router.post("/complaints")
+def create_complaint(req: ComplaintCreateRequest):
+    return repo.create_complaint(
+        customer_id=req.customer_id,
+        category=req.category,
+        subject=req.subject,
+        description=req.description,
+        priority=req.priority,
+    )
+
+
+@router.post("/chat")
+def process_chat(req: ChatRequest):
+    if not req.text.strip():
+        raise HTTPException(status_code=400, detail="Utterance text cannot be empty.")
+    return run_voice_pipeline(
+        raw_text=req.text,
+        customer_id=req.customer_id,
+        session_id=req.session_id,
+        language_hint=req.language_hint if req.language_hint != "auto" else None,
+        source=req.source,
+        stt_confidence=req.stt_confidence,
+        skip_tts=req.skip_tts,
+        user_name=req.user_name,
+    )
+
+
+@router.post("/voice/upload")
+async def upload_voice_audio(
+    file: UploadFile = File(...),
+    customer_id: int = Form(1),
+    session_id: Optional[str] = Form(None),
+    language_hint: Optional[str] = Form(None),
+):
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty audio upload.")
+    stt_res = stt_service.transcribe_audio_bytes(
+        audio_bytes=data,
+        original_filename=file.filename or "recording.webm",
+        language_hint=language_hint,
+    )
+    if not stt_res.get("success") or not stt_res.get("transcript"):
+        return {
+            "transcribed": False,
+            "stt": stt_res,
+            "pipeline": None,
+        }
+    pipeline_res = run_voice_pipeline(
+        raw_text=stt_res["transcript"],
+        customer_id=customer_id,
+        session_id=session_id,
+        language_hint=language_hint if language_hint != "auto" else None,
+        source="openai_whisper",
+        stt_confidence=stt_res.get("stt_confidence", 0.92),
+        audio_filename=stt_res.get("audio_file"),
+    )
+    return {"transcribed": True, "stt": stt_res, "pipeline": pipeline_res}
+
+
+@router.get("/sessions/{session_id}/turns")
+def session_turns(session_id: str):
+    return {"session_id": session_id, "turns": repo.get_session_turns(session_id)}
+
+
+@router.get("/handovers")
+def list_handovers():
+    return {
+        "storage_mode": repo.active_storage_mode(),
+        "tickets": repo.list_handover_tickets(),
+    }
+
+
+@router.patch("/handovers/{ticket_code}")
+def update_handover(ticket_code: str, req: HandoverUpdateRequest):
+    updated = repo.update_handover_ticket(
+        ticket_code=ticket_code,
+        status=req.status,
+        assigned_agent=req.assigned_agent,
+        agent_note=req.agent_note,
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="Handover ticket not found")
+    return updated
+
+
+@router.get("/kb")
+def list_kb():
+    return {"documents": repo.list_kb_documents()}
+
+
+@router.post("/modules/retrain")
+def retrain_modules():
+    intent_metrics = train_intent_model()
+    rag_metrics = rag_service.build_index()
+    snapshot_path = repo.export_snapshot_to_output()
+    return {
+        "intent_model": intent_metrics,
+        "rag_index": rag_metrics,
+        "db_snapshot": snapshot_path,
+    }
+
+
+@router.get("/modules/outputs")
+def list_all_module_outputs():
+    """Return a structured manifest of every module's output/ folder contents."""
+    summary = []
+    for mod_name, out_dir in MODULE_OUTPUT_DIRS.items():
+        out_dir.mkdir(parents=True, exist_ok=True)
+        files = []
+        for p in sorted(out_dir.rglob("*"), key=lambda x: x.stat().st_mtime if x.exists() else 0, reverse=True):
+            if p.is_file():
+                rel = p.relative_to(out_dir).as_posix()
+                files.append(
+                    {
+                        "name": p.name,
+                        "relative_path": rel,
+                        "size_bytes": p.stat().st_size,
+                        "ext": p.suffix.lower(),
+                    }
+                )
+        summary.append(
+            {
+                "module": mod_name,
+                "output_dir": str(out_dir),
+                "file_count": len(files),
+                "files": files[:25],
+            }
+        )
+    return {"modules": summary}
+
+
+@router.get("/modules/outputs/{module_name}/file")
+def read_module_output_file(module_name: str, path: str):
+    """Safely inspect a JSON/SQL/text artifact inside a module's output/ folder."""
+    if module_name not in MODULE_OUTPUT_DIRS:
+        raise HTTPException(status_code=404, detail="Unknown module")
+    base = get_module_output_dir(module_name).resolve()
+    target = (base / path).resolve()
+    if not str(target).startswith(str(base)) or not target.is_file():
+        raise HTTPException(status_code=404, detail="Artifact not found")
+    if target.suffix.lower() in {".json", ".sql", ".txt", ".log", ".md"}:
+        content = target.read_text(encoding="utf-8", errors="replace")
+        parsed = None
+        if target.suffix.lower() == ".json":
+            try:
+                parsed = json.loads(content)
+            except Exception:
+                parsed = None
+        return {
+            "module": module_name,
+            "relative_path": path,
+            "content": content[:20000],
+            "json": parsed,
+        }
+    return {
+        "module": module_name,
+        "relative_path": path,
+        "binary": True,
+        "size_bytes": target.stat().st_size,
+        "message": "Binary artifact (audio/model file).",
+    }

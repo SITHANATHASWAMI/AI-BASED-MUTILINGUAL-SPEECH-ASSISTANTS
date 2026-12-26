@@ -1,0 +1,176 @@
+{
+  "exported_at": "2026-12-26T06:17:26.866591+00:00",
+  "storage_mode": "mysql_live",
+  "counts": {
+    "customers": 5,
+    "service_packages": 5,
+    "kb_documents": 8,
+    "handover_tickets": 5,
+    "users": -1,
+    "emergency_alerts": 3
+  },
+  "customers": [
+    {
+      "customer_id": 1,
+      "account_number": "VX-1001",
+      "full_name": "Aarav Sharma",
+      "phone_number": "+919820112233",
+      "email": "aarav.sharma@example.com",
+      "preferred_language": "hi-IN",
+      "city": "Mumbai",
+      "segment": "Postpaid",
+      "created_at": "2026-12-25T16:24:27"
+    },
+    {
+      "customer_id": 2,
+      "account_number": "VX-1002",
+      "full_name": "Priya Nair",
+      "phone_number": "+919840223344",
+      "email": "priya.nair@example.com",
+      "preferred_language": "ta-IN",
+      "city": "Chennai",
+      "segment": "Postpaid",
+      "created_at": "2026-12-25T16:24:27"
+    },
+    {
+      "customer_id": 3,
+      "account_number": "VX-1003",
+      "full_name": "Karthik Reddy",
+      "phone_number": "+919866334455",
+      "email": "karthik.reddy@example.com",
+      "preferred_language": "te-IN",
+      "city": "Hyderabad",
+      "segment": "Fiber + Mobile",
+      "created_at": "2026-12-25T16:24:27"
+    },
+    {
+      "customer_id": 4,
+      "account_number": "VX-1004",
+      "full_name": "Elena Garcia",
+      "phone_number": "+34612345678",
+      "email": "elena.garcia@example.com",
+      "preferred_language": "es-ES",
+      "city": "Madrid",
+      "segment": "Global Roaming",
+      "created_at": "2026-12-25T16:24:27"
+    },
+    {
+      "customer_id": 5,
+      "account_number": "VX-1005",
+      "full_name": "Rohan Kulkarni",
+      "phone_number": "+919845556677",
+      "email": "rohan.kulkarni@example.com",
+      "preferred_language": "en-IN",
+      "city": "Bengaluru",
+      "segment": "Prepaid",
+      "created_at": "2026-12-25T16:24:27"
+    }
+  ],
+  "service_packages": [
+    {
+      "package_id": 1,
+      "package_code": "PK-BASIC-299",
+      "name": "VoxTel Starter 5G",
+      "category": "Prepaid",
+      "monthly_price": 299.0,
+      "currency": "INR",
+      "data_gb": 42.0,
+      "voice_minutes": "Unlimited",
+      "sms_count": "100/day",
+      "validity_days": 28,
+      "roaming_included": false,
+      "description": "Budget-friendly 5G prepaid pack with 1.5 GB/day high-speed data, unlimited domestic calls, and free hello tunes.",
+      "features_json": [
+        "1.5 GB/day 5G data",
+        "Unlimited local & STD calls",
+        "100 SMS/day",
+        "Free caller tune"
+      ],
+      "is_active": true
+    },
+    {
+      "package_id": 2,
+      "package_code": "PK-PLUS-599",
+      "name": "VoxTel Smart Postpaid 75",
+      "category": "Postpaid",
+      "monthly_price": 599.0,
+      "currency": "INR",
+      "data_gb": 75.0,
+      "voice_minutes": "Unlimited",
+      "sms_count": "100/day",
+      "validity_days": 30,
+      "roaming_included": false,
+      "description": "Popular postpaid plan with 75 GB monthly data, 200 GB data rollover, unlimited calls, and 1 OTT subscription.",
+      "features_json": [
+        "75 GB monthly 5G data",
+        "Up to 200 GB rollover",
+        "Unlimited voice calls",
+        "1 OTT app included"
+      ],
+      "is_active": true
+    },
+    {
+      "package_id": 5,
+      "package_code": "PK-FIBER-799",
+      "name": "VoxTel AirFiber 150 Mbps",
+      "category": "Broadband",
+      "monthly_price": 799.0,
+      "currency": "INR",
+      "data_gb": 3300.0,
+      "voice_minutes": "Unlimited Landline",
+      "sms_count": "N/A",
+      "validity_days": 30,
+      "roaming_included": false,
+      "description": "Home Wi-Fi broadband with 150 Mbps symmetrical speeds, unlimited 3.3 TB fair-usage data, free Wi-Fi 6 router, and landline calling.",
+      "features_json": [
+        "150 Mbps speed",
+        "3.3 TB monthly data",
+        "Free Wi-Fi 6 router",
+        "Same-day installation"
+      ],
+      "is_active": true
+    },
+    {
+      "package_id": 3,
+      "package_code": "PK-PRO-999",
+      "name": "VoxTel Family Max 5G",
+      "category": "Postpaid",
+      "monthly_price": 999.0,
+      "currency": "INR",
+      "data_gb": 150.0,
+      "voice_minutes": "Unlimited",
+      "sms_count": "Unlimited",
+      "validity_days": 30,
+      "roaming_included": true,
+      "description": "Family bundle with 150 GB shared data, 2 free add-on SIMs, unlimited voice/SMS, priority support, and 2 OTT bundles.",
+      "features_json": [
+        "150 GB shared data",
+        "2 free family SIMs",
+        "National roaming free",
+        "2 OTT bundles + Priority Care"
+      ],
+      "is_active": true
+    },
+    {
+      "package_id": 4,
+      "package_code": "PK-ROAM-1499",
+      "name": "VoxTel Global Roam 10D",
+      "category": "Roaming",
+      "monthly_price": 1499.0,
+      "currency": "INR",
+      "data_gb": 10.0,
+      "voice_minutes": "250 mins",
+      "sms_count": "100 SMS",
+      "validity_days": 10,
+      "roaming_included": true,
+      "description": "International roaming pack covering 110+ countries including USA, UK, EU, UAE, and Singapore with 10 GB data and 250 roaming minutes.",
+      "features_json": [
+        "110+ countries covered",
+        "10 GB high-speed data",
+        "250 incoming/outgoing mins",
+        "Zero activation fee"
+      ],
+      "is_active": true
+    }
+  ]
+}

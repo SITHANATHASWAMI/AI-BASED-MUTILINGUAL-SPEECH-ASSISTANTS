@@ -1,0 +1,31 @@
+{
+  "initialized_at": "2026-12-25T10:54:28.863799+00:00",
+  "success": true,
+  "database": "voxtel_telecom",
+  "host": "localhost",
+  "port": 3306,
+  "tables_created": [
+    "customers",
+    "service_packages",
+    "customer_subscriptions",
+    "bills",
+    "complaints",
+    "kb_documents",
+    "conversation_sessions",
+    "conversation_turns",
+    "handover_tickets",
+    "module_outputs",
+    "users",
+    "auth_sessions",
+    "emergency_alerts"
+  ],
+  "rows_seeded_this_run": {
+    "customers": 5,
+    "packages": 5,
+    "subscriptions": 5,
+    "bills": 6,
+    "complaints": 4,
+    "kb_documents": 8
+  },
+  "schema_export": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module2_database_auth\\output\\schema_export.sql"
+}

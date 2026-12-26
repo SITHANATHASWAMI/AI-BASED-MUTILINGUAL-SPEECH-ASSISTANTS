@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-12-26T06:17:26.950286+00:00",
+  "connected": true,
+  "engine": "mysql",
+  "version": "8.0.45",
+  "host": "localhost",
+  "port": 3306,
+  "database": "voxtel_telecom",
+  "mode": "mysql_live",
+  "error": null,
+  "setup_hint": null
+}

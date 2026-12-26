@@ -1,0 +1,69 @@
+"""FastAPI application entry point for VoxTel Multilingual Telecom Speech Assistant."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from api.routes import router as api_router
+from config.settings import BASE_DIR, ensure_output_dirs, get_module_output_dir
+from modules.module2_database_auth.connection import test_mysql_connection
+from modules.module2_database_auth.repository import repo
+from modules.module1_voice_ai.intent_classifier import MODEL_FILENAME, train_intent_model
+from modules.module1_voice_ai.retriever import rag_service
+from modules.module1_voice_ai.world_languages import world_languages
+
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    ensure_output_dirs()
+    test_mysql_connection(include_db=True)
+    # Ensure trained models and initial module output artifacts exist
+    m03_out = get_module_output_dir("module1_voice_ai")
+    if not (m03_out / MODEL_FILENAME).exists():
+        train_intent_model()
+    if not rag_service.index_path.exists():
+        rag_service.build_index()
+    m10_out = get_module_output_dir("module1_voice_ai")
+    if not (m10_out / "world_languages_7923.json").exists():
+        world_languages.export_catalog()
+    repo.export_snapshot_to_output()
+    yield
+
+
+app = FastAPI(
+    title="VoxTel Multilingual Telecom Speech Assistant",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router)
+
+# Serve synthesized TTS audio directly from m06_speech_synthesis/output/audio
+tts_audio_dir = get_module_output_dir("module1_voice_ai") / "audio"
+tts_audio_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/outputs/tts", StaticFiles(directory=str(tts_audio_dir)), name="tts_audio")
+
+# Serve static frontend assets
+app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
+app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
+
+
+@app.get("/")
+def index():
+    return FileResponse(str(FRONTEND_DIR / "index.html"))
