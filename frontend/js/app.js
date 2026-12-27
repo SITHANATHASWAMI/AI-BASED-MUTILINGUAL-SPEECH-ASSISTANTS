@@ -85,6 +85,7 @@
     state.user = user;
     document.getElementById("auth-screen").hidden = true;
     document.getElementById("app-shell").hidden = false;
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     const displayName = (user?.full_name || "Guest").trim();
     document.getElementById("user-name-label").textContent = displayName.split(" ")[0];
@@ -589,10 +590,26 @@
       showAuthError("");
     });
 
+    async function runWithBusy(btn, busyText, fn) {
+      if (!btn || btn.disabled) return;
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = busyText;
+      try {
+        await fn();
+      } catch (err) {
+        showAuthError(err?.message || "Connection error — please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
     fLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
       showAuthError("");
-      try {
+      const btn = document.getElementById("login-submit-btn") || fLogin.querySelector("button[type='submit']");
+      await runWithBusy(btn, "Signing in…", async () => {
         const res = await window.VoxTelAPI.login({
           email: document.getElementById("login-email").value,
           password: document.getElementById("login-password").value,
@@ -601,13 +618,14 @@
         window.VoxTelAPI.setToken(res.token);
         toast(`Welcome, ${res.user.full_name}!`);
         enterApp(res.user);
-      } catch (err) { showAuthError(err.message); }
+      });
     });
 
     fSignup.addEventListener("submit", async (e) => {
       e.preventDefault();
       showAuthError("");
-      try {
+      const btn = document.getElementById("signup-submit-btn") || fSignup.querySelector("button[type='submit']");
+      await runWithBusy(btn, "Creating account…", async () => {
         const res = await window.VoxTelAPI.signup({
           full_name: document.getElementById("signup-name").value,
           email: document.getElementById("signup-email").value,
@@ -618,37 +636,49 @@
         window.VoxTelAPI.setToken(res.token);
         toast(`Account created! Welcome, ${res.user.full_name}!`);
         enterApp(res.user);
-      } catch (err) { showAuthError(err.message); }
+      });
     });
 
-    document.getElementById("google-signin-btn").addEventListener("click", async () => {
+    document.getElementById("google-signin-btn").addEventListener("click", async (e) => {
       showAuthError("");
-      try {
+      const btn = e.currentTarget;
+      await runWithBusy(btn, "Redirecting to Google…", async () => {
         const res = await window.VoxTelAPI.getGoogleUrl();
         if (res.configured && res.url) window.location.href = res.url;
         else showAuthError(res.message || "Google OAuth is not configured.");
-      } catch (err) { showAuthError(err.message); }
+      });
     });
 
-    document.getElementById("demo-guest-btn").addEventListener("click", async () => {
-      const enteredName = document.getElementById("guest-name-input").value.trim();
-      const res = await window.VoxTelAPI.request("/api/auth/demo", {
-        method: "POST",
-        body: JSON.stringify({ full_name: enteredName || undefined }),
+    document.getElementById("demo-guest-btn").addEventListener("click", async (e) => {
+      showAuthError("");
+      const btn = e.currentTarget;
+      await runWithBusy(btn, "Entering demo…", async () => {
+        const enteredName = document.getElementById("guest-name-input").value.trim();
+        const res = await window.VoxTelAPI.request("/api/auth/demo", {
+          method: "POST",
+          body: JSON.stringify({
+            full_name: enteredName || undefined,
+            preferred_language: state.selectedLang !== "auto" ? state.selectedLang : "en-IN",
+          }),
+        });
+        window.VoxTelAPI.setToken(res.token);
+        toast(`Welcome, ${res.user.full_name}!`);
+        enterApp(res.user);
       });
-      window.VoxTelAPI.setToken(res.token);
-      toast(`Welcome, ${res.user.full_name}!`);
-      enterApp(res.user);
     });
 
-    document.getElementById("auth-emergency-jump").addEventListener("click", async () => {
-      const enteredName = document.getElementById("guest-name-input").value.trim();
-      const res = await window.VoxTelAPI.request("/api/auth/demo", {
-        method: "POST",
-        body: JSON.stringify({ full_name: enteredName || "Emergency Caller" }),
+    document.getElementById("auth-emergency-jump").addEventListener("click", async (e) => {
+      showAuthError("");
+      const btn = e.currentTarget;
+      await runWithBusy(btn, "Opening SOS Hub…", async () => {
+        const enteredName = document.getElementById("guest-name-input").value.trim();
+        const res = await window.VoxTelAPI.request("/api/auth/demo", {
+          method: "POST",
+          body: JSON.stringify({ full_name: enteredName || "Emergency Caller" }),
+        });
+        window.VoxTelAPI.setToken(res.token);
+        enterApp(res.user, "emergency");
       });
-      window.VoxTelAPI.setToken(res.token);
-      enterApp(res.user, "emergency");
     });
 
     document.getElementById("logout-btn").addEventListener("click", async () => {

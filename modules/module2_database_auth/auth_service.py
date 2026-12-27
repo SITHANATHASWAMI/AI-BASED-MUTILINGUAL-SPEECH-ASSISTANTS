@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
+import json
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import urlencode
@@ -18,8 +21,41 @@ GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 
-# Ephemeral CSRF state tokens for Google OAuth redirects
-_oauth_states: Dict[str, datetime] = {}
+_SIGNED_TOKEN_PREFIX = "vt1."
+
+
+def _b64url_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(encoded: str) -> bytes:
+    pad = "=" * (-len(encoded) % 4)
+    return base64.urlsafe_b64decode(encoded + pad)
+
+
+def _sign_payload(payload: Dict[str, Any]) -> str:
+    body = _b64url_encode(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    sig = hmac.new(settings.auth_secret_key.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest()
+    return f"{_SIGNED_TOKEN_PREFIX}{body}.{_b64url_encode(sig)}"
+
+
+def _verify_payload(token: str) -> Optional[Dict[str, Any]]:
+    if not token or not token.startswith(_SIGNED_TOKEN_PREFIX):
+        return None
+    try:
+        rest = token[len(_SIGNED_TOKEN_PREFIX) :]
+        body, sig_b64 = rest.split(".", 1)
+        expected = hmac.new(
+            settings.auth_secret_key.encode("utf-8"), body.encode("ascii"), hashlib.sha256
+        ).digest()
+        if not hmac.compare_digest(_b64url_encode(expected), sig_b64):
+            return None
+        data = json.loads(_b64url_decode(body).decode("utf-8"))
+        if not isinstance(data, dict) or data.get("exp", 0) < time.time():
+            return None
+        return data
+    except Exception:
+        return None
 
 
 def hash_password(password: str, salt: Optional[str] = None) -> str:
@@ -89,7 +125,7 @@ class AuthService:
                 "role": "user",
             }
         )
-        token = self._issue_session(user["user_id"])
+        token = self._issue_session(user)
         _log_auth_event("signup", clean_email, "local", {"user_id": user["user_id"]})
         return {"token": token, "user": self._public_user(user)}
 
@@ -103,7 +139,7 @@ class AuthService:
             raise ValueError("Invalid email or password.")
         if display_name and display_name.strip():
             user["full_name"] = display_name.strip()
-        token = self._issue_session(user["user_id"])
+        token = self._issue_session(user)
         _log_auth_event("login", clean_email, "local", {"user_id": user["user_id"]})
         return {"token": token, "user": self._public_user(user)}
 
@@ -126,7 +162,7 @@ class AuthService:
                     "role": "user",
                 }
             )
-        token = self._issue_session(user["user_id"])
+        token = self._issue_session(user)
         _log_auth_event("login_demo", guest_email, "demo", {"user_id": user["user_id"], "name": clean_name})
         return {"token": token, "user": self._public_user(user)}
 
@@ -137,8 +173,14 @@ class AuthService:
                 "url": None,
                 "message": "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env to enable Google Sign-In.",
             }
-        state = secrets.token_urlsafe(20)
-        _oauth_states[state] = datetime.now(timezone.utc) + timedelta(minutes=10)
+        # Stateless HMAC-signed CSRF state works across multiple Vercel serverless instances
+        state = _sign_payload(
+            {
+                "kind": "oauth_state",
+                "nonce": secrets.token_urlsafe(12),
+                "exp": int(time.time()) + 600,
+            }
+        )
         params = {
             "client_id": settings.google_client_id,
             "redirect_uri": settings.google_redirect_uri,
@@ -155,8 +197,8 @@ class AuthService:
         }
 
     async def handle_google_callback(self, code: str, state: str) -> Dict[str, Any]:
-        expiry = _oauth_states.pop(state, None)
-        if not expiry or expiry < datetime.now(timezone.utc):
+        verified_state = _verify_payload(state)
+        if not verified_state or verified_state.get("kind") != "oauth_state":
             raise ValueError("Invalid or expired OAuth state. Please try signing in again.")
 
         async with httpx.AsyncClient(timeout=15.0) as client:
@@ -203,13 +245,17 @@ class AuthService:
                     "role": "user",
                 }
             )
-        token = self._issue_session(user["user_id"])
+        token = self._issue_session(user)
         _log_auth_event("google_login", email, "google", {"user_id": user["user_id"]})
         return {"token": token, "user": self._public_user(user)}
 
     def get_user_from_token(self, token: Optional[str]) -> Optional[Dict[str, Any]]:
         if not token:
             return None
+        # Stateless HMAC-signed token (works reliably across serverless containers without MySQL)
+        signed = _verify_payload(token)
+        if signed and signed.get("kind") == "session" and isinstance(signed.get("user"), dict):
+            return self._public_user(signed["user"])
         sess = repo.get_auth_session(token)
         if not sess:
             return None
@@ -217,14 +263,22 @@ class AuthService:
         return self._public_user(user) if user else None
 
     def logout(self, token: Optional[str]) -> None:
-        if token:
+        if token and not token.startswith(_SIGNED_TOKEN_PREFIX):
             repo.delete_auth_session(token)
 
-    def _issue_session(self, user_id: int) -> str:
-        token = generate_session_token()
-        expires = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
-        repo.create_auth_session(token=token, user_id=user_id, expires_at=expires)
-        return token
+    def _issue_session(self, user: Dict[str, Any]) -> str:
+        if repo.active_storage_mode() == "mysql_live":
+            token = generate_session_token()
+            expires = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
+            repo.create_auth_session(token=token, user_id=user["user_id"], expires_at=expires)
+            return token
+        return _sign_payload(
+            {
+                "kind": "session",
+                "user": self._public_user(user),
+                "exp": int(time.time()) + 7 * 86400,
+            }
+        )
 
     @staticmethod
     def _public_user(user: Dict[str, Any]) -> Dict[str, Any]:
