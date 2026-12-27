@@ -1,0 +1,36 @@
+# Secrets & local files
+.env
+.env.*
+*.pem
+*.key
+
+# VCS / caches / editor
+.git
+.pytest_cache
+__pycache__
+*.pyc
+.venv
+venv
+.vscode
+config/output
+
+# Large presentation decks & tests not needed in serverless bundle
+*.pdf
+*.pptx
+tests
+
+# Runtime generated artifacts (keep pre-trained .joblib, kb_chunks.json, world_languages_7923.json & locales/)
+modules/*/output/audio
+modules/*/output/events
+modules/*/output/location_tracks
+modules/*/output/sos_alerts
+modules/*/output/handover_tickets
+modules/*/output/escalation_decisions
+modules/*/output/transcripts
+modules/*/output/predictions
+modules/*/output/retrievals
+modules/*/output/responses
+modules/*/output/metadata
+modules/*/output/traces
+modules/*/output/translations
+modules/*/output/routes

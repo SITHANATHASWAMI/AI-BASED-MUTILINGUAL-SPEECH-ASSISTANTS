@@ -44,15 +44,15 @@ class WorldLanguagesCatalog:
 
             if alpha2 in TIER_1_ALPHA2:
                 tier = 1
-                tier_label = "Neural Voice + Native NLG"
+                tier_label = "Neural Voice + Gemini LLM"
                 locale = TIER_1_LOCALE_BY_SHORT.get(alpha2, f"{alpha2}")
             elif alpha2 in TIER_2_ALPHA2:
                 tier = 2
-                tier_label = "Auto-Translate + Voice Relay"
+                tier_label = "Gemini LLM + Translate/Voice Relay"
                 locale = alpha2
             else:
                 tier = 3
-                tier_label = "Universal ISO 639-3 Registry"
+                tier_label = "Gemini LLM Universal Translation (ISO 639-3)"
                 locale = alpha3 or name[:3].lower()
 
             items.append(

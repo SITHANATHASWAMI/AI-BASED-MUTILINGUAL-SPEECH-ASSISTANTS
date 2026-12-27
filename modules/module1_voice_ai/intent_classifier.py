@@ -161,7 +161,12 @@ class LanguageIntentService:
             return self._pipeline
         if not self.model_path.exists():
             train_intent_model()
-        self._pipeline = joblib.load(self.model_path)
+        try:
+            self._pipeline = joblib.load(self.model_path)
+        except Exception:
+            # Handle Python / scikit-learn version mismatch across local vs serverless builds
+            train_intent_model()
+            self._pipeline = joblib.load(self.model_path)
         return self._pipeline
 
     def analyze(

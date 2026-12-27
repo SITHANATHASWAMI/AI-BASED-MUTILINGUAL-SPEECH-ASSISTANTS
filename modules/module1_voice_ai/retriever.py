@@ -103,12 +103,15 @@ class RAGRetrieverService:
         if self._vectorizer is not None and self._matrix is not None:
             return
         if self.index_path.exists():
-            data = joblib.load(self.index_path)
-            self._vectorizer = data["vectorizer"]
-            self._matrix = data["matrix"]
-            self._chunks = data["chunks"]
-        else:
-            self.build_index()
+            try:
+                data = joblib.load(self.index_path)
+                self._vectorizer = data["vectorizer"]
+                self._matrix = data["matrix"]
+                self._chunks = data["chunks"]
+                return
+            except Exception:
+                pass
+        self.build_index()
 
     def retrieve(
         self,

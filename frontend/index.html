@@ -244,12 +244,12 @@
         <div id="live-translator-panel" class="translator-shell">
           <div class="tr-header-bar">
             <div>
-              <h1 class="tr-title">Speak in one language. Hear it instantly in another.</h1>
-              <p class="tr-sub">Pick your source &amp; target language (from <strong>7,923 ISO 639-3 languages</strong>), tap the mic or type, and listen to natural neural voice output.</p>
+              <h1 class="tr-title" data-i18n="tr_title">Speak in one language. Hear it instantly in another.</h1>
+              <p class="tr-sub" data-i18n="tr_sub">Pick your source &amp; target language from 7,923 ISO 639-3 languages powered by Gemini LLM, tap the mic or type, and listen to natural voice output.</p>
             </div>
             <label class="tr-autospeak-toggle">
               <input type="checkbox" id="tr-autospeak-chk" checked />
-              <span>🔊 Auto-Speak Target</span>
+              <span data-i18n="tr_autospeak">🔊 Auto-Speak Target</span>
             </label>
           </div>
 
@@ -288,7 +288,7 @@
                 <span id="tr-source-detected" class="tr-detected-badge" hidden></span>
               </div>
 
-              <textarea id="tr-source-input" class="tr-textarea" rows="4" placeholder="Tap the mic button below and speak, or type here in any language…"></textarea>
+              <textarea id="tr-source-input" class="tr-textarea" rows="4" data-i18n-ph="tr_source_ph" placeholder="Tap the mic button below and speak, or type here in any language…"></textarea>
 
               <div class="tr-card-actions">
                 <button type="button" id="tr-mic-btn" class="tr-mic-btn" aria-pressed="false">
@@ -297,11 +297,11 @@
                     <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                     <line x1="12" x2="12" y1="19" y2="22"/>
                   </svg>
-                  <span id="tr-mic-label">Speak Source Language</span>
+                  <span id="tr-mic-label" data-i18n="tr_speak_src">Speak Source Language</span>
                 </button>
                 <div class="tr-right-btns">
-                  <button type="button" id="tr-clear-btn" class="btn-secondary btn-sm">Clear</button>
-                  <button type="button" id="tr-go-btn" class="btn-primary">Translate →</button>
+                  <button type="button" id="tr-clear-btn" class="btn-secondary btn-sm" data-i18n="tr_clear">Clear</button>
+                  <button type="button" id="tr-go-btn" class="btn-primary" data-i18n="tr_translate_btn">Translate →</button>
                 </div>
               </div>
             </div>
@@ -345,15 +345,15 @@
               </div>
 
               <div id="tr-target-output" class="tr-output-box" aria-live="polite">
-                <span class="tr-placeholder">Your translated text &amp; voice output will appear here instantly…</span>
+                <span class="tr-placeholder" data-i18n="tr_output_ph">Your translated text &amp; voice output will appear here instantly…</span>
               </div>
 
               <div class="tr-card-actions">
-                <button type="button" id="tr-speak-target-btn" class="tr-speak-btn" disabled>
+                <button type="button" id="tr-speak-target-btn" class="tr-speak-btn" disabled data-i18n="tr_speak_out">
                   🔊 Speak Translation
                 </button>
                 <div class="tr-right-btns">
-                  <button type="button" id="tr-copy-btn" class="btn-secondary btn-sm" disabled>Copy</button>
+                  <button type="button" id="tr-copy-btn" class="btn-secondary btn-sm" disabled data-i18n="tr_copy">Copy</button>
                 </div>
               </div>
             </div>
@@ -373,8 +373,8 @@
           <!-- LIVE BILINGUAL CONVERSATION LOG -->
           <div id="tr-history-card" class="surface-card tr-history-card" hidden>
             <div class="card-title-row" style="margin-bottom:8px;">
-              <h2>Live Translation History</h2>
-              <button type="button" id="tr-clear-history" class="btn-secondary btn-sm">Clear Log</button>
+              <h2 data-i18n="tr_history_title">Live Translation History</h2>
+              <button type="button" id="tr-clear-history" class="btn-secondary btn-sm" data-i18n="tr_clear">Clear Log</button>
             </div>
             <div id="tr-history-list" class="tr-history-list"></div>
           </div>

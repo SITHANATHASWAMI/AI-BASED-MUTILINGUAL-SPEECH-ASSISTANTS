@@ -64,9 +64,11 @@ def health():
         "service": "VoxTel Multilingual Speech Assistant",
         "database": db_status,
         "llm_configured": settings.llm_configured,
+        "gemini_configured": settings.gemini_configured,
         "google_oauth_configured": settings.google_oauth_configured,
         "world_languages_count": world_languages.stats()["total_languages"],
-        "llm_mode": f"openai:{settings.openai_model}" if settings.llm_configured else "grounded_native_nlg",
+        "llm_mode": settings.llm_provider_label,
+        "translation_engine": settings.translation_engine_label,
         "tts_provider": settings.tts_provider,
         "languages": SUPPORTED_LANGUAGES,
     }
@@ -167,8 +169,76 @@ class LanguageDetectRequest(BaseModel):
 
 
 class UITranslateRequest(BaseModel):
-    target_code: str = Field(..., min_length=2, max_length=16)
+    target_code: str = Field(..., min_length=2, max_length=24)
     strings: dict = Field(default_factory=dict)
+    force_refresh: bool = False
+
+
+@router.get("/languages/detect-browser")
+def languages_detect_browser(accept_language: Optional[str] = Header(default=None)):
+    """Auto-detect preferred language from HTTP Accept-Language header (pattern from NiceGUI discussion #5840)."""
+    candidates = []
+    if accept_language:
+        for raw_item in accept_language.split(","):
+            parts = raw_item.strip().split(";")
+            tag = parts[0].strip()
+            if not tag or tag == "*":
+                continue
+            q = 1.0
+            for p in parts[1:]:
+                p = p.strip()
+                if p.startswith("q="):
+                    try:
+                        q = float(p[2:])
+                    except ValueError:
+                        q = 0.5
+            candidates.append((q, tag))
+        candidates.sort(key=lambda x: x[0], reverse=True)
+
+    for _, tag in candidates:
+        # Exact locale match in Tier-1 supported languages first
+        for loc, meta in SUPPORTED_LANGUAGES.items():
+            if loc.lower() == tag.lower():
+                return {
+                    "language_code": loc,
+                    "language_name": meta["name"],
+                    "source_tag": tag,
+                    "method": "accept_language_header",
+                }
+        # Short prefix match against Tier-1, then 7,923 ISO 639-3 catalog
+        short = tag.split("-")[0].lower()
+        for loc, meta in SUPPORTED_LANGUAGES.items():
+            if meta["short"].lower() == short:
+                return {
+                    "language_code": loc,
+                    "language_name": meta["name"],
+                    "source_tag": tag,
+                    "method": "accept_language_header",
+                }
+        wl = world_languages.find_by_code(short)
+        if wl:
+            return {
+                "language_code": wl["code"],
+                "language_name": wl["name"],
+                "alpha_3": wl.get("alpha_3", ""),
+                "source_tag": tag,
+                "method": "accept_language_header",
+            }
+
+    return {
+        "language_code": "en-IN",
+        "language_name": SUPPORTED_LANGUAGES["en-IN"]["name"],
+        "source_tag": "",
+        "method": "default_fallback",
+    }
+
+
+@router.get("/languages/locales")
+def languages_cached_locales():
+    """List persistent UI locale JSON bundles cached on disk."""
+    from modules.module1_voice_ai.translator import list_cached_locales
+
+    return {"locales": list_cached_locales()}
 
 
 @router.post("/languages/detect")
@@ -232,28 +302,13 @@ def live_translate(req: LiveTranslateRequest):
 
 @router.post("/languages/translate-ui")
 def languages_translate_ui(req: UITranslateRequest):
-    from modules.module1_voice_ai.translator import translate_text
+    from modules.module1_voice_ai.translator import translate_ui_bundle
 
-    code = req.target_code.strip()
-    if not req.strings or code.lower().startswith("en"):
-        return {"target_code": code, "translated": False, "strings": req.strings}
-
-    # Join with a rare delimiter so translation runs in ONE fast request
-    keys = list(req.strings.keys())
-    values = [str(req.strings[k]) for k in keys]
-    sep = "\n[[|]]\n"
-    joined = sep.join(values)
-    out_text, did_translate = translate_text(joined, code)
-    if not did_translate:
-        return {"target_code": code, "translated": False, "strings": req.strings}
-    parts = [p.strip() for p in out_text.split("[[|]]")]
-    if len(parts) != len(keys):
-        return {"target_code": code, "translated": False, "strings": req.strings}
-    return {
-        "target_code": code,
-        "translated": True,
-        "strings": dict(zip(keys, parts)),
-    }
+    return translate_ui_bundle(
+        strings=req.strings,
+        target_code=req.target_code.strip(),
+        force_refresh=req.force_refresh,
+    )
 
 
 @router.get("/languages/catalog")

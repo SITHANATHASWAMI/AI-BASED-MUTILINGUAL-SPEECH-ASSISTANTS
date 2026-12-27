@@ -58,6 +58,18 @@ window.VoxTelSiteI18n = (() => {
       agents_title: "Human-Agent Handover Console",
       modules_title: "3 Clean Core Modules & Output Folders",
       switch_toast: "Language changed to",
+      page_title: "VoxTel Global — 7,923 Languages LLM Voice Translator & Emergency Help",
+      tr_title: "Speak in one language. Hear it instantly in another.",
+      tr_sub: "Pick your source & target language from 7,923 ISO 639-3 languages powered by Gemini LLM, tap the mic or type, and listen to natural voice output.",
+      tr_autospeak: "🔊 Auto-Speak Target",
+      tr_source_ph: "Tap the mic button below and speak, or type here in any language…",
+      tr_output_ph: "Your translated text & voice output will appear here instantly…",
+      tr_speak_src: "Speak Source Language",
+      tr_clear: "Clear",
+      tr_translate_btn: "Translate →",
+      tr_speak_out: "🔊 Speak Translation",
+      tr_copy: "Copy",
+      tr_history_title: "Live Translation History",
     },
     "hi-IN": {
       detect_banner_title: "चरण 1 · अपनी भाषा पहचानने के लिए बोलें या लिखें",
@@ -449,58 +461,96 @@ window.VoxTelSiteI18n = (() => {
     catch (_) {}
   }
 
+  let activeBundle = DICT["en-IN"];
+
+  function syncUrlLang(code) {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("oauth_token") || url.searchParams.has("auth_error")) return;
+      if (code && code !== "auto") url.searchParams.set("lang", code);
+      else url.searchParams.delete("lang");
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    } catch (_) {}
+  }
+
   function applyBundle(bundle, code) {
+    activeBundle = { ...DICT["en-IN"], ...(bundle || {}) };
     const short = (code || "en").split("-")[0].toLowerCase();
     document.documentElement.lang = short;
     document.documentElement.dir = RTL_PREFIXES.includes(short) ? "rtl" : "ltr";
+    if (activeBundle.page_title) document.title = activeBundle.page_title;
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
-      if (bundle[k]) el.textContent = bundle[k];
+      if (activeBundle[k]) el.textContent = activeBundle[k];
     });
     document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
       const k = el.getAttribute("data-i18n-ph");
-      if (bundle[k]) el.setAttribute("placeholder", bundle[k]);
+      if (activeBundle[k]) el.setAttribute("placeholder", activeBundle[k]);
     });
   }
 
-  async function applyLanguage(code, displayName) {
+  function getString(key, fallback = "") {
+    return activeBundle[key] || DICT["en-IN"][key] || fallback;
+  }
+
+  async function detectBrowserLanguage() {
+    // 1. Server-side HTTP Accept-Language header detection (pattern from NiceGUI discussion #5840)
+    try {
+      const res = await window.VoxTelAPI.request("/api/languages/detect-browser");
+      if (res?.language_code) return res;
+    } catch (_) {}
+    // 2. Client navigator.languages fallback
+    const navTag = (navigator.languages && navigator.languages[0]) || navigator.language || "en-IN";
+    return { language_code: navTag, language_name: navTag, method: "navigator_language" };
+  }
+
+  async function applyLanguage(code, displayName, opts = {}) {
     const normalized = code || "en-IN";
     const short = normalized.split("-")[0].toLowerCase();
+    const shouldSyncUrl = opts.syncUrl !== false;
 
-    // Direct instant Tier-1 dictionary lookup
+    // Direct instant Tier-1 dictionary lookup (only skip live LLM when dictionary covers full key set)
     const exactMatch = DICT[normalized] || Object.entries(DICT).find(([k]) => k.startsWith(short + "-"))?.[1];
-    if (exactMatch) {
+    if (exactMatch && !opts.forceLlm) {
       applyBundle(exactMatch, normalized);
       saveLang(normalized, displayName || normalized);
+      if (shouldSyncUrl) syncUrlLang(normalized);
       return { translated: true, source: "native_dict", strings: exactMatch };
     }
 
-    if (cache[normalized]) {
+    if (cache[normalized] && !opts.forceLlm) {
       applyBundle(cache[normalized], normalized);
       saveLang(normalized, displayName || normalized);
+      if (shouldSyncUrl) syncUrlLang(normalized);
       return { translated: true, source: "cache", strings: cache[normalized] };
     }
 
-    // Fallback to live backend translation for ALL other Tier-2 / 7,923 languages
+    // Fallback to Gemini LLM structured UI translation + persistent server locale JSON cache (all 7,923 languages)
     try {
       const res = await window.VoxTelAPI.request("/api/languages/translate-ui", {
         method: "POST",
-        body: JSON.stringify({ target_code: normalized, strings: DICT["en-IN"] }),
+        body: JSON.stringify({
+          target_code: normalized,
+          strings: DICT["en-IN"],
+          force_refresh: Boolean(opts.forceLlm),
+        }),
       });
       if (res.translated && res.strings) {
         cache[normalized] = res.strings;
         applyBundle(res.strings, normalized);
         saveLang(normalized, displayName || normalized);
-        return { translated: true, source: "live_translate", strings: res.strings };
+        if (shouldSyncUrl) syncUrlLang(normalized);
+        return { translated: true, source: res.engine || "live_translate", cached: res.cached, strings: res.strings };
       }
     } catch (_) {}
 
     // Keep clean English UI while setting ISO 639-3 code on document & assistant
     applyBundle(DICT["en-IN"], normalized);
     saveLang(normalized, displayName || normalized);
+    if (shouldSyncUrl) syncUrlLang(normalized);
     return { translated: false, source: "english_fallback", strings: DICT["en-IN"] };
   }
 
-  return { DICT, applyLanguage, getSavedLang, saveLang };
+  return { DICT, applyLanguage, getSavedLang, saveLang, getString, detectBrowserLanguage, syncUrlLang };
 })();

@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from config.settings import settings, write_module_output
+from config.settings import IS_SERVERLESS, settings, write_module_output
 
 _engine: Optional[Engine] = None
 _SessionLocal: Optional[sessionmaker] = None
@@ -20,6 +20,28 @@ _mysql_available: bool = False
 def test_mysql_connection(include_db: bool = True) -> Dict[str, Any]:
     """Probe MySQL connectivity without masking credential or server errors."""
     global _last_error, _mysql_available
+    if (
+        IS_SERVERLESS
+        and settings.allow_unconnected_demo
+        and settings.mysql_host in {"localhost", "127.0.0.1", ""}
+    ):
+        _mysql_available = False
+        _last_error = "Localhost MySQL is unavailable on serverless runtime; running in demo_memory mode."
+        status = {
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "connected": False,
+            "engine": "mysql",
+            "version": None,
+            "host": settings.mysql_host,
+            "port": settings.mysql_port,
+            "database": settings.mysql_database,
+            "mode": "demo_memory",
+            "error": _last_error,
+            "setup_hint": "Set MYSQL_HOST/MYSQL_USER/MYSQL_PASSWORD/MYSQL_DATABASE in Vercel env vars for live MySQL.",
+        }
+        write_module_output("module2_database_auth", "db_health.json", status)
+        return status
+
     url = settings.mysql_url if include_db else settings.mysql_server_url
     try:
         probe_engine = create_engine(

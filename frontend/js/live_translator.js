@@ -68,7 +68,9 @@ window.VoxTelLiveTranslator = (() => {
       lastResult = res;
       outEl.textContent = res.translated_text || text;
       engBadge.hidden = false;
-      engBadge.textContent = `✓ ${res.target_name} · ${res.tts?.provider || "TTS"}`;
+      const isoTag = res.alpha_3 ? ` (${res.alpha_3})` : "";
+      const engLabel = (res.engine || "LLM").replace(/^cache:/, "Cached · ");
+      engBadge.textContent = `✓ ${res.target_name}${isoTag} · ${engLabel} · ${res.tts?.provider || "TTS"}`;
       speakBtn.disabled = false;
       copyBtn.disabled = false;
 
@@ -208,9 +210,10 @@ window.VoxTelLiveTranslator = (() => {
       } catch (_) {}
     });
 
+    // Also allow clicking any 7,923-language card label via live_translator fallback message
     document.getElementById("tr-clear-btn")?.addEventListener("click", () => {
       srcInput.value = "";
-      document.getElementById("tr-target-output").innerHTML = `<span class="tr-placeholder">Your translated text &amp; voice output will appear here instantly…</span>`;
+      document.getElementById("tr-target-output").innerHTML = `<span class="tr-placeholder">${escapeHtml(window.VoxTelSiteI18n?.getString("tr_output_ph") || "Your translated text & voice output will appear here instantly…")}</span>`;
       document.getElementById("tr-source-detected").hidden = true;
       document.getElementById("tr-engine-badge").hidden = true;
       document.getElementById("tr-speak-target-btn").disabled = true;

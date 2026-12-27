@@ -320,12 +320,12 @@ def run_voice_pipeline(
         "storage_mode": repo.active_storage_mode(),
         "total_latency_ms": total_ms,
         "module_timings_ms": {
-            "module1_voice_ai": t_m02,
-            "module1_voice_ai": t_m03,
-            "module1_voice_ai": t_m04,
-            "module3_emergency_handover": t_m07,
-            "module1_voice_ai": t_m05,
-            "module1_voice_ai": t_m06,
+            "m02_speech_recognition": t_m02,
+            "m03_language_intent": t_m03,
+            "m04_rag_knowledge": t_m04,
+            "m07_handover": t_m07,
+            "m05_response_generator": t_m05,
+            "m06_speech_synthesis": t_m06,
         },
         "input": {
             "raw_text": stt_res["raw_text"],

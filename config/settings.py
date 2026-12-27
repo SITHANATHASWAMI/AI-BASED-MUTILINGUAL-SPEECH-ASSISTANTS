@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Set
 from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
@@ -14,6 +15,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
+IS_SERVERLESS: bool = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
 MODULES_DIR = BASE_DIR / "modules"
 
 MODULE_NAMES = [
@@ -22,10 +24,21 @@ MODULE_NAMES = [
     "module3_emergency_handover",
 ]
 
-MODULE_OUTPUT_DIRS: Dict[str, Path] = {
+REPO_MODULE_OUTPUT_DIRS: Dict[str, Path] = {
     name: MODULES_DIR / name / "output" for name in MODULE_NAMES
 }
-CONFIG_OUTPUT_DIR = BASE_DIR / "config" / "output"
+
+if IS_SERVERLESS:
+    _WRITABLE_ROOT = Path("/tmp/voxtel_output")
+    MODULE_OUTPUT_DIRS: Dict[str, Path] = {
+        name: _WRITABLE_ROOT / name / "output" for name in MODULE_NAMES
+    }
+    CONFIG_OUTPUT_DIR = _WRITABLE_ROOT / "config" / "output"
+else:
+    MODULE_OUTPUT_DIRS = REPO_MODULE_OUTPUT_DIRS
+    CONFIG_OUTPUT_DIR = BASE_DIR / "config" / "output"
+
+_SEEDED_MODULES: Set[str] = set()
 
 SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     "en-IN": {
@@ -122,6 +135,13 @@ class Settings:
     mysql_database: str = os.getenv("MYSQL_DATABASE", "voxtel_telecom")
     allow_unconnected_demo: bool = os.getenv("ALLOW_UNCONNECTED_DEMO", "true").lower() == "true"
 
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
+    gemini_chat_model: str = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.1-flash-lite").strip()
+    gemini_translation_enabled: bool = (
+        os.getenv("GEMINI_TRANSLATION_ENABLED", "true").strip().lower() == "true"
+    )
+
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "").strip()
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
     openai_whisper_model: str = os.getenv("OPENAI_WHISPER_MODEL", "whisper-1").strip()
@@ -168,8 +188,26 @@ class Settings:
         )
 
     @property
+    def gemini_configured(self) -> bool:
+        return bool(self.gemini_api_key)
+
+    @property
     def llm_configured(self) -> bool:
-        return bool(self.openai_api_key)
+        return bool(self.gemini_api_key or self.openai_api_key)
+
+    @property
+    def llm_provider_label(self) -> str:
+        if self.gemini_configured:
+            return f"gemini:{self.gemini_chat_model}"
+        if self.openai_api_key:
+            return f"openai:{self.openai_model}"
+        return "grounded_native_nlg"
+
+    @property
+    def translation_engine_label(self) -> str:
+        if self.gemini_configured and self.gemini_translation_enabled:
+            return f"gemini:{self.gemini_model}"
+        return "phrasebook_or_google_gtx"
 
     def snapshot(self) -> dict:
         return {
@@ -181,6 +219,12 @@ class Settings:
             "mysql_database": self.mysql_database,
             "allow_unconnected_demo": self.allow_unconnected_demo,
             "llm_configured": self.llm_configured,
+            "gemini_configured": self.gemini_configured,
+            "gemini_model": self.gemini_model,
+            "gemini_chat_model": self.gemini_chat_model,
+            "gemini_translation_enabled": self.gemini_translation_enabled,
+            "llm_provider": self.llm_provider_label,
+            "translation_engine": self.translation_engine_label,
             "openai_model": self.openai_model,
             "tts_provider": self.tts_provider,
             "tts_enabled": self.tts_enabled,
@@ -192,11 +236,37 @@ class Settings:
 settings = Settings()
 
 
+def _seed_serverless_output(module_name: str) -> None:
+    """Copy read-only pre-trained artifacts into /tmp once per serverless cold start."""
+    if not IS_SERVERLESS or module_name in _SEEDED_MODULES:
+        return
+    _SEEDED_MODULES.add(module_name)
+    src = REPO_MODULE_OUTPUT_DIRS[module_name]
+    dst = MODULE_OUTPUT_DIRS[module_name]
+    dst.mkdir(parents=True, exist_ok=True)
+    if not src.exists():
+        return
+    for item in src.iterdir():
+        if item.is_file() and item.suffix.lower() in {".joblib", ".json", ".sql"}:
+            target = dst / item.name
+            if not target.exists():
+                shutil.copy2(item, target)
+    src_locales = src / "locales"
+    if src_locales.exists():
+        dst_locales = dst / "locales"
+        dst_locales.mkdir(parents=True, exist_ok=True)
+        for item in src_locales.glob("*.json"):
+            target = dst_locales / item.name
+            if not target.exists():
+                shutil.copy2(item, target)
+
+
 def ensure_output_dirs() -> None:
     """Create all module output folders and write an active config snapshot."""
     CONFIG_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for out_dir in MODULE_OUTPUT_DIRS.values():
+    for name, out_dir in MODULE_OUTPUT_DIRS.items():
         out_dir.mkdir(parents=True, exist_ok=True)
+        _seed_serverless_output(name)
     snapshot_path = CONFIG_OUTPUT_DIR / "runtime_config.json"
     snapshot_path.write_text(
         json.dumps(settings.snapshot(), indent=2, ensure_ascii=False),
@@ -206,7 +276,7 @@ def ensure_output_dirs() -> None:
 
 def write_module_output(module_name: str, relative_path: str, payload: dict) -> Path:
     """Persist a structured JSON artifact inside the specified module's output folder."""
-    base = MODULE_OUTPUT_DIRS[module_name]
+    base = get_module_output_dir(module_name)
     target = base / relative_path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
@@ -219,4 +289,5 @@ def write_module_output(module_name: str, relative_path: str, payload: dict) -> 
 def get_module_output_dir(module_name: str) -> Path:
     out_dir = MODULE_OUTPUT_DIRS[module_name]
     out_dir.mkdir(parents=True, exist_ok=True)
+    _seed_serverless_output(module_name)
     return out_dir

@@ -165,3 +165,45 @@ def test_emergency_routing_and_location_tracking():
     assert res["shortest_route_id"] in {r["id"] for r in res["routes"]}
     assert res["safest_route_id"] in {r["id"] for r in res["routes"]}
     assert Path(res["artifact_path"]).exists()
+
+
+def test_pipeline_timings_and_i18n_browser_detection():
+    from fastapi.testclient import TestClient
+    from api.main import app
+    from modules.module1_voice_ai.world_languages import world_languages
+
+    trace = run_voice_pipeline(
+        raw_text="What is my outstanding bill?",
+        customer_id=1,
+        session_id="pytest-timings-1",
+        skip_tts=True,
+    )
+    timings = trace["module_timings_ms"]
+    for key in (
+        "m02_speech_recognition",
+        "m03_language_intent",
+        "m04_rag_knowledge",
+        "m07_handover",
+        "m05_response_generator",
+        "m06_speech_synthesis",
+    ):
+        assert key in timings
+
+    # World languages catalog labels reflect universal Gemini LLM translation
+    que = world_languages.find_by_code("que")
+    assert que is not None and "Gemini LLM" in que["tier_label"]
+
+    client = TestClient(app)
+    r_ta = client.get("/api/languages/detect-browser", headers={"Accept-Language": "ta-IN,ta;q=0.9,en;q=0.8"})
+    assert r_ta.status_code == 200
+    assert r_ta.json()["language_code"] == "ta-IN"
+
+    r_sw = client.get("/api/languages/detect-browser", headers={"Accept-Language": "sw-KE,sw;q=0.9"})
+    assert r_sw.status_code == 200
+    assert r_sw.json()["language_code"] == "sw"
+
+    r_health = client.get("/api/health")
+    assert r_health.status_code == 200
+    h = r_health.json()
+    assert "translation_engine" in h and "gemini_configured" in h
+

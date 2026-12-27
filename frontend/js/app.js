@@ -579,13 +579,13 @@
     swLogin.addEventListener("click", () => {
       swLogin.classList.add("active"); swSignup.classList.remove("active");
       fLogin.hidden = false; fSignup.hidden = true;
-      document.getElementById("auth-heading").textContent = "Welcome back!";
+      document.getElementById("auth-heading").textContent = window.VoxTelSiteI18n?.getString("login_heading", "Welcome back!") || "Welcome back!";
       showAuthError("");
     });
     swSignup.addEventListener("click", () => {
       swSignup.classList.add("active"); swLogin.classList.remove("active");
       fSignup.hidden = false; fLogin.hidden = true;
-      document.getElementById("auth-heading").textContent = "Create your VoxTel account";
+      document.getElementById("auth-heading").textContent = window.VoxTelSiteI18n?.getString("signup_heading", "Create your VoxTel account") || "Create your VoxTel account";
       showAuthError("");
     });
 
@@ -831,17 +831,6 @@
     wireAppEvents();
     loadHealth();
 
-    // Restore previously detected/chosen language across Login & entire site
-    const saved = window.VoxTelSiteI18n?.getSavedLang();
-    if (saved?.code && saved.code !== "auto") {
-      await setSelectedLanguage(saved.code, saved.name || saved.code, true);
-      const pill = document.getElementById("detected-lang-pill");
-      if (pill) {
-        pill.hidden = false;
-        pill.textContent = `✓ Active: ${saved.name || saved.code}`;
-      }
-    }
-
     const params = new URLSearchParams(window.location.search);
     if (params.get("oauth_token")) {
       window.VoxTelAPI.setToken(params.get("oauth_token"));
@@ -849,6 +838,27 @@
     } else if (params.get("auth_error")) {
       showAuthError(`Google Sign-In error: ${params.get("auth_error")}`);
       window.history.replaceState({}, "", "/");
+    }
+
+    // Priority 1: ?lang=<code> URL parameter (SEO/shareable links — NiceGUI discussion #5840)
+    // Priority 2: saved localStorage preference
+    // Priority 3: automatic browser Accept-Language / navigator.language detection
+    const urlLang = params.get("lang");
+    const saved = window.VoxTelSiteI18n?.getSavedLang();
+    const pill = document.getElementById("detected-lang-pill");
+    if (urlLang && urlLang !== "auto") {
+      await setSelectedLanguage(urlLang, urlLang, true);
+      if (pill) { pill.hidden = false; pill.textContent = `✓ URL lang: ${urlLang}`; }
+    } else if (saved?.code && saved.code !== "auto") {
+      await setSelectedLanguage(saved.code, saved.name || saved.code, true);
+      if (pill) { pill.hidden = false; pill.textContent = `✓ Active: ${saved.name || saved.code}`; }
+    } else if (window.VoxTelSiteI18n?.detectBrowserLanguage) {
+      const detected = await window.VoxTelSiteI18n.detectBrowserLanguage();
+      if (detected?.language_code && !detected.language_code.toLowerCase().startsWith("en")) {
+        const lbl = `${detected.language_name} (${detected.language_code})`;
+        await setSelectedLanguage(detected.language_code, lbl, true);
+        if (pill) { pill.hidden = false; pill.textContent = `✓ Auto (browser): ${lbl}`; }
+      }
     }
 
     if (window.VoxTelAPI.getToken()) {

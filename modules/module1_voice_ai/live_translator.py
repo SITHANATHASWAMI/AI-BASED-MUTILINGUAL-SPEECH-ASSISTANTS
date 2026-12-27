@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from config.settings import SUPPORTED_LANGUAGES, write_module_output
-from modules.module1_voice_ai.translator import translate_text
+from modules.module1_voice_ai.translator import translate_text_detailed
 from modules.module1_voice_ai.world_languages import world_languages
 
 COMMON_LANG_ALIASES: Dict[str, str] = {
@@ -127,17 +127,19 @@ def perform_live_translation(
 ) -> Dict[str, Any]:
     tid = trace_id or f"trsl-{uuid.uuid4().hex[:8]}"
     resolved = resolve_language_name(target_code) or {"code": target_code, "name": target_code}
-    translated_text, success = translate_text(text, resolved["code"], source_locale=source_code)
+    det = translate_text_detailed(text, resolved["code"], source_locale=source_code)
     result = {
         "translation_id": tid,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "source_text": text,
         "source_code": source_code,
-        "target_code": resolved["code"],
-        "target_name": resolved["name"],
-        "translated_text": translated_text,
-        "success": success,
-        "engine": "phrasebook_or_google_gtx" if success else "fallback_echo",
+        "target_code": det.get("target_code") or resolved["code"],
+        "target_name": det.get("target_name") or resolved["name"],
+        "alpha_3": det.get("alpha_3", ""),
+        "translated_text": det["translated_text"],
+        "success": det["success"],
+        "cached": det.get("cached", False),
+        "engine": det.get("engine", "fallback_echo"),
     }
     path = write_module_output("module1_voice_ai", f"translations/{tid}.json", result)
     result["artifact_path"] = str(path)

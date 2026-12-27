@@ -195,7 +195,29 @@ class ResponseGeneratorService:
         final_text = ""
         translated_flag = False
 
-        if settings.llm_configured:
+        if settings.gemini_configured:
+            try:
+                from modules.module1_voice_ai.gemini_client import generate_text
+
+                model_name = settings.gemini_chat_model
+                thinking = "minimal" if ("helium" in model_name or "gemini-4" in model_name) else None
+                final_text = generate_text(
+                    prompts["user_prompt"],
+                    system_instruction=prompts["system_prompt"],
+                    model=model_name,
+                    temperature=0.35,
+                    max_output_tokens=320,
+                    thinking_level=thinking,
+                    timeout=20.0,
+                )
+                if final_text:
+                    english_draft = final_text
+                    translated_flag = True
+                    provider = f"gemini:{model_name}"
+            except Exception as exc:
+                provider = f"grounded_nlg_fallback (gemini:{type(exc).__name__})"
+
+        if not final_text and settings.openai_api_key:
             try:
                 from openai import OpenAI
 
@@ -213,8 +235,10 @@ class ResponseGeneratorService:
                     max_tokens=260,
                 )
                 final_text = (completion.choices[0].message.content or "").strip()
-                english_draft = final_text
-                provider = f"openai:{settings.openai_model}"
+                if final_text:
+                    english_draft = final_text
+                    translated_flag = True
+                    provider = f"openai:{settings.openai_model}"
             except Exception as exc:
                 provider = f"grounded_nlg_fallback ({type(exc).__name__})"
 
@@ -261,7 +285,8 @@ class ResponseGeneratorService:
             if native_reply:
                 final_text = native_reply
                 translated_flag = True
-                provider = "grounded_native_nlg_local"
+                if provider == "grounded_nlg_local":
+                    provider = "grounded_native_nlg_local"
             else:
                 final_text, translated_flag = translate_text(english_draft, language_code)
 
