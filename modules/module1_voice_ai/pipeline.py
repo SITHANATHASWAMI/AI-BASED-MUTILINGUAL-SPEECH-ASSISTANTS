@@ -45,6 +45,35 @@ _LANG_WORD_TO_LOCALE = {
 }
 
 
+_INTENT_DISPLAY_LABELS = {
+    "bill_inquiry": "BILL_INQUIRY",
+    "bill_dispute": "BILL_DISPUTE",
+    "package_inquiry": "PLAN_INQUIRY",
+    "package_change": "PLAN_CHANGE",
+    "complaint_status": "COMPLAINT_STATUS",
+    "complaint_register": "COMPLAINT",
+    "roaming_info": "ROAMING_INFO",
+    "human_handover": "HUMAN_HANDOVER",
+    "general_faq": "GENERAL_FAQ",
+    "greeting": "GREETING",
+    "live_translate": "LIVE_TRANSLATE",
+}
+
+
+def resolve_intent_display_label(intent: str, raw_text: str) -> str:
+    low = (raw_text or "").lower()
+    if intent == "complaint_register" and any(
+        k in low
+        for k in (
+            "internet", "wifi", "wi-fi", "network", "signal", "5g", "4g", "latency",
+            "slow", "outage", "call drop", "इंटरनेट", "नेटवर्क", "இணையம்", "நெட்வொர்க்",
+            "నెట్‌వర్క్", "ನೆಟ್‌ವರ್ಕ್",
+        )
+    ):
+        return "NETWORK_ISSUE"
+    return _INTENT_DISPLAY_LABELS.get(intent, intent.upper())
+
+
 def detect_requested_response_language(raw_text: str) -> Optional[str]:
     """Detect explicit output-language switch like 'I want my bill details in Hindi'."""
     text = (raw_text or "").strip()
@@ -138,6 +167,7 @@ def run_voice_pipeline(
                 "raw_text": stt_res["raw_text"],
                 "normalized_text": stt_res["normalized_text"],
                 "source": source,
+                "stt_confidence": stt_res["stt_confidence"],
                 "semantic_hints": stt_res["semantic_hints"],
             },
             "language": {
@@ -148,6 +178,7 @@ def run_voice_pipeline(
                 "is_code_mixed": False,
             },
             "intent": "live_translate",
+            "intent_label": "LIVE_TRANSLATE",
             "intent_confidence": 0.99,
             "top_3_intents": [{"intent": "live_translate", "score": 0.99}],
             "entities": {"source_phrase": tr_cmd["phrase"], "target_language": tr_res["target_name"]},
@@ -386,10 +417,12 @@ def run_voice_pipeline(
             "raw_text": stt_res["raw_text"],
             "normalized_text": stt_res["normalized_text"],
             "source": source,
+            "stt_confidence": stt_res["stt_confidence"],
             "semantic_hints": stt_res["semantic_hints"],
         },
         "language": li_res["language"],
         "intent": intent,
+        "intent_label": resolve_intent_display_label(intent, stt_res["raw_text"]),
         "intent_confidence": intent_conf,
         "top_3_intents": li_res["top_3_intents"],
         "entities": li_res["entities"],

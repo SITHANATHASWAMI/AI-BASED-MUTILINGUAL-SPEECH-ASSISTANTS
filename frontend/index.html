@@ -64,23 +64,23 @@
           </div>
         </div>
 
-        <h1 class="auth-hero-title"><span data-i18n="hero_title_pre">One voice assistant. Breaking barriers across</span> <span class="gradient-text-warm" data-i18n="hero_title_num">7,923 languages.</span></h1>
+        <h1 class="auth-hero-title"><span data-i18n="hero_title_pre">Telecom AI voice care. Built for</span> <span class="gradient-text-warm" data-i18n="hero_title_num">8 core languages.</span></h1>
         <p class="auth-hero-desc" data-i18n="hero_desc">
-          Empowering elderly citizens, migrant workers, rural communities, travelers, and everyone in society to communicate naturally by voice and get instant Emergency SOS help without complicated menus.
+          Speak naturally in your preferred language for bills, 5G plans, network troubleshooting, complaints, and live human-agent handover — powered by STT, Intent Detection, RAG, Gemini LLM, and Neural TTS.
         </p>
 
         <div class="impact-grid">
           <div class="impact-chip">
-            <strong>8 Core</strong>
-            <span>Tested Voice + STT/TTS</span>
+            <strong>8 Tested</strong>
+            <span>STT + Neural TTS Voice</span>
           </div>
           <div class="impact-chip">
             <strong>RAG + DB</strong>
             <span>Grounded Gemini LLM</span>
           </div>
           <div class="impact-chip">
-            <strong id="hero-lang-count">7,923</strong>
-            <span>ISO Text Translation IDs</span>
+            <strong>6-Step</strong>
+            <span>Task 15 AI Pipeline</span>
           </div>
         </div>
 
@@ -205,7 +205,7 @@
         <nav class="nav-tabs" role="tablist" aria-label="Primary workspace views">
           <button class="nav-tab active" role="tab" aria-selected="true" aria-controls="view-assistant" data-tab="assistant" id="tab-assistant" data-i18n="nav_voice">Voice</button>
           <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-emergency" data-tab="emergency" id="tab-emergency" data-i18n="nav_sos">SOS Hub</button>
-          <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-languages" data-tab="languages" id="tab-languages" data-i18n="nav_langs">7,923 Langs</button>
+          <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-languages" data-tab="languages" id="tab-languages" data-i18n="nav_langs">Languages</button>
           <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-account" data-tab="account" id="tab-account" data-i18n="nav_plans">Plans</button>
           <button class="nav-tab" role="tab" aria-selected="false" aria-controls="view-handover" data-tab="handover" id="tab-handover">
             <span data-i18n="nav_agents">Agents</span>
@@ -428,6 +428,16 @@
             <div class="quick-prompts" id="quick-prompts" aria-label="Sample voice queries"></div>
 
             <div class="composer">
+              <div class="stt-preview-bar" id="stt-preview-bar" aria-live="polite" hidden>
+                <div class="stt-preview-head">
+                  <strong>🎤 Recognized Speech Preview</strong>
+                  <div class="stt-preview-badges">
+                    <span class="meta-tag meta-tag-teal" id="stt-prev-lang">—</span>
+                    <span class="meta-tag meta-tag-emerald" id="stt-prev-conf">—</span>
+                  </div>
+                </div>
+                <div class="stt-preview-text" id="stt-prev-text"></div>
+              </div>
               <div class="live-status" id="voice-status" aria-live="polite" hidden>
                 <div class="waveform" id="waveform" aria-hidden="true">
                   <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -658,14 +668,32 @@
         </div>
       </section>
 
-      <!-- VIEW 3: 7,923 WORLD LANGUAGES EXPLORER -->
+      <!-- VIEW 3: VERIFIED VOICE COVERAGE & ISO 639-3 DIRECTORY -->
       <section id="view-languages" class="view-panel" role="tabpanel" aria-labelledby="tab-languages" hidden>
         <div class="lang-hero-banner">
           <div>
-            <h1 class="emergency-title" data-i18n="langs_title">🌍 Universal World Languages Directory</h1>
-            <p class="emergency-sub">Real ISO 639-3 registry powered by <code>pycountry</code> covering every living &amp; global community language across three transparent AI support tiers.</p>
+            <h1 class="emergency-title" data-i18n="langs_title">🌍 Verified Language &amp; Voice Coverage</h1>
+            <p class="emergency-sub">Transparent breakdown separating <strong>verified speech recognition (STT) &amp; neural TTS</strong> from extended relay and ISO 639-3 text identifiers (<code>pycountry</code>).</p>
           </div>
           <div class="lang-stats-row" id="lang-stats-row"></div>
+        </div>
+
+        <div class="coverage-grid mt-gap">
+          <div class="coverage-card">
+            <strong class="coverage-num">8 Languages (9 Locales)</strong>
+            <span>Verified STT + Intent + RAG + Neural TTS</span>
+            <small>en-IN, en-US, hi-IN, ta-IN, te-IN, kn-IN, bn-IN, es-ES, fr-FR</small>
+          </div>
+          <div class="coverage-card">
+            <strong class="coverage-num">88 Languages</strong>
+            <span>Extended Translation + Relay Voice</span>
+            <small>Supported via Gemini LLM + gTTS / Google Translate fallback</small>
+          </div>
+          <div class="coverage-card">
+            <strong class="coverage-num">7,923 Identifiers</strong>
+            <span>ISO 639-3 Text Translation Registry</span>
+            <small>Identifier catalog only — speech/voice availability varies by language &amp; browser</small>
+          </div>
         </div>
 
         <div class="surface-card mt-gap">

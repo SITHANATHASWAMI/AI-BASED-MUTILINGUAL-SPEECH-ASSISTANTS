@@ -197,15 +197,36 @@
     });
   }
 
-  function appendUserMessage(text, source) {
+  function showSttPreview({ text, lang, confidence, source }) {
+    const bar = document.getElementById("stt-preview-bar");
+    if (!bar) return;
+    bar.hidden = false;
+    document.getElementById("stt-prev-text").textContent = text || "";
+    document.getElementById("stt-prev-lang").textContent = `Lang: ${lang || "Auto"}`;
+    const pct = Math.round(Number(confidence ?? 0.92) * 100);
+    document.getElementById("stt-prev-conf").textContent = `STT Conf: ${pct}% (${source || "voice"})`;
+  }
+
+  function appendUserMessage(text, source, sttConf = null) {
     const list = document.getElementById("messages-list");
     const welcome = list.querySelector(".welcome-box");
     if (welcome) welcome.remove();
     const wrap = document.createElement("div");
     wrap.className = "msg msg-user";
+    const srcLabel =
+      source === "web_speech_api"
+        ? "Voice STT"
+        : source === "gemini_transcribe_1"
+          ? "Gemini STT"
+          : source === "openai_whisper"
+            ? "Whisper STT"
+            : source === "history"
+              ? "Saved Turn"
+              : "Text";
+    const confTag = sttConf !== null && sttConf !== undefined ? ` <span class="meta-tag meta-tag-emerald">Conf ${Math.round(Number(sttConf) * 100)}%</span>` : "";
     wrap.innerHTML = `
       <div class="msg-bubble">${escapeHtml(text)}</div>
-      <div class="msg-meta"><span class="meta-tag">${source === "web_speech_api" ? "Voice STT" : source === "openai_whisper" ? "Whisper STT" : "Text"}</span></div>`;
+      <div class="msg-meta"><span class="meta-tag">${srcLabel}</span>${confTag}</div>`;
     list.appendChild(wrap);
     list.scrollTop = list.scrollHeight;
   }
@@ -232,16 +253,20 @@
       .map(([k, v]) => `<span class="entity-chip">${escapeHtml(k)}: <strong class="mono">${escapeHtml(v)}</strong></span>`)
       .join("");
 
+    const intentLabel = trace.intent_label || String(trace.intent || "").toUpperCase();
+    const dbCount = (trace.rag?.account_facts || []).length;
+    const dbChip = dbCount ? `<span class="db-chip">🗄️ ${dbCount} Live DB record${dbCount > 1 ? "s" : ""} grounded</span>` : "";
+
     wrap.innerHTML = `
       <div class="msg-bubble">${escapeHtml(respText)}
         ${showDraft ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #e4ece9;font-size:12px;color:#52656f;"><strong>EN:</strong> ${escapeHtml(englishDraft)}</div>` : ""}
-        ${ragChips ? `<div class="rag-source-chips">${ragChips}</div>` : ""}
+        ${ragChips || dbChip ? `<div class="rag-source-chips">${ragChips}${dbChip}</div>` : ""}
         ${entChips ? `<div class="entity-chips">${entChips}</div>` : ""}
       </div>
       <div class="msg-meta">
         ${isEmg ? `<span class="meta-tag meta-tag-red">🚨 SOS ${escapeHtml(trace.emergency.alert?.alert_code || "")} · Call ${escapeHtml(trace.emergency.helpline || "112")}</span>` : ""}
         <span class="meta-tag meta-tag-teal">${escapeHtml(langName)} (${Math.round((trace.language?.confidence || 0) * 100)}%)</span>
-        <span class="meta-tag">${escapeHtml(trace.intent)} (${Math.round((trace.intent_confidence || 0) * 100)}%)</span>
+        <span class="meta-tag">${escapeHtml(intentLabel)} (${Math.round((trace.intent_confidence || 0) * 100)}%)</span>
         <span class="meta-tag meta-tag-emerald">RAG ${Number(trace.rag?.top_score || 0).toFixed(2)}</span>
         ${isHo ? `<span class="meta-tag meta-tag-amber">Handover ${escapeHtml(trace.handover.ticket_code || "")}</span>` : ""}
         <button type="button" class="play-audio-btn">▶ Listen (${escapeHtml(trace.tts?.provider || "browser")})</button>
@@ -312,8 +337,10 @@
       const sm = node.querySelector("small");
       if (sm) sm.textContent = text;
     };
-    setNode("stt", trace.input?.source || "text_input", "done");
-    setNode("lang", `${trace.language?.language_code || "?"} · ${trace.intent} (${Math.round((trace.intent_confidence || 0) * 100)}%)`, "done");
+    const intentLabel = trace.intent_label || String(trace.intent || "").toUpperCase();
+    const sttPct = trace.input?.stt_confidence !== undefined ? `${Math.round(Number(trace.input.stt_confidence) * 100)}%` : "—";
+    setNode("stt", `${trace.input?.source || "text"} · ${sttPct}`, "done");
+    setNode("lang", `${trace.language?.language_code || "?"} · ${intentLabel} (${Math.round((trace.intent_confidence || 0) * 100)}%)`, "done");
     setNode("rag", `Top ${Number(trace.rag?.top_score || 0).toFixed(2)} · ${(trace.rag?.documents || []).length} docs`, "done");
     setNode("llm", (trace.response?.provider || "LLM").replace(/^gemini:/, "Gemini "), "done");
     setNode("tts", trace.tts?.provider || "browser", trace.tts?.success ? "done" : "active");
@@ -342,10 +369,12 @@
       .map((f) => `<div class="rag-item" style="font-size:11px;color:#334155;">• ${escapeHtml(f)}</div>`)
       .join("");
     const hoScore = Number(trace.handover?.escalation_score || 0).toFixed(2);
+    const intentLabel = trace.intent_label || String(trace.intent || "").toUpperCase();
+    const sttPct = trace.input?.stt_confidence !== undefined ? `${Math.round(Number(trace.input.stt_confidence) * 100)}%` : "—";
     body.className = "";
     body.innerHTML = `
-      <div class="trace-step"><div><strong>1. STT Normalization</strong><small>${escapeHtml(trace.input?.source)}</small></div><span class="mono">${t.m02_speech_recognition ?? 0} ms</span></div>
-      <div class="trace-step"><div><strong>2. Lang &amp; Intent</strong><small>${escapeHtml(trace.language?.language_name || trace.language?.language_code)} (${Math.round((trace.language?.confidence || 0) * 100)}%) → ${escapeHtml(trace.intent)} (${Math.round((trace.intent_confidence || 0) * 100)}%)</small></div><span class="mono">${t.m03_language_intent ?? 0} ms</span></div>
+      <div class="trace-step"><div><strong>1. STT Recognition</strong><small>${escapeHtml(trace.input?.source)} · conf ${sttPct}</small></div><span class="mono">${t.m02_speech_recognition ?? 0} ms</span></div>
+      <div class="trace-step"><div><strong>2. Lang &amp; Intent</strong><small>${escapeHtml(trace.language?.language_name || trace.language?.language_code)} (${Math.round((trace.language?.confidence || 0) * 100)}%) → <strong>${escapeHtml(intentLabel)}</strong> (${Math.round((trace.intent_confidence || 0) * 100)}%)</small></div><span class="mono">${t.m03_language_intent ?? 0} ms</span></div>
       ${topIntents ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px;">${topIntents}</div>` : ""}
       ${entitiesHtml ? `<div class="entity-chips" style="margin:0 0 6px;">${entitiesHtml}</div>` : ""}
       <div class="trace-step"><div><strong>3. RAG + MySQL Facts</strong><small>Top score ${Number(trace.rag?.top_score || 0).toFixed(2)} · ${(trace.rag?.documents || []).length} chunks</small></div><span class="mono">${t.m04_rag_knowledge ?? 0} ms</span></div>
@@ -363,7 +392,7 @@
     const sendBtn = document.getElementById("send-btn");
     document.getElementById("chat-input").value = "";
     sendBtn.disabled = true;
-    appendUserMessage(cleaned, source);
+    appendUserMessage(cleaned, source, source === "text_input" || source === "quick_prompt" ? null : sttConf);
     showTypingIndicator();
     try {
       const trace = await window.VoxTelAPI.sendChat({
@@ -375,6 +404,14 @@
         stt_confidence: sttConf,
         user_name: state.user?.full_name || null,
       });
+      if (source !== "text_input" && source !== "quick_prompt") {
+        showSttPreview({
+          text: cleaned,
+          lang: `${trace.language?.language_name || trace.language?.language_code} (${Math.round((trace.language?.confidence || 0) * 100)}%)`,
+          confidence: sttConf,
+          source,
+        });
+      }
       hideTypingIndicator();
       appendAssistantMessage(trace);
       renderTrace(trace);
@@ -918,8 +955,15 @@
       if (micBtn.classList.contains("recording")) { window.VoxTelVoice.stopRecognition(); return; }
       const started = window.VoxTelVoice.startRecognition({
         lang: state.selectedLang,
-        onInterim: (txt) => { statusText.textContent = `Listening: "${txt}"`; document.getElementById("chat-input").value = txt; },
-        onFinal: (txt, conf) => sendMessage(txt, "web_speech_api", conf),
+        onInterim: (txt) => {
+          statusText.textContent = `Listening: "${txt}"`;
+          document.getElementById("chat-input").value = txt;
+          showSttPreview({ text: txt, lang: state.selectedLang, confidence: 0.7, source: "listening" });
+        },
+        onFinal: (txt, conf) => {
+          showSttPreview({ text: txt, lang: state.selectedLang === "auto" ? "Detecting…" : state.selectedLang, confidence: conf, source: "Web Speech" });
+          setTimeout(() => sendMessage(txt, "web_speech_api", conf), 350);
+        },
         onError: (msg) => { toast(msg); micBtn.classList.remove("recording"); statusBox.hidden = true; },
         onEnd: () => { micBtn.classList.remove("recording"); statusBox.hidden = true; },
       });
@@ -933,8 +977,18 @@
       fd.append("session_id", state.sessionId); fd.append("language_hint", state.selectedLang);
       try {
         const res = await window.VoxTelAPI.uploadAudio(fd);
-        if (res.transcribed && res.pipeline) { appendUserMessage(res.stt.transcript, "openai_whisper"); appendAssistantMessage(res.pipeline); renderTrace(res.pipeline); }
-        else toast(res.stt?.message || "Audio saved to module1_voice_ai/output/audio/");
+        if (res.transcribed && res.pipeline) {
+          showSttPreview({
+            text: res.stt.transcript,
+            lang: res.pipeline.language?.language_name || res.pipeline.language?.language_code,
+            confidence: res.stt.stt_confidence || 0.94,
+            source: res.stt.source || "Gemini STT",
+          });
+          appendUserMessage(res.stt.transcript, res.stt.source || "gemini_transcribe_1", res.stt.stt_confidence || 0.94);
+          appendAssistantMessage(res.pipeline);
+          renderTrace(res.pipeline);
+        }
+        else toast(res.stt?.message || "Audio saved to output/audio/");
       } catch (err) { toast(`Upload failed: ${err.message}`); }
       e.target.value = "";
     });

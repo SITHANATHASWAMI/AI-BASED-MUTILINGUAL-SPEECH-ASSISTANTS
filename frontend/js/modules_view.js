@@ -86,7 +86,12 @@ window.VoxTelViews = (() => {
         })
         .join("");
 
-      const statusText = (t.status || "pending").replace("_", " ");
+      const statusText =
+        t.status === "in_progress"
+          ? "Accepted · In Progress"
+          : t.status === "pending"
+            ? "Pending Transfer"
+            : (t.status || "pending").replace("_", " ");
       card.innerHTML = `
         <div class="record-top">
           <div>

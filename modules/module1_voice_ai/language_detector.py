@@ -153,7 +153,33 @@ def detect_language(text: str, language_hint: Optional[str] = None) -> Dict[str,
             "is_code_mixed": best_code.endswith("-IN"),
         }
 
-    # 3. Statistical langdetect fallback
+    # 3b. Short English telecom query guard (prevents langdetect misclassifying e.g. "Show me available 5G plans." as French)
+    english_core = {
+        "the", "is", "are", "my", "me", "i", "you", "your", "we", "our", "show", "give",
+        "tell", "check", "what", "when", "where", "how", "which", "who", "can", "want",
+        "need", "please", "help", "talk", "speak", "connect", "transfer", "available",
+        "plans", "plan", "package", "packages", "validity", "bill", "bills", "details",
+        "amount", "due", "outstanding", "invoice", "status", "complaint", "register",
+        "ticket", "network", "internet", "working", "slow", "roaming", "human", "agent",
+        "support", "upgrade", "change", "switch", "balance", "payment", "refund", "not",
+        "about", "this", "that", "for", "with", "from", "have", "has", "do", "does",
+    }
+    non_en_distinct = set().union(*[
+        lex - english_overlap for lex in ROMANIZED_LEXICONS.values()
+    ])
+    en_hits = word_set & english_core
+    non_en_hits = word_set & non_en_distinct
+    if len(en_hits) >= 2 and not non_en_hits:
+        chosen_en = language_hint if language_hint in {"en-US", "en-IN"} else "en-IN"
+        return {
+            "language_code": chosen_en,
+            "language_name": SUPPORTED_LANGUAGES[chosen_en]["name"],
+            "confidence": round(min(0.96, 0.80 + len(en_hits) * 0.04), 4),
+            "method": "english_lexicon",
+            "is_code_mixed": False,
+        }
+
+    # 4. Statistical langdetect fallback
     try:
         candidates = detect_langs(cleaned)
         if candidates:
