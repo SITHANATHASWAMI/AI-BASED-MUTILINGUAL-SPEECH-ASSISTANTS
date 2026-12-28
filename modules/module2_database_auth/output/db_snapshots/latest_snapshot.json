@@ -1,11 +1,11 @@
 {
-  "exported_at": "2026-12-26T06:17:26.866591+00:00",
+  "exported_at": "2026-12-27T06:32:58.874083+00:00",
   "storage_mode": "mysql_live",
   "counts": {
     "customers": 5,
     "service_packages": 5,
     "kb_documents": 8,
-    "handover_tickets": 5,
+    "handover_tickets": 7,
     "users": -1,
     "emergency_alerts": 3
   },

@@ -9,6 +9,10 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+env/
+
+# ZIP archives
+*.zip
 
 # Runtime generated artifacts (audio, auth logs with emails, per-session traces)
 modules/*/output/audio/*.mp3
