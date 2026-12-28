@@ -78,7 +78,26 @@ def index():
 
 @app.get("/document-translator")
 def document_translator():
-    return FileResponse(str(FRONTEND_DIR / "document_translator.html"))
+    """Document translation page."""
+    doc_translator_path = FRONTEND_DIR / "document_translator.html"
+    if not doc_translator_path.exists():
+        return {"error": "Document translator page not found", "path": str(doc_translator_path)}
+    return FileResponse(str(doc_translator_path))
+
+
+@app.get("/health-check")
+def health_check():
+    """Health check endpoint to verify deployment."""
+    return {
+        "status": "ok",
+        "version": "2.1",
+        "timestamp": "2024-12-28T21:40:00Z",
+        "features": {
+            "document_translator": "enabled",
+            "document_translator_path_exists": (FRONTEND_DIR / "document_translator.html").exists(),
+            "api_routes": ["document/upload", "document/{id}/status", "document/{id}/download"],
+        }
+    }
 
 
 @app.get("/favicon.ico", include_in_schema=False)
