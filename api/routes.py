@@ -27,6 +27,7 @@ from modules.module1_voice_ai.pipeline import run_voice_pipeline
 from modules.module2_database_auth.auth_service import auth_service
 from modules.module1_voice_ai.world_languages import world_languages
 from modules.module3_emergency_handover.emergency_service import emergency_service
+from modules.module4_document_translation.routes import router as document_router
 
 router = APIRouter(prefix="/api")
 
@@ -91,6 +92,12 @@ def health():
         "translation_engine": settings.translation_engine_label,
         "tts_provider": settings.tts_provider,
         "languages": SUPPORTED_LANGUAGES,
+        "modules": {
+            "voice_ai": "active",
+            "database_auth": "active",
+            "emergency_handover": "active",
+            "document_translation": "active",
+        },
     }
 
 

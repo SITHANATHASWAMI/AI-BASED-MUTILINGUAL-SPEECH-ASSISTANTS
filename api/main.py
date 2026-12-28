@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from api.routes import router as api_router
+from modules.module4_document_translation.routes import router as document_router
 from config.settings import BASE_DIR, ensure_output_dirs, get_module_output_dir
 from modules.module2_database_auth.connection import test_mysql_connection
 from modules.module2_database_auth.repository import repo
@@ -58,6 +59,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+app.include_router(document_router)
 
 # Serve synthesized TTS audio directly from m06_speech_synthesis/output/audio
 tts_audio_dir = get_module_output_dir("module1_voice_ai") / "audio"
@@ -72,6 +74,11 @@ app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
 @app.get("/")
 def index():
     return FileResponse(str(FRONTEND_DIR / "index.html"))
+
+
+@app.get("/document-translator")
+def document_translator():
+    return FileResponse(str(FRONTEND_DIR / "document_translator.html"))
 
 
 @app.get("/favicon.ico", include_in_schema=False)

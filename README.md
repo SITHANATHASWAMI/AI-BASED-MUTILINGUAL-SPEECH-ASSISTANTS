@@ -36,12 +36,35 @@ An inclusive, voice-first Final Year Capstone Project that breaks language barri
 - **Human-Agent Handover:** Multi-factor escalation scoring, priority queues, transcripts, and an interactive **Agent Console**.
 - **Floating AI Copilot:** Accessible from every page on the website.
 
-## Clean 3-Module Architecture (Each Module Stores Its Own `output/` Folder)
+## Clean 4-Module Architecture (Each Module Stores Its Own `output/` Folder)
 | Module | Directory | Responsibility |
 | --- | --- | --- |
 | **Module 1** | `modules/module1_voice_ai/` | STT normalization, 7,923-language catalog & detector, intent classifier, RAG retriever, multi-engine live translator, LLM/native NLG, neural TTS, pipeline orchestrator → `output/` |
 | **Module 2** | `modules/module2_database_auth/` | MySQL 8.0 schema, ORM models, seed data, CRUD repository, signup/login & Google OAuth 2.0 → `output/` |
 | **Module 3** | `modules/module3_emergency_handover/` | Emergency SOS Hub, spoken phrases, live GPS tracking, OpenStreetMap/OSRM safe-route engine & human-agent handover → `output/` |
+| **Module 4** | `modules/module4_document_translation/` | 🆕 OCR (Gemini Vision + Tesseract), document translation (PDF/DOCX/TXT), multi-language output, sharing (email/WhatsApp/QR) → `output/` |
+
+## 🆕 New Feature: Document & Photo Translation
+
+### Access the Document Translator
+Navigate to: **http://127.0.0.1:8000/document-translator** (or `/document-translator` on live deployment)
+
+### Capabilities
+- **📸 OCR Processing**: Extract text from images (JPG, PNG, WEBP) and documents (PDF, DOCX, TXT)
+- **🌐 7,923+ Languages**: Translate to any supported language
+- **📄 Multiple Outputs**: Generate translated files in PDF, DOCX, and TXT formats
+- **🤝 Easy Sharing**: Share via Email, WhatsApp, public link, or QR code
+- **🔄 Batch Translation**: Translate to multiple languages simultaneously
+- **🎨 Layout Preservation**: Maintains document structure and formatting
+
+### Usage Flow
+1. **Upload**: Drag & drop or click to browse (max 10MB, 50 pages)
+2. **Configure**: Select target languages and output formats
+3. **Translate**: OCR + AI translation (powered by Gemini Vision)
+4. **Download**: Get translated documents in multiple formats
+5. **Share**: Send via email, WhatsApp, or generate shareable link/QR code
+
+See **MODULE4_DOCUMENTATION.md** for complete API reference and examples.
 
 ## Quick Setup
 1. **Install dependencies**
@@ -108,6 +131,8 @@ ALLOW_UNCONNECTED_DEMO=true
 
 - **📋 Task 15 Completion Report:** `TASK_15_COMPLETION_REPORT.md` - Full requirements verification
 - **🎨 Enhancements Demo:** `ENHANCEMENTS_DEMO.md` - New features walkthrough
+- **📄 Document Translation:** `MODULE4_DOCUMENTATION.md` - 🆕 Complete API & usage guide
+- **📂 Restructure Plan:** `RESTRUCTURE_PLAN.md` - Architecture evolution details
 - **🚀 Vercel Setup:** `VERCEL_SETUP.md` - Deployment guide
 - **📖 API Docs:** Visit `/api/health` for endpoint list
 

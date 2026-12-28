@@ -1,0 +1,285 @@
+"""FastAPI routes for Document Translation Service."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+
+from modules.module4_document_translation.document_processor import document_processor
+from modules.module4_document_translation.models import DocumentShareRequest, ShareResponse
+from modules.module4_document_translation.sharing_service import sharing_service
+from modules.module4_document_translation.translation_engine import translation_engine
+from config.settings import get_module_output_dir
+
+router = APIRouter(prefix="/api/document", tags=["Document Translation"])
+
+
+@router.post("/upload")
+async def upload_document(
+    file: UploadFile = File(...),
+    target_languages: str = Form(...),  # Comma-separated language codes
+    source_language: str = Form("auto"),
+    preserve_layout: bool = Form(True),
+    ocr_engine: str = Form("gemini"),
+    output_formats: str = Form("pdf,docx,txt"),
+    customer_id: int = Form(1),
+):
+    """
+    Upload and process a document or image for translation.
+    
+    Supported formats: JPG, PNG, WEBP, PDF, TXT, DOCX
+    """
+    # Validate file
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No filename provided")
+    
+    # Read file data
+    file_data = await file.read()
+    if not file_data:
+        raise HTTPException(status_code=400, detail="Empty file uploaded")
+    
+    # Parse target languages
+    target_langs = [lang.strip() for lang in target_languages.split(",") if lang.strip()]
+    if not target_langs:
+        raise HTTPException(status_code=400, detail="At least one target language required")
+    
+    # Parse output formats
+    formats = [fmt.strip().lower() for fmt in output_formats.split(",") if fmt.strip()]
+    if not formats:
+        formats = ["pdf", "txt"]
+    
+    try:
+        # Step 1: Process document (OCR if needed)
+        process_result = await document_processor.process_upload(
+            file_data=file_data,
+            filename=file.filename,
+            source_language=source_language,
+            ocr_engine=ocr_engine,
+        )
+        
+        if not process_result.get("success"):
+            return {
+                "success": False,
+                "error": process_result.get("error", "Document processing failed"),
+                "document_id": process_result.get("document_id"),
+            }
+        
+        document_id = process_result["document_id"]
+        extracted_text = process_result.get("extracted_text", "")
+        
+        if not extracted_text or len(extracted_text.strip()) < 10:
+            return {
+                "success": False,
+                "error": "No text could be extracted from the document. Please ensure the image is clear and contains readable text.",
+                "document_id": document_id,
+                "ocr_confidence": process_result.get("ocr_confidence", 0.0),
+            }
+        
+        # Step 2: Translate document
+        translation_result = await translation_engine.translate_document(
+            document_id=document_id,
+            extracted_text=extracted_text,
+            source_language=source_language,
+            target_languages=target_langs,
+            output_formats=formats,
+            preserve_layout=preserve_layout,
+            original_filename=file.filename,
+        )
+        
+        # Combine results
+        return {
+            "success": True,
+            "document_id": document_id,
+            "original_filename": file.filename,
+            "file_type": process_result.get("file_type"),
+            "file_size_bytes": process_result.get("file_size_bytes"),
+            "source_language": source_language,
+            "detected_language": process_result.get("source_language"),
+            "ocr_confidence": process_result.get("ocr_confidence", 1.0),
+            "word_count": process_result.get("word_count", 0),
+            "page_count": process_result.get("page_count", 1),
+            "translations": translation_result.get("translations", []),
+            "status": "completed",
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Document processing error: {str(e)}")
+
+
+@router.get("/{document_id}/status")
+def get_document_status(document_id: str):
+    """Get document processing status."""
+    metadata = document_processor.get_document_metadata(document_id)
+    
+    if not metadata:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    translation_result = translation_engine.get_translation_result(document_id)
+    
+    return {
+        "document_id": document_id,
+        "status": "completed" if translation_result else "processing",
+        "metadata": metadata,
+        "translations": translation_result.get("translations", []) if translation_result else [],
+    }
+
+
+@router.get("/{document_id}/result")
+def get_translation_result(document_id: str):
+    """Get complete translation result with download links."""
+    metadata = document_processor.get_document_metadata(document_id)
+    if not metadata:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    translation_result = translation_engine.get_translation_result(document_id)
+    if not translation_result:
+        raise HTTPException(status_code=404, detail="Translation not found")
+    
+    return {
+        "document_id": document_id,
+        "status": "completed",
+        "metadata": metadata,
+        "translations": translation_result.get("translations", []),
+    }
+
+
+@router.get("/{document_id}/download/{filename}")
+def download_translated_file(document_id: str, filename: str):
+    """Download a translated document file."""
+    output_dir = get_module_output_dir("module4_document_translation") / "translated"
+    file_path = output_dir / filename
+    
+    # Security: Verify document_id matches filename
+    if not filename.startswith(document_id):
+        raise HTTPException(status_code=403, detail="Invalid document ID for this file")
+    
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    # Determine media type
+    ext = Path(filename).suffix.lower()
+    media_types = {
+        ".pdf": "application/pdf",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".txt": "text/plain",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+    }
+    media_type = media_types.get(ext, "application/octet-stream")
+    
+    return FileResponse(
+        path=str(file_path),
+        media_type=media_type,
+        filename=filename,
+    )
+
+
+@router.post("/{document_id}/share")
+def share_document(document_id: str, request: DocumentShareRequest):
+    """
+    Share translated document via email, WhatsApp, link, or QR code.
+    """
+    # Verify document exists
+    translation_result = translation_engine.get_translation_result(document_id)
+    if not translation_result:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    # Collect file paths
+    file_paths = []
+    for trans in translation_result.get("translations", []):
+        if trans.get("success") and trans.get("files"):
+            file_paths.extend([f["path"] for f in trans["files"]])
+    
+    # Create share
+    share_result = sharing_service.create_share(
+        document_id=document_id,
+        method=request.method,
+        recipient=request.recipient,
+        expires_in_hours=request.expires_in_hours,
+        language_code=request.language_code,
+        include_original=request.include_original,
+        file_paths=file_paths,
+    )
+    
+    if not share_result.get("success"):
+        raise HTTPException(status_code=500, detail="Failed to create share")
+    
+    return share_result
+
+
+@router.get("/shared/{share_code}")
+def access_shared_document(share_code: str):
+    """
+    Access a shared document via public share code.
+    """
+    share_info = sharing_service.get_share_info(share_code, increment_access=True)
+    
+    if not share_info:
+        raise HTTPException(status_code=404, detail="Share link not found")
+    
+    if share_info.get("status") == "expired":
+        raise HTTPException(status_code=410, detail="Share link has expired")
+    
+    if share_info.get("status") == "revoked":
+        raise HTTPException(status_code=403, detail="Share link has been revoked")
+    
+    # Get document details
+    document_id = share_info["document_id"]
+    translation_result = translation_engine.get_translation_result(document_id)
+    
+    if not translation_result:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    return {
+        "share_code": share_code,
+        "document_id": document_id,
+        "translations": translation_result.get("translations", []),
+        "expires_at": share_info.get("expires_at"),
+        "access_count": share_info.get("access_count", 0),
+    }
+
+
+@router.get("/qr/{qr_filename}")
+def get_qr_code(qr_filename: str):
+    """Get QR code image for sharing."""
+    qr_dir = get_module_output_dir("module4_document_translation") / "shares" / "qr_codes"
+    qr_path = qr_dir / qr_filename
+    
+    if not qr_path.exists() or not qr_path.is_file():
+        raise HTTPException(status_code=404, detail="QR code not found")
+    
+    return FileResponse(
+        path=str(qr_path),
+        media_type="image/png",
+        filename=qr_filename,
+    )
+
+
+@router.delete("/shared/{share_code}")
+def revoke_share(share_code: str):
+    """Revoke a share link."""
+    success = sharing_service.revoke_share(share_code)
+    
+    if not success:
+        raise HTTPException(status_code=404, detail="Share link not found")
+    
+    return {"success": True, "message": "Share link revoked"}
+
+
+@router.get("/formats")
+def get_supported_formats():
+    """Get list of supported file formats and languages."""
+    return {
+        "supported_input_formats": {
+            "images": ["jpg", "jpeg", "png", "webp", "gif", "bmp"],
+            "documents": ["pdf", "txt", "docx"],
+        },
+        "supported_output_formats": ["pdf", "docx", "txt"],
+        "ocr_engines": ["gemini", "tesseract"],
+        "max_file_size_mb": 10,
+        "max_pages": 50,
+    }

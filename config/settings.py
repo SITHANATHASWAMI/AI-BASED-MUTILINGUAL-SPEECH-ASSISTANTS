@@ -22,6 +22,7 @@ MODULE_NAMES = [
     "module1_voice_ai",
     "module2_database_auth",
     "module3_emergency_handover",
+    "module4_document_translation",
 ]
 
 REPO_MODULE_OUTPUT_DIRS: Dict[str, Path] = {
