@@ -370,4 +370,32 @@ KB_DOCUMENTS = [
         ),
         "tags_json": ["agent", "human", "representative", "escalate", "callback", "supervisor", "manager"],
     },
+    {
+        "doc_key": "kb_network_troubleshooting",
+        "title": "Mobile Internet, 5G & Broadband Troubleshooting Guide",
+        "category": "network",
+        "language": "en",
+        "content": (
+            "If your mobile internet or 5G data is not working: 1) Toggle Airplane Mode ON for 15 seconds then OFF to refresh tower registration. "
+            "2) Verify mobile data and 5G/4G preferred network type are enabled and check remaining data balance. "
+            "3) Reset APN settings to 'voxtel.net' and restart your handset. "
+            "For AirFiber/broadband outages, reboot the Wi-Fi 6 router for 30 seconds and check LOS/internet indicator lights. "
+            "If the issue persists, VoxTel registers a high-priority NOC complaint ticket with a 24-hour SLA."
+        ),
+        "tags_json": ["internet", "not working", "slow", "wifi", "5g", "signal", "apn", "network", "troubleshoot", "outage", "router"],
+    },
+    {
+        "doc_key": "kb_package_validity",
+        "title": "Data Packages, Plan Validity & Rollover Policy",
+        "category": "packages",
+        "language": "en",
+        "content": (
+            "Starter 5G Prepaid (INR 299) is valid for 28 days with 1.5 GB/day (42 GB total). "
+            "Smart Postpaid 75 (INR 599) and Family Max 5G (INR 999) follow a 30-day billing cycle with up to 200 GB unused data rollover. "
+            "Global Roam 10D (INR 1499) is valid for 10 days across 110+ countries. "
+            "AirFiber 150 Mbps (INR 799) has a 30-day cycle with 3300 GB high-speed data. "
+            "Active plan renewal dates and remaining data are retrieved directly from your live account subscription."
+        ),
+        "tags_json": ["validity", "expire", "expiry", "renewal", "rollover", "days", "balance", "cycle", "package"],
+    },
 ]

@@ -124,12 +124,12 @@ class RAGRetrieverService:
         """Retrieve top KB/package chunks plus live customer data from MySQL."""
         self._ensure_loaded()
         intent_bias_map = {
-            "bill_inquiry": "bill invoice due date payment",
+            "bill_inquiry": "bill invoice due date payment status",
             "bill_dispute": "dispute refund overcharge wrong bill",
-            "package_inquiry": "plan package 5g prepaid postpaid broadband",
+            "package_inquiry": "plan package 5g prepaid postpaid broadband validity renewal rollover",
             "package_change": "upgrade downgrade change plan switch package",
             "complaint_status": "complaint ticket status sla",
-            "complaint_register": "complaint network outage slow sla",
+            "complaint_register": "complaint network internet not working troubleshoot wifi router apn slow sla",
             "roaming_info": "international roaming travel global roam",
             "human_handover": "human agent escalation multilingual support",
             "general_faq": "sim esim kyc port mnp replacement",
@@ -169,9 +169,11 @@ class RAGRetrieverService:
             )
             if sub and sub.get("package"):
                 pkg = sub["package"]
+                remaining = max(0.0, float(pkg["data_gb"]) - float(sub["data_used_gb"]))
                 account_facts_summary.append(
-                    f"Active plan: {pkg['name']} ({pkg['currency']} {pkg['monthly_price']:.2f}/cycle), "
-                    f"used {sub['data_used_gb']} GB of {pkg['data_gb']} GB, renews {sub['renewal_date']}."
+                    f"Active plan: {pkg['name']} ({pkg['category']}, {pkg['currency']} {pkg['monthly_price']:.2f}/cycle), "
+                    f"validity: {pkg['validity_days']} days (started {sub.get('start_date', 'N/A')}, renews/expires {sub['renewal_date']}), "
+                    f"used {sub['data_used_gb']} GB of {pkg['data_gb']} GB ({remaining:.1f} GB remaining)."
                 )
             unpaid = [b for b in bills if b["status"] in {"unpaid", "overdue"}]
             if unpaid:

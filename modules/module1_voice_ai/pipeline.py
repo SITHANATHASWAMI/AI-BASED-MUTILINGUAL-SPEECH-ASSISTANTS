@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from datetime import datetime, timezone
@@ -18,6 +19,44 @@ from modules.module1_voice_ai.live_translator import parse_translate_command, pe
 from modules.module3_emergency_handover.escalation_engine import evaluate_escalation
 from modules.module3_emergency_handover.ticket_service import create_handover_ticket
 from modules.module3_emergency_handover.emergency_service import detect_emergency, emergency_service
+
+_RESPONSE_LANG_PATTERNS = [
+    (r"\b(?:in|into)\s+(hindi|tamil|telugu|kannada|bengali|bangla|spanish|french|english)\b", None),
+    (r"\b(?:answer|reply|respond|explain|give|show|tell|details)\b.{0,30}\b(hindi|tamil|telugu|kannada|bengali|bangla|spanish|french|english)\b", None),
+    (r"(हिंदी\s*में|हिन्दी\s*में)", "hi-IN"),
+    (r"(தமிழில்)", "ta-IN"),
+    (r"(తెలుగులో)", "te-IN"),
+    (r"(ಕನ್ನಡದಲ್ಲಿ)", "kn-IN"),
+    (r"(বাংলায়)", "bn-IN"),
+    (r"(en\s+español|en\s+espanol)", "es-ES"),
+    (r"(en\s+français|en\s+francais)", "fr-FR"),
+]
+
+_LANG_WORD_TO_LOCALE = {
+    "english": "en-IN",
+    "hindi": "hi-IN",
+    "tamil": "ta-IN",
+    "telugu": "te-IN",
+    "kannada": "kn-IN",
+    "bengali": "bn-IN",
+    "bangla": "bn-IN",
+    "spanish": "es-ES",
+    "french": "fr-FR",
+}
+
+
+def detect_requested_response_language(raw_text: str) -> Optional[str]:
+    """Detect explicit output-language switch like 'I want my bill details in Hindi'."""
+    text = (raw_text or "").strip()
+    if not text:
+        return None
+    for pat, fixed_code in _RESPONSE_LANG_PATTERNS:
+        m = re.search(pat, text, flags=re.IGNORECASE)
+        if m:
+            if fixed_code:
+                return fixed_code
+            return _LANG_WORD_TO_LOCALE.get(m.group(1).lower())
+    return None
 
 
 def run_voice_pipeline(
@@ -56,7 +95,9 @@ def run_voice_pipeline(
     t_m02 = int((time.perf_counter() - s_t0) * 1000)
 
     # Fast-path: Natural live translation commands (e.g., "translate hi to tamil", "say hello in hindi")
-    tr_cmd = parse_translate_command(stt_res["raw_text"])
+    # Guard against telecom queries like "I want my bill details in Hindi" (Scenario 8)!
+    telecom_terms = ("bill", "invoice", "plan", "package", "validity", "complaint", "ticket", "roaming", "network", "internet", "agent", "balance", "due")
+    tr_cmd = None if any(k in stt_res["raw_text"].lower() for k in telecom_terms) else parse_translate_command(stt_res["raw_text"])
     if tr_cmd:
         s_tr0 = time.perf_counter()
         tr_res = perform_live_translation(
@@ -151,8 +192,19 @@ def run_voice_pipeline(
 
     detected_lang = li_res["language"]["language_code"]
     lang_conf = float(li_res["language"]["confidence"])
-    # Respect explicit language picked by user from the 7,923 ISO 639-3 catalog
-    if language_hint and language_hint != "auto":
+    # Respect explicit language switch inside utterance (e.g. "I want my bill details in Hindi")
+    requested_lang = detect_requested_response_language(stt_res["raw_text"])
+    if requested_lang:
+        from config.settings import SUPPORTED_LANGUAGES
+
+        detected_lang = requested_lang
+        li_res["language"]["language_code"] = requested_lang
+        li_res["language"]["language_name"] = SUPPORTED_LANGUAGES.get(requested_lang, {}).get("name", requested_lang)
+        li_res["language"]["method"] = "explicit_response_language_request"
+        li_res["language"]["confidence"] = 0.99
+        lang_conf = 0.99
+    # Respect explicit language picked by user from the catalog (when no in-text override exists)
+    elif language_hint and language_hint != "auto":
         from modules.module1_voice_ai.world_languages import world_languages
 
         wl = world_languages.find_by_code(language_hint)
@@ -161,7 +213,7 @@ def run_voice_pipeline(
             li_res["language"]["language_code"] = wl["code"]
             li_res["language"]["language_name"] = wl["name"]
             li_res["language"]["tier"] = wl["tier"]
-            li_res["language"]["method"] = "user_selected_7923_catalog"
+            li_res["language"]["method"] = "user_selected_catalog"
             li_res["language"]["confidence"] = max(lang_conf, 0.98)
             lang_conf = float(li_res["language"]["confidence"])
     intent = li_res["intent"]
@@ -220,6 +272,9 @@ def run_voice_pipeline(
             decision=ho_decision,
             recent_turns=previous_turns,
             latest_query=stt_res["raw_text"],
+            detected_intent=intent,
+            intent_confidence=intent_conf,
+            customer_name_override=user_name,
         )
     handover_payload = {
         **ho_decision,

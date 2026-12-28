@@ -1,14 +1,14 @@
 /* Multilingual sample voice queries so users can test every supported language & intent in one click */
 window.VOXTEL_PROMPTS = {
   auto: [
-    { label: "Bill due (EN)", text: "What is my outstanding bill and due date?" },
-    { label: "मेरा बिल (HI)", text: "मेरा बकाया बिल कितना है?" },
-    { label: "Hinglish Plans", text: "naye recharge plan aur package batao" },
-    { label: "புகார் நிலை (TA)", text: "எனது புகார் நிலை என்ன?" },
-    { label: "రోమింగ్ (TE)", text: "రోమింగ్ ప్యాక్ వివరాలు చెప్పండి" },
-    { label: "Factura (ES)", text: "¿Cuál es mi factura pendiente?" },
-    { label: "hi → தமிழ்", text: "translate hi to tamil" },
-    { label: "Dispute → Handover", text: "I was overcharged on my bill, connect me to a human agent" },
+    { label: "1. தமிழ் பில்", text: "என்னுடைய பில் எவ்வளவு?" },
+    { label: "2. 5G Plans (EN)", text: "Show me available 5G plans" },
+    { label: "3. हिंदी इंटरनेट", text: "मेरा इंटरनेट काम नहीं कर रहा है" },
+    { label: "4. Log Complaint", text: "I want to register a complaint" },
+    { label: "5. Plan Validity", text: "What is the validity of my package?" },
+    { label: "6. Human Agent", text: "Can I speak to a human agent?" },
+    { label: "7. தமிழ் உதவி", text: "எனக்கு உதவி வேண்டும்" },
+    { label: "8. Bill in Hindi", text: "I want my bill details in Hindi" },
   ],
   "en-IN": [
     { label: "Outstanding bill", text: "What is my outstanding bill amount and due date?" },

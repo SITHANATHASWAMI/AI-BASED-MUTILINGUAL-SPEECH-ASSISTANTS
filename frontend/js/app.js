@@ -1,19 +1,34 @@
 /* Main VoxTel Global Controller: Auth Gate (incl. Google OAuth + User Name), 7,923-Language Picker, Voice Assistant, SOS Hub, 3 Clean Modules */
 (() => {
   const { escapeHtml } = window.VoxTelViews;
+  const SESSION_KEY = "voxtel_session_id";
+  const savedSession = (() => {
+    try { return localStorage.getItem(SESSION_KEY) || ""; } catch (_) { return ""; }
+  })();
+  const initialSessionId = savedSession || `sess-${Math.random().toString(36).slice(2, 11)}`;
+  try { localStorage.setItem(SESSION_KEY, initialSessionId); } catch (_) {}
+
   const state = {
     user: null,
     customers: [],
     customerId: 1,
-    sessionId: `sess-${Math.random().toString(36).slice(2, 11)}`,
+    sessionId: initialSessionId,
     languages: {},
     selectedLang: "auto",
-    selectedLangName: "Auto-detect · 7,923 langs",
+    selectedLangName: "Auto-detect · 8 core + ISO",
     autoplay: true,
     health: null,
     activeCategory: "",
     initialized: false,
+    handoverActive: false,
+    seenAgentTraces: new Set(),
+    pollTimer: null,
   };
+
+  function persistSessionId(id) {
+    state.sessionId = id;
+    try { localStorage.setItem(SESSION_KEY, id); } catch (_) {}
+  }
 
   function toast(msg) {
     const region = document.getElementById("toast-region");
@@ -207,10 +222,21 @@
     const respText = trace.response?.text || "";
     const englishDraft = trace.response?.english_draft || "";
     const showDraft = !isEmg && englishDraft && englishDraft !== respText && trace.response?.translated_to_native;
+    const ragChips = (trace.rag?.documents || [])
+      .filter((d) => Number(d.score || 0) > 0)
+      .slice(0, 3)
+      .map((d) => `<span class="source-chip">📄 ${escapeHtml(d.title)} <span class="mono">(${Number(d.score).toFixed(2)})</span></span>`)
+      .join("");
+    const entEntries = Object.entries(trace.entities || {});
+    const entChips = entEntries
+      .map(([k, v]) => `<span class="entity-chip">${escapeHtml(k)}: <strong class="mono">${escapeHtml(v)}</strong></span>`)
+      .join("");
 
     wrap.innerHTML = `
       <div class="msg-bubble">${escapeHtml(respText)}
         ${showDraft ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #e4ece9;font-size:12px;color:#52656f;"><strong>EN:</strong> ${escapeHtml(englishDraft)}</div>` : ""}
+        ${ragChips ? `<div class="rag-source-chips">${ragChips}</div>` : ""}
+        ${entChips ? `<div class="entity-chips">${entChips}</div>` : ""}
       </div>
       <div class="msg-meta">
         ${isEmg ? `<span class="meta-tag meta-tag-red">🚨 SOS ${escapeHtml(trace.emergency.alert?.alert_code || "")} · Call ${escapeHtml(trace.emergency.helpline || "112")}</span>` : ""}
@@ -262,22 +288,72 @@
     if (state.autoplay) window.VoxTelVoice.playReply(audioUrl, respText, trace.language?.language_code);
   }
 
+  function appendHumanAgentMessage(agentName, text, traceId = "") {
+    if (traceId && state.seenAgentTraces.has(traceId)) return;
+    if (traceId) state.seenAgentTraces.add(traceId);
+    const list = document.getElementById("messages-list");
+    list.querySelector(".welcome-box")?.remove();
+    const wrap = document.createElement("div");
+    wrap.className = "msg msg-assistant msg-agent-human";
+    wrap.innerHTML = `
+      <div class="msg-bubble"><strong style="color:#065f46;font-size:12px;display:block;margin-bottom:3px;">👤 Live Human Agent · ${escapeHtml(agentName || "Support")}</strong>${escapeHtml(text)}</div>
+      <div class="msg-meta"><span class="meta-tag meta-tag-emerald">Human Reply</span></div>`;
+    list.appendChild(wrap);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function updatePipelineStrip(trace) {
+    const strip = document.getElementById("task15-pipeline");
+    if (!strip || !trace) return;
+    const setNode = (stage, text, cls = "done") => {
+      const node = strip.querySelector(`[data-stage="${stage}"]`);
+      if (!node) return;
+      node.className = `pipe-node ${cls}`;
+      const sm = node.querySelector("small");
+      if (sm) sm.textContent = text;
+    };
+    setNode("stt", trace.input?.source || "text_input", "done");
+    setNode("lang", `${trace.language?.language_code || "?"} · ${trace.intent} (${Math.round((trace.intent_confidence || 0) * 100)}%)`, "done");
+    setNode("rag", `Top ${Number(trace.rag?.top_score || 0).toFixed(2)} · ${(trace.rag?.documents || []).length} docs`, "done");
+    setNode("llm", (trace.response?.provider || "LLM").replace(/^gemini:/, "Gemini "), "done");
+    setNode("tts", trace.tts?.provider || "browser", trace.tts?.success ? "done" : "active");
+    if (trace.handover?.triggered) {
+      setNode("handover", `Ticket ${trace.handover.ticket_code || "Open"}`, "escalated");
+    } else {
+      setNode("handover", `Score ${Number(trace.handover?.escalation_score || 0).toFixed(2)} (AI OK)`, "done");
+    }
+  }
+
   function renderTrace(trace) {
+    updatePipelineStrip(trace);
     document.getElementById("trace-latency").textContent = `${trace.total_latency_ms} ms`;
     const body = document.getElementById("pipeline-trace-body");
     const t = trace.module_timings_ms || {};
     const ragDocs = (trace.rag?.documents || [])
       .map((d) => `<div class="rag-item"><strong>${escapeHtml(d.title)}</strong> <span class="mono">(${Number(d.score).toFixed(2)})</span></div>`)
       .join("");
+    const topIntents = (trace.top_3_intents || [])
+      .map((x) => `<span class="meta-tag">${escapeHtml(x.intent)}: ${Math.round(Number(x.score || 0) * 100)}%</span>`)
+      .join(" ");
+    const entitiesHtml = Object.entries(trace.entities || {})
+      .map(([k, v]) => `<span class="entity-chip">${escapeHtml(k)}: <strong class="mono">${escapeHtml(v)}</strong></span>`)
+      .join("");
+    const factsHtml = (trace.rag?.account_facts || [])
+      .map((f) => `<div class="rag-item" style="font-size:11px;color:#334155;">• ${escapeHtml(f)}</div>`)
+      .join("");
+    const hoScore = Number(trace.handover?.escalation_score || 0).toFixed(2);
     body.className = "";
     body.innerHTML = `
-      <div class="trace-step"><div><strong>M1 · STT Normalization</strong><small>${escapeHtml(trace.input?.source)}</small></div><span class="mono">${t.m02_speech_recognition ?? 0} ms</span></div>
-      <div class="trace-step"><div><strong>M1 · Lang (7,923) &amp; Intent</strong><small>${escapeHtml(trace.language?.language_name || trace.language?.language_code)} → ${escapeHtml(trace.intent)}</small></div><span class="mono">${t.m03_language_intent ?? 0} ms</span></div>
-      <div class="trace-step"><div><strong>M1 · RAG Retrieval</strong><small>Score ${Number(trace.rag?.top_score || 0).toFixed(2)} + MySQL facts</small></div><span class="mono">${t.m04_rag_knowledge ?? 0} ms</span></div>
-      <div class="trace-step"><div><strong>M3 · Emergency &amp; Handover</strong><small>${trace.emergency?.detected ? `SOS ${trace.emergency.alert?.alert_code}` : trace.handover?.triggered ? `Escalated (${trace.handover.ticket_code})` : "AI Resolved"}</small></div><span class="mono">${t.m07_handover ?? 0} ms</span></div>
-      <div class="trace-step"><div><strong>M1 · Response Gen</strong><small>${escapeHtml(trace.response?.provider)}</small></div><span class="mono">${t.m05_response_generator ?? 0} ms</span></div>
-      <div class="trace-step"><div><strong>M1 · Neural TTS</strong><small>${escapeHtml(trace.tts?.provider)} · ${escapeHtml(trace.tts?.voice || "browser")}</small></div><span class="mono">${t.m06_speech_synthesis ?? 0} ms</span></div>
-      <div class="rag-list"><div class="kpi-label">Retrieved Knowledge Chunks</div>${ragDocs || "<div class='record-sub'>None</div>"}</div>
+      <div class="trace-step"><div><strong>1. STT Normalization</strong><small>${escapeHtml(trace.input?.source)}</small></div><span class="mono">${t.m02_speech_recognition ?? 0} ms</span></div>
+      <div class="trace-step"><div><strong>2. Lang &amp; Intent</strong><small>${escapeHtml(trace.language?.language_name || trace.language?.language_code)} (${Math.round((trace.language?.confidence || 0) * 100)}%) → ${escapeHtml(trace.intent)} (${Math.round((trace.intent_confidence || 0) * 100)}%)</small></div><span class="mono">${t.m03_language_intent ?? 0} ms</span></div>
+      ${topIntents ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px;">${topIntents}</div>` : ""}
+      ${entitiesHtml ? `<div class="entity-chips" style="margin:0 0 6px;">${entitiesHtml}</div>` : ""}
+      <div class="trace-step"><div><strong>3. RAG + MySQL Facts</strong><small>Top score ${Number(trace.rag?.top_score || 0).toFixed(2)} · ${(trace.rag?.documents || []).length} chunks</small></div><span class="mono">${t.m04_rag_knowledge ?? 0} ms</span></div>
+      <div class="trace-step"><div><strong>4. Handover Gate</strong><small>${trace.emergency?.detected ? `SOS ${trace.emergency.alert?.alert_code}` : trace.handover?.triggered ? `Escalated ${trace.handover.ticket_code} (score ${hoScore})` : `AI Resolved (score ${hoScore})`}</small></div><span class="mono">${t.m07_handover ?? 0} ms</span></div>
+      <div class="trace-step"><div><strong>5. LLM Response</strong><small>${escapeHtml(trace.response?.provider)}</small></div><span class="mono">${t.m05_response_generator ?? 0} ms</span></div>
+      <div class="trace-step"><div><strong>6. Speech Synthesis</strong><small>${escapeHtml(trace.tts?.provider)} · ${escapeHtml(trace.tts?.voice || "browser")}</small></div><span class="mono">${t.m06_speech_synthesis ?? 0} ms</span></div>
+      <div class="rag-list"><div class="kpi-label">Retrieved Knowledge Sources</div>${ragDocs || "<div class='record-sub'>None</div>"}</div>
+      ${factsHtml ? `<div class="rag-list" style="margin-top:8px;"><div class="kpi-label">Account Facts Grounded</div>${factsHtml}</div>` : ""}
       <div class="record-sub mono" style="margin-top:8px;">Trace: ${escapeHtml(trace.trace_id)}</div>`;
   }
 
@@ -306,6 +382,8 @@
       if (trace.emergency?.detected) {
         toast(`🚨 Emergency SOS ${trace.emergency.alert?.alert_code} triggered!`);
       } else if (trace.handover?.triggered) {
+        state.handoverActive = true;
+        startAgentReplyPoll();
         toast(`Escalated to human agent: ${trace.handover.ticket_code}`);
         loadHandovers();
       }
@@ -470,12 +548,81 @@
       </div>`).join("");
   }
 
+  function startAgentReplyPoll() {
+    if (state.pollTimer) return;
+    state.pollTimer = setInterval(async () => {
+      if (!state.user || !state.handoverActive) return;
+      try {
+        const res = await window.VoxTelAPI.getSessionTurns(state.sessionId);
+        (res.turns || []).forEach((turn) => {
+          if (turn.role === "agent") {
+            const raw = turn.raw_text || turn.response_text || "";
+            const ag = (turn.provider || "human_agent:Support").replace(/^human_agent:/, "");
+            appendHumanAgentMessage(ag, raw, turn.trace_id);
+          }
+        });
+      } catch (_) {}
+    }, 6000);
+  }
+
+  async function loadSessionHistory() {
+    try {
+      const res = await window.VoxTelAPI.getSessionTurns(state.sessionId);
+      const turns = res.turns || [];
+      if (!turns.length) { renderWelcome(); return; }
+      const list = document.getElementById("messages-list");
+      list.innerHTML = "";
+      turns.forEach((turn) => {
+        if (turn.role === "agent") {
+          const ag = (turn.provider || "human_agent:Support").replace(/^human_agent:/, "");
+          appendHumanAgentMessage(ag, turn.raw_text || turn.response_text || "", turn.trace_id);
+          state.handoverActive = true;
+        } else {
+          appendUserMessage(turn.raw_text || "", "history");
+          if (turn.response_text) {
+            appendAssistantMessage({
+              language: { language_code: turn.detected_language, language_name: turn.detected_language, confidence: turn.language_confidence || 0.9 },
+              intent: turn.intent || "general",
+              intent_confidence: turn.intent_confidence || 0.9,
+              rag: { top_score: turn.rag_score || 0, documents: turn.rag_sources_json || [] },
+              entities: {},
+              response: { text: turn.response_text, provider: turn.provider || "history" },
+              tts: { provider: "browser", audio_url: turn.audio_file_path || null },
+              handover: { triggered: Boolean(turn.handover_triggered), ticket_code: "" },
+              emergency: { detected: false },
+            });
+            if (turn.handover_triggered) state.handoverActive = true;
+          }
+        }
+      });
+      if (state.handoverActive) startAgentReplyPoll();
+    } catch (_) {
+      renderWelcome();
+    }
+  }
+
   async function loadHandovers() {
     const data = await window.VoxTelAPI.getHandovers();
-    window.VoxTelViews.renderHandovers(data.tickets || [], async (code, payload) => {
-      await window.VoxTelAPI.updateHandover(code, payload);
-      toast(`Updated handover ticket ${code}`);
-      loadHandovers();
+    const avail = data.agent_availability;
+    if (avail) {
+      const sel = document.getElementById("agent-availability-select");
+      const dot = document.getElementById("agent-status-dot");
+      if (sel) sel.value = avail.status || "available";
+      if (dot) dot.style.background = avail.status === "available" ? "#10b981" : avail.status === "busy" ? "#f59e0b" : "#94a3b8";
+    }
+    window.VoxTelViews.renderHandovers(data.tickets || [], {
+      onUpdate: async (code, payload) => {
+        await window.VoxTelAPI.updateHandover(code, payload);
+        toast(`Updated handover ticket ${code} (${payload.status.replace("_", " ")})`);
+        loadHandovers();
+      },
+      onReply: async (code, payload) => {
+        await window.VoxTelAPI.replyHandover(code, payload);
+        toast(`Sent reply to customer on ${code}`);
+        loadHandovers();
+        // Refresh customer chat thread if open
+        if (state.sessionId) loadSessionHistory();
+      },
     });
   }
 
@@ -715,8 +862,50 @@
       if (!state.autoplay) window.VoxTelVoice.stopAudio();
     });
     document.getElementById("new-session-btn").addEventListener("click", () => {
-      state.sessionId = `sess-${Math.random().toString(36).slice(2, 11)}`;
+      persistSessionId(`sess-${Math.random().toString(36).slice(2, 11)}`);
+      state.handoverActive = false;
+      state.seenAgentTraces.clear();
       window.VoxTelVoice.stopAudio(); renderWelcome();
+    });
+    document.getElementById("request-agent-btn")?.addEventListener("click", async () => {
+      try {
+        const ticket = await window.VoxTelAPI.requestHandover({
+          customer_id: state.customerId,
+          session_id: state.sessionId,
+          reason: "Customer clicked Request Human Agent in Voice Care",
+          detected_language: state.selectedLang !== "auto" ? state.selectedLang : "en-IN",
+          user_name: state.user?.full_name || null,
+          detected_intent: "human_handover",
+        });
+        state.handoverActive = true;
+        startAgentReplyPoll();
+        appendAssistantMessage({
+          language: { language_code: ticket.detected_language, language_name: ticket.detected_language, confidence: 1.0 },
+          intent: "human_handover",
+          intent_confidence: 1.0,
+          rag: { top_score: 0, documents: [] },
+          entities: { ticket_code: ticket.ticket_code },
+          response: {
+            text: `Your request has been transferred to a live human agent (Ticket ${ticket.ticket_code}). Replies from the agent will appear right here in this conversation.`,
+            provider: "handover_queue",
+          },
+          tts: { provider: "browser", audio_url: null },
+          handover: { triggered: true, ticket_code: ticket.ticket_code, escalation_score: 0.95 },
+          emergency: { detected: false },
+        });
+        toast(`Escalated to Agent Console: ${ticket.ticket_code}`);
+        loadHandovers();
+      } catch (err) {
+        toast(`Handover error: ${err.message}`);
+      }
+    });
+    document.getElementById("agent-availability-select")?.addEventListener("change", async (e) => {
+      try {
+        const res = await window.VoxTelAPI.setAgentStatus({ status: e.target.value });
+        const dot = document.getElementById("agent-status-dot");
+        if (dot) dot.style.background = res.status === "available" ? "#10b981" : res.status === "busy" ? "#f59e0b" : "#94a3b8";
+        toast(`Agent status: ${res.status}`);
+      } catch (err) { toast(`Status update failed: ${err.message}`); }
     });
     document.getElementById("chat-form").addEventListener("submit", (e) => {
       e.preventDefault(); sendMessage(document.getElementById("chat-input").value, "text_input", 0.98);
@@ -851,7 +1040,7 @@
     await loadHealth();
     await loadCustomers();
     await loadCustomerOverview();
-    renderWelcome();
+    await loadSessionHistory();
     await loadHandovers();
     switchTab(initialTab);
   }

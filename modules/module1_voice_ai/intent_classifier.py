@@ -39,8 +39,12 @@ INTENT_KEYWORDS: Dict[str, List[str]] = {
     ],
     "complaint_register": [
         "register a complaint", "new complaint", "log a ticket", "outage",
-        "slow internet", "call drop", "signal keeps dropping", "latency",
-        "शिकायत दर्ज", "complaint register", "புகார் பதிவு", "ఫిర్యాదు నమోదు",
+        "slow internet", "internet is not working", "internet not working",
+        "no internet", "wifi not working", "no signal", "network issue",
+        "call drop", "signal keeps dropping", "latency",
+        "शिकायत दर्ज", "complaint register", "इंटरनेट काम नहीं कर रहा",
+        "नेटवर्क नहीं आ रहा", "இணையம் வேலை செய்யவில்லை", "புகார் பதிவு",
+        "ఫిర్యాదు నమోదు", "నెట్‌వర్క్ పని చేయడం లేదు",
     ],
     "roaming_info": [
         "roaming", "international", "abroad", "global roam", "itinerancia",
@@ -53,13 +57,14 @@ INTENT_KEYWORDS: Dict[str, List[str]] = {
     ],
     "package_inquiry": [
         "available package", "service package", "plans", "prepaid", "postpaid",
-        "broadband", "fiber plan", "recharge pack", "पैकेज", "பேக்கேஜ்",
+        "broadband", "fiber plan", "recharge pack", "validity", "expire", "expiry",
+        "valid till", "renewal date", "पैकेज", "वैधता", "பேக்கேஜ்", "வேலிடிட்டி",
         "ప్యాకేజీ", "ಪ್ಯಾಕೇಜ್", "প্যাকেজ", "paquetes", "forfaits",
     ],
     "bill_inquiry": [
-        "outstanding bill", "due date", "bill amount", "invoice", "how much do i owe",
-        "pending payment", "bill summary", "बकाया बिल", "bill kitna",
-        "பில்", "బిల్లు", "ಬಿಲ್", "বিল", "factura", "facture",
+        "outstanding bill", "bill details", "my bill", "due date", "bill amount",
+        "invoice", "how much do i owe", "pending payment", "bill summary",
+        "बकाया बिल", "bill kitna", "பில்", "బిల్లు", "ಬಿಲ್", "বিল", "factura", "facture",
     ],
     "general_faq": [
         "esim", "sim replacement", "lost sim", "port my number", "mnp", "kyc", "store",
@@ -196,10 +201,14 @@ class LanguageIntentService:
                     top_prob = max(top_prob, 0.78 if intent_key != "bill_inquiry" else 0.74)
                 break
 
-        # Detect greetings cleanly on very short inputs
-        if len(raw_text.strip().split()) <= 3 and any(
+        # Detect greetings / general help cleanly on very short inputs
+        if len(raw_text.strip().split()) <= 4 and any(
             g in raw_text.lower()
-            for g in ["hello", "hi", "hey", "namaste", "नमस्ते", "வணக்கம்", "నమస్కారం", "hola", "bonjour", "ನಮಸ್ಕಾರ", "নমস্কার"]
+            for g in [
+                "hello", "hi", "hey", "namaste", "नमस्ते", "வணக்கம்",
+                "నమస్కారం", "hola", "bonjour", "ನಮಸ್ಕಾರ", "নমস্কার",
+                "உதவி வேண்டும்", "मुझे मदद चाहिए", "i need help",
+            ]
         ):
             top_intent = "greeting"
             top_prob = max(top_prob, 0.92)

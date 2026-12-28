@@ -408,7 +408,12 @@ class TelecomRepository:
         return copy.deepcopy(_demo_store.handover_tickets)
 
     def update_handover_ticket(
-        self, ticket_code: str, status: str, assigned_agent: Optional[str], agent_note: Optional[str]
+        self,
+        ticket_code: str,
+        status: str,
+        assigned_agent: Optional[str],
+        agent_note: Optional[str],
+        transcript_json: Optional[List[Dict[str, Any]]] = None,
     ) -> Optional[Dict[str, Any]]:
         session = self._session_or_none()
         if session:
@@ -423,7 +428,9 @@ class TelecomRepository:
                     obj.assigned_agent = assigned_agent
                 if agent_note is not None:
                     obj.agent_note = agent_note
-                if status == "resolved":
+                if transcript_json is not None:
+                    obj.transcript_json = transcript_json
+                if status in {"resolved", "rejected"}:
                     obj.resolved_at = datetime.now(timezone.utc)
                 session.commit()
                 session.refresh(obj)
@@ -438,7 +445,9 @@ class TelecomRepository:
                     row["assigned_agent"] = assigned_agent
                 if agent_note is not None:
                     row["agent_note"] = agent_note
-                if status == "resolved":
+                if transcript_json is not None:
+                    row["transcript_json"] = copy.deepcopy(transcript_json)
+                if status in {"resolved", "rejected"}:
                     row["resolved_at"] = datetime.now(timezone.utc).isoformat()
                 return copy.deepcopy(row)
         return None

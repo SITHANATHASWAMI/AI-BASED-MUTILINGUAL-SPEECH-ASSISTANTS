@@ -71,16 +71,16 @@
 
         <div class="impact-grid">
           <div class="impact-chip">
+            <strong>8 Core</strong>
+            <span>Tested Voice + STT/TTS</span>
+          </div>
+          <div class="impact-chip">
+            <strong>RAG + DB</strong>
+            <span>Grounded Gemini LLM</span>
+          </div>
+          <div class="impact-chip">
             <strong id="hero-lang-count">7,923</strong>
-            <span>ISO 639-3 Languages</span>
-          </div>
-          <div class="impact-chip">
-            <strong>3</strong>
-            <span>Core Modules</span>
-          </div>
-          <div class="impact-chip">
-            <strong>24×7</strong>
-            <span>Emergency SOS Hub</span>
+            <span>ISO Text Translation IDs</span>
           </div>
         </div>
 
@@ -198,7 +198,7 @@
           </div>
           <div>
             <span class="brand-title">VoxTel Global</span>
-            <span class="brand-sub">7,923 Languages · Society Voice Care</span>
+            <span class="brand-sub">8 Tested Voice Langs · Gemini RAG Telecom AI</span>
           </div>
         </div>
 
@@ -230,20 +230,35 @@
 
     <main id="main-content" class="main-shell">
 
-      <!-- VIEW 1: LIVE VOICE-TO-VOICE TRANSLATOR (PRIMARY) + TELECOM AI CARE -->
+      <!-- VIEW 1: TELECOM AI CARE (TASK 15 PRIMARY) + LIVE VOICE TRANSLATOR -->
       <section id="view-assistant" class="view-panel active" role="tabpanel" aria-labelledby="tab-assistant">
         <!-- Crisp Primary Mode Switch -->
         <div class="voice-mode-switch" role="tablist" aria-label="Voice mode">
-          <button type="button" id="mode-translator-btn" class="vmode-btn active" role="tab" aria-selected="true">
-            🌐 Live Voice Translator <small>(One Language → Any Target Language)</small>
+          <button type="button" id="mode-ai-care-btn" class="vmode-btn active" role="tab" aria-selected="true">
+            🤖 Telecom AI Care <small>(STT → Intent → RAG → Gemini → TTS → Agent)</small>
           </button>
-          <button type="button" id="mode-ai-care-btn" class="vmode-btn" role="tab" aria-selected="false">
-            🤖 Telecom AI Care <small>(Bills, Plans, Complaints &amp; SOS)</small>
+          <button type="button" id="mode-translator-btn" class="vmode-btn" role="tab" aria-selected="false">
+            🌐 Live Voice Translator <small>(Text &amp; Relay Across Languages)</small>
           </button>
         </div>
 
-        <!-- PRIMARY PANEL: LIVE VOICE-TO-VOICE TRANSLATOR -->
-        <div id="live-translator-panel" class="translator-shell">
+        <!-- VISUAL TASK 15 AI PROCESSING PIPELINE STRIP -->
+        <div class="task15-pipeline" id="task15-pipeline" aria-label="End-to-end multilingual AI processing pipeline">
+          <div class="pipe-node" data-stage="stt"><span class="pipe-num">1</span><div><strong>STT</strong><small id="pipe-stt">Speech / Text</small></div></div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node" data-stage="lang"><span class="pipe-num">2</span><div><strong>Lang + Intent</strong><small id="pipe-lang">Auto Detect</small></div></div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node" data-stage="rag"><span class="pipe-num">3</span><div><strong>RAG + MySQL</strong><small id="pipe-rag">KB &amp; Account</small></div></div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node" data-stage="llm"><span class="pipe-num">4</span><div><strong>Gemini LLM</strong><small id="pipe-llm">Grounded Answer</small></div></div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node" data-stage="tts"><span class="pipe-num">5</span><div><strong>TTS Voice</strong><small id="pipe-tts">Audio Reply</small></div></div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node" data-stage="handover"><span class="pipe-num">6</span><div><strong>Human Agent</strong><small id="pipe-handover">Threshold Gate</small></div></div>
+        </div>
+
+        <!-- SECONDARY PANEL: LIVE VOICE-TO-VOICE TRANSLATOR -->
+        <div id="live-translator-panel" class="translator-shell" hidden>
           <div class="tr-header-bar">
             <div>
               <h1 class="tr-title" data-i18n="tr_title">Speak in one language. Hear it instantly in another.</h1>
@@ -382,20 +397,23 @@
           </div>
         </div>
 
-        <!-- SECONDARY PANEL: TELECOM AI CARE (BILLS, PLANS, COMPLAINTS, RAG) -->
-        <div id="ai-care-grid" class="assistant-grid" hidden>
+        <!-- PRIMARY PANEL: TELECOM AI CARE (BILLS, PLANS, COMPLAINTS, RAG, HANDOVER) -->
+        <div id="ai-care-grid" class="assistant-grid">
           <div class="chat-card" aria-label="Multilingual voice conversation">
             <div class="chat-header">
               <div class="chat-header-left">
                 <h1 class="section-heading" data-i18n="voice_heading">Speak naturally in your language</h1>
-                <p class="section-caption" data-i18n="voice_caption">Supports 8 native neural voices, code-mixed speech, 7,923 ISO 639-3 languages &amp; auto SOS emergency detection.</p>
+                <p class="section-caption" data-i18n="voice_caption">Tested STT/Intent/RAG/Neural TTS on 8 core languages (EN, HI, TA, TE, KN, BN, ES, FR) + Gemini LLM text translation for ISO 639-3 identifiers.</p>
               </div>
               <div class="chat-header-actions">
                 <input type="hidden" id="language-select" value="auto" />
-                <button type="button" id="open-lang-picker-btn" class="lang-picker-btn" aria-haspopup="dialog" aria-label="Choose from 7,923 world languages">
+                <button type="button" id="open-lang-picker-btn" class="lang-picker-btn" aria-haspopup="dialog" aria-label="Choose language">
                   <span>🌐</span>
-                  <span id="selected-lang-label">Auto-detect · 7,923 langs</span>
+                  <span id="selected-lang-label">Auto-detect · 8 core + ISO</span>
                   <span aria-hidden="true">▾</span>
+                </button>
+                <button type="button" id="request-agent-btn" class="request-agent-btn" title="Transfer this conversation to a live human agent">
+                  👤 Talk to Agent
                 </button>
                 <button type="button" id="toggle-autoplay" class="icon-btn active" aria-pressed="true" title="Toggle auto-play synthesized voice replies">
                   <span data-i18n="voice_on">🔊 Voice On</span>
@@ -731,9 +749,17 @@
         <div class="page-header">
           <div>
             <h1 class="page-title" data-i18n="agents_title">Human-Agent Handover Console</h1>
-            <p class="page-sub">Escalated sessions triggered by emergencies, low confidence, billing disputes, frustration cues, or direct customer requests.</p>
+            <p class="page-sub">Escalated sessions triggered by low AI confidence, billing disputes, frustration cues, or direct customer requests. Agents can accept, reject, resolve, or reply inside the same conversation.</p>
           </div>
-          <button type="button" id="refresh-handovers-btn" class="btn-secondary">Refresh Queue</button>
+          <div class="agent-status-bar">
+            <span id="agent-status-dot" class="status-dot" style="background:#10b981;"></span>
+            <select id="agent-availability-select" aria-label="Agent availability">
+              <option value="available">Available</option>
+              <option value="busy">Busy</option>
+              <option value="offline">Offline</option>
+            </select>
+            <button type="button" id="refresh-handovers-btn" class="btn-secondary btn-sm">Refresh Queue</button>
+          </div>
         </div>
         <div id="handover-list" class="handover-grid"></div>
       </section>

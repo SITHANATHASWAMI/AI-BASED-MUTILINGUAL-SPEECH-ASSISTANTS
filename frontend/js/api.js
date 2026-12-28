@@ -50,8 +50,15 @@ window.VoxTelAPI = {
   },
   createComplaint(payload) { return this.request("/api/complaints", { method: "POST", body: JSON.stringify(payload) }); },
   sendChat(payload) { return this.request("/api/chat", { method: "POST", body: JSON.stringify(payload) }); },
+  getSessionTurns(sessionId) { return this.request(`/api/sessions/${encodeURIComponent(sessionId)}/turns`); },
   uploadAudio(formData) { return this.request("/api/voice/upload", { method: "POST", body: formData }); },
   getHandovers() { return this.request("/api/handovers"); },
+  requestHandover(payload) { return this.request("/api/handovers/request", { method: "POST", body: JSON.stringify(payload) }); },
+  replyHandover(ticketCode, payload) {
+    return this.request(`/api/handovers/${encodeURIComponent(ticketCode)}/reply`, { method: "POST", body: JSON.stringify(payload) });
+  },
+  getAgentStatus() { return this.request("/api/handovers/agent-status"); },
+  setAgentStatus(payload) { return this.request("/api/handovers/agent-status", { method: "POST", body: JSON.stringify(payload) }); },
   updateHandover(ticketCode, payload) {
     return this.request(`/api/handovers/${encodeURIComponent(ticketCode)}`, { method: "PATCH", body: JSON.stringify(payload) });
   },

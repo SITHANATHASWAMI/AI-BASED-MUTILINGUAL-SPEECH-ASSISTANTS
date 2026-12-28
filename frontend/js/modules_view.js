@@ -1,4 +1,4 @@
-/* Module Outputs Explorer & Human-Agent Handover Console renderer */
+/* Module Outputs Explorer & End-to-End Human-Agent Handover Console renderer */
 window.VoxTelViews = (() => {
   function fmtBytes(bytes) {
     if (bytes < 1024) return `${bytes} B`;
@@ -16,9 +16,10 @@ window.VoxTelViews = (() => {
 
   function renderModules(modules, onSelectFile) {
     const container = document.getElementById("modules-grid");
+    if (!container) return;
     container.innerHTML = "";
     const labels = {
-      module1_voice_ai: "Module 1 · Voice AI & 7,923 Languages (STT, Intent, RAG, LLM, TTS, Traces)",
+      module1_voice_ai: "Module 1 · Voice AI (STT, Lang/Intent, RAG, Gemini LLM, TTS, Traces)",
       module2_database_auth: "Module 2 · MySQL 8.0 Database & Auth (Login, Signup, Google OAuth)",
       module3_emergency_handover: "Module 3 · Emergency SOS Hub & Human-Agent Handover",
     };
@@ -53,18 +54,21 @@ window.VoxTelViews = (() => {
     });
   }
 
-  function renderHandovers(tickets, onUpdate) {
+  function renderHandovers(tickets, { onUpdate, onReply, defaultAgent = "Agent Meera" } = {}) {
     const badge = document.getElementById("handover-count-badge");
-    const pendingCount = tickets.filter((t) => t.status !== "resolved").length;
-    badge.textContent = String(pendingCount);
-    badge.hidden = pendingCount === 0;
+    const openCount = tickets.filter((t) => t.status === "pending" || t.status === "in_progress").length;
+    if (badge) {
+      badge.textContent = String(openCount);
+      badge.hidden = openCount === 0;
+    }
 
     const list = document.getElementById("handover-list");
+    if (!list) return;
     if (!tickets.length) {
       list.innerHTML = `
         <div class="surface-card">
           <h2>No escalated tickets yet</h2>
-          <p class="page-sub">Try asking for a human agent or reporting a billing overcharge in Voice Assistant to trigger an automatic handover ticket.</p>
+          <p class="page-sub">Click <strong>👤 Request Human Agent</strong> in Voice Care, ask for a live agent, or report a billing overcharge to create a handover ticket with full transcript.</p>
         </div>`;
       return;
     }
@@ -72,40 +76,71 @@ window.VoxTelViews = (() => {
     list.innerHTML = "";
     tickets.forEach((t) => {
       const card = document.createElement("article");
-      card.className = `ho-card ${t.status === "resolved" ? "resolved" : ""}`;
-      const transcriptHtml = (t.transcript_json || [])
-        .map((m) => `<div><strong>${escapeHtml(m.role)}:</strong> ${escapeHtml(m.text)}</div>`)
+      card.className = `ho-card ${t.status === "resolved" || t.status === "rejected" ? "resolved" : ""}`;
+      const visibleTurns = (t.transcript_json || []).filter((m) => m && m.role !== "system_meta");
+      const transcriptHtml = visibleTurns
+        .map((m) => {
+          const isAgent = m.role === "agent";
+          const sender = isAgent ? escapeHtml(m.agent_name || "Agent") : escapeHtml(m.role);
+          return `<div class="${isAgent ? "ho-agent-msg" : ""}"><strong>${sender}:</strong> ${escapeHtml(m.text)}</div>`;
+        })
         .join("");
+
+      const statusText = (t.status || "pending").replace("_", " ");
       card.innerHTML = `
         <div class="record-top">
-          <strong class="mono">${escapeHtml(t.ticket_code)}</strong>
+          <div>
+            <strong class="mono">${escapeHtml(t.ticket_code)}</strong>
+            <span class="chip-muted mono" style="margin-left:6px;">${escapeHtml(t.detected_language)}</span>
+          </div>
           <div>
             <span class="badge badge-${escapeHtml(t.priority)}">${escapeHtml(t.priority)}</span>
-            <span class="badge badge-${escapeHtml(t.status)}">${escapeHtml(t.status.replace("_", " "))}</span>
+            <span class="badge badge-${escapeHtml(t.status)}">${escapeHtml(statusText)}</span>
           </div>
         </div>
-        <div class="record-sub">
-          <strong>Queue:</strong> ${escapeHtml(t.queue_name)} ·
-          <strong>Lang:</strong> <span class="mono">${escapeHtml(t.detected_language)}</span> ·
-          <strong>Score:</strong> <span class="mono">${Number(t.escalation_score).toFixed(2)}</span>
+        <div class="ho-meta-grid">
+          <div><small>Customer</small><strong>${escapeHtml(t.customer_name || "Customer")}</strong></div>
+          <div><small>Phone</small><strong class="mono">${escapeHtml(t.customer_phone || "N/A")}</strong></div>
+          <div><small>Detected Intent</small><strong class="mono">${escapeHtml(t.detected_intent || "human_handover")} (${Math.round(Number(t.intent_confidence || 0) * 100)}%)</strong></div>
+          <div><small>Escalation Score</small><strong class="mono">${Number(t.escalation_score || 0).toFixed(2)} · ${escapeHtml(t.queue_name)}</strong></div>
         </div>
-        <div>${escapeHtml(t.conversation_summary)}</div>
+        <div class="record-sub"><strong>Reason:</strong> ${escapeHtml(t.reason || t.conversation_summary)}</div>
         <div class="ho-transcript">${transcriptHtml || "<em>No transcript captured</em>"}</div>
-        <div class="ho-actions">
-          <input type="text" class="ho-agent-input" placeholder="Agent name" value="${escapeHtml(t.assigned_agent || "")}" aria-label="Assigned agent name" />
-          <select class="ho-status-select" aria-label="Ticket status">
-            <option value="pending" ${t.status === "pending" ? "selected" : ""}>Pending</option>
-            <option value="in_progress" ${t.status === "in_progress" ? "selected" : ""}>In Progress</option>
-            <option value="resolved" ${t.status === "resolved" ? "selected" : ""}>Resolved</option>
-          </select>
-          <button type="button" class="btn-primary btn-sm ho-save-btn">Update</button>
+        <div class="ho-quick-btns">
+          <button type="button" class="btn-secondary btn-sm ho-accept-btn" data-action="in_progress">✓ Accept</button>
+          <button type="button" class="btn-secondary btn-sm ho-reject-btn" data-action="rejected">✕ Reject</button>
+          <button type="button" class="btn-secondary btn-sm ho-resolve-btn" data-action="resolved">✓ Mark Resolved</button>
+        </div>
+        <div class="ho-reply-row">
+          <input type="text" class="ho-agent-input" placeholder="Agent name" value="${escapeHtml(t.assigned_agent || defaultAgent)}" aria-label="Assigned agent name" style="max-width:140px;" />
+          <input type="text" class="ho-reply-input" placeholder="Reply directly into customer's conversation…" aria-label="Reply to customer" />
+          <button type="button" class="btn-primary btn-sm ho-reply-btn">Send Reply</button>
         </div>
       `;
-      card.querySelector(".ho-save-btn").addEventListener("click", () => {
-        const assigned_agent = card.querySelector(".ho-agent-input").value.trim() || "Agent Meera";
-        const status = card.querySelector(".ho-status-select").value;
-        onUpdate(t.ticket_code, { status, assigned_agent, agent_note: `Updated via Agent Console by ${assigned_agent}` });
+
+      const agentInput = card.querySelector(".ho-agent-input");
+      const replyInput = card.querySelector(".ho-reply-input");
+
+      card.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = btn.dataset.action;
+          const ag = agentInput.value.trim() || defaultAgent;
+          onUpdate?.(t.ticket_code, { status: st, assigned_agent: ag, agent_note: `${st} by ${ag}` });
+        });
       });
+
+      const sendReply = () => {
+        const msg = replyInput.value.trim();
+        if (!msg) return;
+        const ag = agentInput.value.trim() || defaultAgent;
+        onReply?.(t.ticket_code, { agent_name: ag, message: msg, status: "in_progress" });
+        replyInput.value = "";
+      };
+      card.querySelector(".ho-reply-btn").addEventListener("click", sendReply);
+      replyInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); sendReply(); }
+      });
+
       list.appendChild(card);
     });
   }

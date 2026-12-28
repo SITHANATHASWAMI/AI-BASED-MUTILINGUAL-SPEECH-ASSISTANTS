@@ -26,6 +26,7 @@ class ResponseGeneratorService:
         handover_info: Dict[str, Any],
         customer_id: int,
         user_name: Optional[str] = None,
+        pre_created_complaint: Optional[Dict[str, Any]] = None,
     ) -> str:
         customer = account_ctx.get("customer", {})
         resolved_name = (user_name or customer.get("full_name") or "Valued Customer").strip()
@@ -75,14 +76,23 @@ class ResponseGeneratorService:
             return f"I could not find any bills on your account yet, {name}."
 
         if intent == "package_inquiry":
+            low_q = raw_text.lower()
+            if any(w in low_q for w in ("validity", "expire", "expiry", "valid till", "renew", "वैधता", "வேலிடிட்டி")) and sub and sub.get("package"):
+                pkg = sub["package"]
+                remaining = max(0.0, float(pkg["data_gb"]) - float(sub["data_used_gb"]))
+                return (
+                    f"{name}, your active plan is {pkg['name']} ({pkg['currency']} {float(pkg['monthly_price']):.0f}). "
+                    f"It has a {pkg['validity_days']}-day validity cycle and renews on {sub['renewal_date']}. "
+                    f"You have {remaining:.1f} GB of {float(pkg['data_gb']):.0f} GB remaining."
+                )
             pkgs = repo.list_packages()
             top = pkgs[:4]
             summary = "; ".join(
-                f"{p['name']} at {p['currency']} {float(p['monthly_price']):.0f} ({float(p['data_gb']):.0f} GB)"
+                f"{p['name']} at {p['currency']} {float(p['monthly_price']):.0f} ({float(p['data_gb']):.0f} GB, {p['validity_days']}d validity)"
                 for p in top
             )
             current = (
-                f" Your current active plan is {sub['package']['name']}."
+                f" Your current active plan is {sub['package']['name']} (renews {sub['renewal_date']})."
                 if sub and sub.get("package")
                 else ""
             )
@@ -124,17 +134,22 @@ class ResponseGeneratorService:
                 category = "Broadband"
             elif "roam" in low or "otp" in low:
                 category = "Roaming"
-            created = repo.create_complaint(
+            created = pre_created_complaint or repo.create_complaint(
                 customer_id=customer_id,
                 category=category,
                 subject=raw_text[:110],
                 description=f"Registered via VoxTel voice assistant: {raw_text}",
                 priority="high" if category in {"Network", "Broadband"} else "medium",
             )
+            troubleshoot = ""
+            if category in {"Network", "Broadband"}:
+                troubleshoot = (
+                    " Quick troubleshooting steps: 1) Toggle Airplane Mode ON for 15 seconds then OFF, "
+                    "2) Check mobile data/5G setting and APN 'voxtel.net' (or reboot your Wi-Fi router for 30s)."
+                )
             return (
                 f"I have registered a new {category} complaint for you, {name}. "
-                f"Your ticket number is {created['ticket_number']}, assigned to {created['assigned_team']}. "
-                "Our standard SLA is 24 hours, and you will receive SMS updates at every step."
+                f"Your ticket number is {created['ticket_number']}, assigned to {created['assigned_team']} (24-hour SLA).{troubleshoot}"
             )
 
         if intent == "roaming_info":
@@ -177,8 +192,40 @@ class ResponseGeneratorService:
             wl = world_languages.find_by_code(language_code)
             target_lang_name = wl["name"] if wl else language_code
         rag_docs = rag_result.get("documents", [])
-        account_facts = rag_result.get("account_facts", [])
+        account_facts = list(rag_result.get("account_facts", []))
         account_ctx = rag_result.get("account_context_raw", {})
+
+        # Actually create a new complaint ticket BEFORE calling LLM when user explicitly registers a complaint
+        created_complaint: Optional[Dict[str, Any]] = None
+        if intent == "complaint_register" and any(
+            k in raw_text.lower()
+            for k in (
+                "register", "log a ticket", "file a complaint", "new complaint",
+                "raise a complaint", "create a ticket", "दर्ज", "பதிவு", "నమోదు",
+                "ದಾಖಲಿಸಿ", "দায়ের", "registrar", "déposer",
+            )
+        ):
+            category = "Network"
+            low_raw = raw_text.lower()
+            if "bill" in low_raw or "charge" in low_raw:
+                category = "Billing"
+            elif "fiber" in low_raw or "wifi" in low_raw or "broadband" in low_raw or "latency" in low_raw:
+                category = "Broadband"
+            elif "roam" in low_raw or "otp" in low_raw:
+                category = "Roaming"
+            created_complaint = repo.create_complaint(
+                customer_id=customer_id,
+                category=category,
+                subject=raw_text[:110],
+                description=f"Registered via VoxTel voice assistant: {raw_text}",
+                priority="high" if category in {"Network", "Broadband"} else "medium",
+            )
+            entities["ticket_number"] = created_complaint["ticket_number"]
+            account_facts.append(
+                f"NEW COMPLAINT JUST CREATED: ticket_number={created_complaint['ticket_number']}, "
+                f"category={created_complaint['category']}, assigned_team={created_complaint['assigned_team']}, "
+                f"priority={created_complaint['priority']}, SLA=24 hours. Quote this NEW ticket number clearly."
+            )
 
         prompts = build_rag_prompt(
             user_query=raw_text,
@@ -252,6 +299,7 @@ class ResponseGeneratorService:
                 handover_info=handover_info,
                 customer_id=customer_id,
                 user_name=user_name,
+                pre_created_complaint=created_complaint,
             )
             # Use native-script grounded templates first for instant, accurate regional replies
             cust_name = ((user_name or (account_ctx.get("customer") or {}).get("full_name") or "Customer").strip()).split()[0]

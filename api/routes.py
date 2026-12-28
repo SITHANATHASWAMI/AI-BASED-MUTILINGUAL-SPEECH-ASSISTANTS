@@ -43,9 +43,29 @@ class ChatRequest(BaseModel):
 
 
 class HandoverUpdateRequest(BaseModel):
-    status: str = Field(..., pattern="^(pending|in_progress|resolved)$")
+    status: str = Field(..., pattern="^(pending|in_progress|rejected|resolved)$")
     assigned_agent: Optional[str] = None
     agent_note: Optional[str] = None
+
+
+class HandoverDirectRequest(BaseModel):
+    customer_id: int = 1
+    session_id: str
+    reason: str = "Customer clicked Request Human Support"
+    detected_language: str = "en-IN"
+    user_name: Optional[str] = None
+    detected_intent: str = "human_handover"
+
+
+class HandoverReplyRequest(BaseModel):
+    agent_name: str = "Agent Meera"
+    message: str = Field(..., min_length=1, max_length=1200)
+    status: str = Field(default="in_progress", pattern="^(in_progress|resolved|rejected)$")
+
+
+class AgentAvailabilityRequest(BaseModel):
+    status: str = Field(..., pattern="^(available|busy|offline)$")
+    agent_name: Optional[str] = None
 
 
 class ComplaintCreateRequest(BaseModel):
@@ -532,14 +552,118 @@ def session_turns(session_id: str):
 
 @router.get("/handovers")
 def list_handovers():
+    from modules.module3_emergency_handover.ticket_service import enrich_ticket_metadata, get_agent_availability
+
+    raw_tickets = repo.list_handover_tickets()
     return {
         "storage_mode": repo.active_storage_mode(),
-        "tickets": repo.list_handover_tickets(),
+        "agent_availability": get_agent_availability(),
+        "tickets": [enrich_ticket_metadata(t) for t in raw_tickets],
     }
+
+
+@router.get("/handovers/agent-status")
+def get_agent_status():
+    from modules.module3_emergency_handover.ticket_service import get_agent_availability
+
+    return get_agent_availability()
+
+
+@router.post("/handovers/agent-status")
+def update_agent_status(req: AgentAvailabilityRequest):
+    from modules.module3_emergency_handover.ticket_service import set_agent_availability
+
+    return set_agent_availability(req.status, req.agent_name)
+
+
+@router.post("/handovers/request")
+def request_human_handover(req: HandoverDirectRequest):
+    from modules.module3_emergency_handover.ticket_service import create_handover_ticket
+
+    repo.ensure_session(req.session_id, req.customer_id, detected_language=req.detected_language)
+    turns = repo.get_session_turns(req.session_id)
+    decision = {
+        "triggered": True,
+        "escalation_score": 0.95,
+        "threshold": settings.handover_score_trigger,
+        "reasons": [req.reason],
+        "reason_summary": req.reason,
+        "queue_name": "General Multilingual Care",
+        "priority": "high",
+    }
+    ticket = create_handover_ticket(
+        session_id=req.session_id,
+        customer_id=req.customer_id,
+        detected_language=req.detected_language,
+        decision=decision,
+        recent_turns=turns,
+        latest_query=req.reason,
+        detected_intent=req.detected_intent,
+        intent_confidence=1.0,
+        customer_name_override=req.user_name,
+    )
+    return ticket
+
+
+@router.post("/handovers/{ticket_code}/reply")
+def reply_to_handover(ticket_code: str, req: HandoverReplyRequest):
+    """Send a live human-agent reply into the exact same customer conversation session."""
+    import uuid
+    from datetime import datetime, timezone
+    from modules.module3_emergency_handover.ticket_service import enrich_ticket_metadata
+
+    tickets = repo.list_handover_tickets()
+    ticket = next((t for t in tickets if t["ticket_code"] == ticket_code), None)
+    if not ticket:
+        raise HTTPException(status_code=404, detail="Handover ticket not found")
+
+    reply_entry = {
+        "role": "agent",
+        "agent_name": req.agent_name,
+        "text": req.message.strip(),
+        "language": ticket.get("detected_language", "en-IN"),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    transcript = list(ticket.get("transcript_json") or [])
+    transcript.append(reply_entry)
+
+    # Persist reply into the conversation_turns table/store so the customer chat displays it!
+    repo.save_turn(
+        {
+            "session_id": ticket["session_id"],
+            "trace_id": f"ag-{uuid.uuid4().hex[:10]}",
+            "role": "agent",
+            "raw_text": req.message.strip(),
+            "normalized_text": req.message.strip(),
+            "detected_language": ticket.get("detected_language", "en-IN"),
+            "language_confidence": 1.0,
+            "intent": "agent_reply",
+            "intent_confidence": 1.0,
+            "rag_score": 0.0,
+            "rag_sources_json": [],
+            "response_text": f"[{req.agent_name}] {req.message.strip()}",
+            "audio_file_path": None,
+            "handover_triggered": True,
+            "handover_score": float(ticket.get("escalation_score") or 0.95),
+            "provider": f"human_agent:{req.agent_name}",
+            "latency_ms": 0,
+        }
+    )
+
+    updated = repo.update_handover_ticket(
+        ticket_code=ticket_code,
+        status=req.status,
+        assigned_agent=req.agent_name,
+        agent_note=f"Agent reply: {req.message.strip()[:180]}",
+        transcript_json=transcript,
+    )
+    return enrich_ticket_metadata(updated)
 
 
 @router.patch("/handovers/{ticket_code}")
 def update_handover(ticket_code: str, req: HandoverUpdateRequest):
+    from modules.module3_emergency_handover.ticket_service import enrich_ticket_metadata
+
     updated = repo.update_handover_ticket(
         ticket_code=ticket_code,
         status=req.status,
@@ -548,7 +672,7 @@ def update_handover(ticket_code: str, req: HandoverUpdateRequest):
     )
     if not updated:
         raise HTTPException(status_code=404, detail="Handover ticket not found")
-    return updated
+    return enrich_ticket_metadata(updated)
 
 
 @router.get("/kb")

@@ -66,10 +66,12 @@ EMERGENCY_PHRASES: Dict[str, Dict[str, str]] = {
 EMERGENCY_KEYWORDS = [
     "emergency", "sos", "ambulance", "heart attack", "chest pain", "accident",
     "bleeding", "call police", "fire emergency", "kidnap", "help me", "danger",
-    "save me", "urgent help", "मदद", "बचाओ", "एम्बुलेंस", "आपातकाल", "खतरा",
-    "ஆபத்து", "உதவி", "ஆம்புலன்ஸ்", "సహాయం", "ప్రమాదం", "అంబులెన్స్",
-    "ಅಪಾಯ", "ಸಹಾಯ", "সাহায্য", "বিপদ", "socorro", "emergencia", "ambulancia",
-    "urgence", "au secours", "danger",
+    "save me", "urgent help", "तुरंत मदद", "बचाओ", "एम्बुलेंस", "आपातकाल", "खतरा",
+    "ஆபத்து", "உடனடி உதவி", "மருத்துவ உதவி", "ஆம்புலன்ஸ்",
+    "అత్యవసర", "ప్రమాదం", "అంబులెన్స్",
+    "ಅಪಾಯ", "ತುರ್ತು ಸಹಾಯ", "ಆಂಬ್ಯುಲೆನ್ಸ್",
+    "জরুরি সাহায্য", "বিপদ", "অ্যাম্বুলেন্স",
+    "socorro", "emergencia", "ambulancia", "urgence", "au secours",
 ]
 
 
