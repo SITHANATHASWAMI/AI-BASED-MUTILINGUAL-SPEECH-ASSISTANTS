@@ -153,6 +153,57 @@ def _format_step_instruction(step: Dict[str, Any]) -> str:
     return f"{turn} onto {name} and continue for {dist_m} m."
 
 
+def _generate_fallback_route(
+    start_lat: float,
+    start_lon: float,
+    end_lat: float,
+    end_lon: float,
+    travel_mode: str = "driving",
+) -> List[Dict[str, Any]]:
+    """Generate a simple direct route when OSRM is unavailable."""
+    dist_km = round(haversine_km(start_lat, start_lon, end_lat, end_lon), 2)
+    # Estimate time: ~40 km/h for driving, ~5 km/h for walking
+    speed = 5 if travel_mode == "walking" else 40
+    dur_min = max(1, round((dist_km / speed) * 60))
+    
+    # Create simple straight-line route
+    coords_latlon = [
+        [start_lat, start_lon],
+        [end_lat, end_lon]
+    ]
+    
+    # Simple directions
+    bearing_text = "north"
+    lat_diff = end_lat - start_lat
+    lon_diff = end_lon - start_lon
+    if abs(lon_diff) > abs(lat_diff):
+        bearing_text = "east" if lon_diff > 0 else "west"
+    else:
+        bearing_text = "north" if lat_diff > 0 else "south"
+    
+    steps = [
+        f"Head {bearing_text} towards your destination",
+        f"Continue for approximately {dist_km} km",
+        "Follow the main roads and stay on well-lit streets",
+        "Share your live location with emergency contacts",
+        "Call emergency services if needed: 112",
+        "Arrive safely at your destination"
+    ]
+    
+    return [{
+        "id": "route_fallback",
+        "label": "Direct Route (Estimated)",
+        "distance_km": dist_km,
+        "duration_min": dur_min,
+        "safety_score": 76,
+        "safety_note": "Direct route estimate. Follow main roads and stay in populated areas. Share your live location.",
+        "coordinates": coords_latlon,
+        "steps": steps,
+        "engine": "fallback_estimate",
+        "warning": "Real-time routing temporarily unavailable. Using estimated direct route."
+    }]
+
+
 def _compute_osrm_routes(
     start_lat: float,
     start_lon: float,
@@ -169,12 +220,21 @@ def _compute_osrm_routes(
         "alternatives": "true",
     }
     try:
-        with httpx.Client(timeout=8.0) as client:
+        with httpx.Client(timeout=5.0) as client:  # Reduced timeout to 5s
             resp = client.get(url, params=params)
+            if resp.status_code == 504:
+                # Gateway timeout - use fallback
+                print("OSRM timeout (504), using fallback route")
+                return _generate_fallback_route(start_lat, start_lon, end_lat, end_lon, travel_mode)
             if resp.status_code != 200:
-                return []
+                print(f"OSRM returned status {resp.status_code}, using fallback")
+                return _generate_fallback_route(start_lat, start_lon, end_lat, end_lon, travel_mode)
+            
             data = resp.json()
             raw_routes = data.get("routes") or []
+            if not raw_routes:
+                return _generate_fallback_route(start_lat, start_lon, end_lat, end_lon, travel_mode)
+            
             parsed: List[Dict[str, Any]] = []
             for idx, r in enumerate(raw_routes[:3]):
                 dist_km = round(float(r.get("distance", 0)) / 1000.0, 2)
@@ -212,8 +272,12 @@ def _compute_osrm_routes(
                     }
                 )
             return parsed
-    except Exception:
-        return []
+    except httpx.TimeoutException:
+        print("OSRM request timed out, using fallback route")
+        return _generate_fallback_route(start_lat, start_lon, end_lat, end_lon, travel_mode)
+    except Exception as e:
+        print(f"OSRM error: {e}, using fallback route")
+        return _generate_fallback_route(start_lat, start_lon, end_lat, end_lon, travel_mode)
 
 
 def compute_emergency_route(

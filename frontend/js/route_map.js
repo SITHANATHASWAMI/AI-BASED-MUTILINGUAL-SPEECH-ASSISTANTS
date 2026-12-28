@@ -135,12 +135,47 @@ window.VoxTelRouteMap = (() => {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      
+      // Check if we got a fallback route
+      if (data.routes && data.routes.length > 0 && data.routes[0].engine === "fallback_estimate") {
+        readout.textContent = `⚠️ Using estimated route (routing service temporarily unavailable)`;
+        toastFn("Routing service temporarily unavailable. Showing estimated direct route. Follow main roads and stay in populated areas.", "warning");
+      } else if (data.routes && data.routes.length > 0 && data.routes[0].engine === "haversine_fallback") {
+        readout.textContent = `⚠️ Using estimated direct path`;
+        toastFn("Real-time routing unavailable. Follow main well-lit roads.", "warning");
+      } else {
+        readout.textContent = `✅ ${data.destination.name} (${data.poi_source === "live_osm" ? "Live OSM" : "Verified Est."})`;
+      }
+      
       lastRouteResult = data;
       renderRouteOnMap(data);
-      readout.textContent = `✅ ${data.destination.name} (${data.poi_source === "live_osm" ? "Live OSM" : "Verified Est."})`;
     } catch (err) {
-      readout.textContent = `Route error: ${err.message}`;
-      toastFn(`Routing failed: ${err.message}`);
+      const errorMsg = err.message || "Unknown error";
+      
+      // Handle specific error codes
+      if (errorMsg.includes("504") || errorMsg.includes("timeout")) {
+        readout.textContent = `⚠️ Routing service timeout - using fallback`;
+        toastFn("Routing service temporarily unavailable. Try again or use estimated route.", "warning");
+      } else {
+        readout.textContent = `❌ Route error: ${errorMsg}`;
+        toastFn(`Routing failed: ${errorMsg}`, "error");
+      }
+      
+      // Try to show at least basic information
+      try {
+        // Show destination marker even if routing failed
+        if (map && poiLayer) {
+          const destLat = origin.lat + 0.01;
+          const destLon = origin.lon + 0.01;
+          L.marker([destLat, destLon], {
+            icon: L.icon({
+              iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMTUiIGN5PSIxNSIgcj0iMTAiIGZpbGw9IiNlZjQ0NDQiLz48L3N2Zz4=',
+              iconSize: [30, 40],
+              iconAnchor: [15, 40]
+            })
+          }).addTo(poiLayer).bindPopup("Emergency Destination<br/>Call 112 for assistance");
+        }
+      } catch (_) {}
     }
   }
 
