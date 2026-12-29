@@ -1,16 +1,4 @@
-"""Single-command launcher for VoxTel Multilingual Telecom Speech Assistant."""
-
-from __future__ import annotations
-
-import uvicorn
-
-from modules.module1_voice_ai.backend.config.settings import ensure_output_dirs, settings
-
-if __name__ == "__main__":
-    ensure_output_dirs()
-    uvicorn.run(
-        "modules.module1_voice_ai.backend.api.main:app",
-        host=settings.api_host,
-        port=settings.api_port,
-        reload=False,
-    )
+"""Root launcher — delegates to modules/run.py"""
+import runpy, sys
+sys.path.insert(0, __file__.rsplit("run.py", 1)[0])
+runpy.run_path("modules/run.py", run_name="__main__")

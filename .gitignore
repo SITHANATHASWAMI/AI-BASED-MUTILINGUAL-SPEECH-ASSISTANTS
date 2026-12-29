@@ -1,9 +1,12 @@
-# Secrets & local environment (NEVER commit .env)
+# Root .gitignore — required here by git.
+# Full version lives at modules/config/.gitignore
+
+# Secrets
 .env
 *.pem
 *.key
 
-# Python caches
+# Python
 *.pyc
 __pycache__/
 .pytest_cache/
@@ -11,10 +14,10 @@ __pycache__/
 venv/
 env/
 
-# ZIP archives
+# Archives
 *.zip
 
-# Runtime generated artifacts (audio, auth logs with emails, per-session traces)
+# Runtime outputs
 modules/*/output/audio/*.mp3
 modules/*/output/audio/*.webm
 modules/*/output/audio/*.wav
@@ -33,7 +36,6 @@ modules/*/output/translations/*.json
 modules/*/output/routes/*.json
 modules/module1_voice_ai/backend/config/output/*.json
 
-# OS / editor clutter
+# OS
 .DS_Store
 Thumbs.db
-/.vscode/

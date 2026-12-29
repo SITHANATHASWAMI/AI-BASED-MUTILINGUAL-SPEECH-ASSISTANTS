@@ -13,7 +13,10 @@ from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parents[4]
-load_dotenv(BASE_DIR / ".env")
+# Load .env from modules/config/env/ first, fall back to root
+_env_new = BASE_DIR / "modules" / "config" / "env" / ".env"
+_env_root = BASE_DIR / ".env"
+load_dotenv(_env_new if _env_new.exists() else _env_root)
 
 IS_SERVERLESS: bool = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
 MODULES_DIR = BASE_DIR / "modules"

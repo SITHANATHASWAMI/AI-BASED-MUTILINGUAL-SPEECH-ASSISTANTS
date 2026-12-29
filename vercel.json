@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "modules/module1_voice_ai/backend/api/main.py": {
