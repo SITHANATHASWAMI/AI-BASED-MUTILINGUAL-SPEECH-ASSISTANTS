@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-3f4126313bc6",
+  "timestamp": "2026-12-26T04:33:50.054527+00:00",
+  "language": {
+    "language_code": "en-US",
+    "language_name": "English (US)",
+    "confidence": 0.8571,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "human_handover",
+  "intent_confidence": 0.266,
+  "boosted_from_ml": null,
+  "top_3_intents": [
+    {
+      "intent": "human_handover",
+      "score": 0.266
+    },
+    {
+      "intent": "greeting",
+      "score": 0.1418
+    },
+    {
+      "intent": "package_change",
+      "score": 0.0989
+    }
+  ],
+  "entities": {}
+}

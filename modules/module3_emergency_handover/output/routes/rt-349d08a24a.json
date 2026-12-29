@@ -1,0 +1,316 @@
+{
+  "route_id": "rt-349d08a24a",
+  "generated_at": "2026-12-25T10:31:18.812573+00:00",
+  "origin": {
+    "lat": 12.9716,
+    "lon": 77.5946
+  },
+  "destination": {
+    "name": "Cubbon Park Police Station",
+    "category": "police",
+    "lat": 12.9763,
+    "lon": 77.5993,
+    "phone": "100",
+    "area": "Bengaluru",
+    "source": "cached_directory",
+    "distance_km": 0.73
+  },
+  "category": "police",
+  "travel_mode": "driving",
+  "poi_source": "cached_directory",
+  "nearby_pois": [
+    {
+      "name": "Cubbon Park Police Station",
+      "category": "police",
+      "lat": 12.9763,
+      "lon": 77.5993,
+      "phone": "100",
+      "area": "Bengaluru",
+      "source": "cached_directory",
+      "distance_km": 0.73
+    },
+    {
+      "name": "Thousand Lights Police Station",
+      "category": "police",
+      "lat": 13.0589,
+      "lon": 80.2528,
+      "phone": "100",
+      "area": "Chennai",
+      "source": "cached_directory",
+      "distance_km": 288.15
+    },
+    {
+      "name": "Cyberabad Police Commissionerate",
+      "category": "police",
+      "lat": 17.4435,
+      "lon": 78.3569,
+      "phone": "100",
+      "area": "Hyderabad",
+      "source": "cached_directory",
+      "distance_km": 503.93
+    },
+    {
+      "name": "Bandra Police Station",
+      "category": "police",
+      "lat": 19.0587,
+      "lon": 72.8336,
+      "phone": "100",
+      "area": "Mumbai",
+      "source": "cached_directory",
+      "distance_km": 846.61
+    }
+  ],
+  "routes": [
+    {
+      "id": "route_1",
+      "label": "Shortest & Fastest",
+      "distance_km": 1.45,
+      "duration_min": 2,
+      "safety_score": 94,
+      "safety_note": "Uses primary well-lit roads for safer emergency travel.",
+      "coordinates": [
+        [
+          12.971848,
+          77.594697
+        ],
+        [
+          12.971871,
+          77.59464
+        ],
+        [
+          12.971901,
+          77.594553
+        ],
+        [
+          12.971911,
+          77.594527
+        ],
+        [
+          12.972022,
+          77.594247
+        ],
+        [
+          12.972063,
+          77.59416
+        ],
+        [
+          12.972069,
+          77.594147
+        ],
+        [
+          12.972113,
+          77.594044
+        ],
+        [
+          12.972174,
+          77.59397
+        ],
+        [
+          12.972206,
+          77.594011
+        ],
+        [
+          12.972259,
+          77.59407
+        ],
+        [
+          12.97246,
+          77.594226
+        ],
+        [
+          12.973084,
+          77.59475
+        ],
+        [
+          12.97344,
+          77.595041
+        ],
+        [
+          12.973607,
+          77.595223
+        ],
+        [
+          12.97373,
+          77.595372
+        ],
+        [
+          12.973902,
+          77.595583
+        ],
+        [
+          12.974067,
+          77.595777
+        ],
+        [
+          12.974253,
+          77.596001
+        ],
+        [
+          12.97463,
+          77.596459
+        ],
+        [
+          12.974735,
+          77.596585
+        ],
+        [
+          12.974942,
+          77.59684
+        ],
+        [
+          12.97502,
+          77.596943
+        ],
+        [
+          12.975144,
+          77.597125
+        ],
+        [
+          12.975434,
+          77.597541
+        ],
+        [
+          12.975717,
+          77.597936
+        ],
+        [
+          12.975833,
+          77.598092
+        ],
+        [
+          12.97594,
+          77.59824
+        ],
+        [
+          12.976297,
+          77.598726
+        ],
+        [
+          12.976523,
+          77.598994
+        ],
+        [
+          12.976561,
+          77.599033
+        ],
+        [
+          12.976583,
+          77.599061
+        ],
+        [
+          12.976644,
+          77.599133
+        ],
+        [
+          12.976672,
+          77.599195
+        ],
+        [
+          12.9767,
+          77.599334
+        ],
+        [
+          12.976704,
+          77.599499
+        ],
+        [
+          12.9767,
+          77.599602
+        ],
+        [
+          12.976687,
+          77.600029
+        ],
+        [
+          12.976679,
+          77.600293
+        ],
+        [
+          12.976661,
+          77.600859
+        ],
+        [
+          12.976632,
+          77.601607
+        ],
+        [
+          12.976632,
+          77.601678
+        ],
+        [
+          12.976639,
+          77.601792
+        ],
+        [
+          12.976637,
+          77.601864
+        ],
+        [
+          12.976518,
+          77.601799
+        ],
+        [
+          12.976521,
+          77.601674
+        ],
+        [
+          12.97654,
+          77.601037
+        ],
+        [
+          12.976561,
+          77.600829
+        ],
+        [
+          12.976568,
+          77.600538
+        ],
+        [
+          12.976592,
+          77.600034
+        ],
+        [
+          12.976593,
+          77.600008
+        ],
+        [
+          12.976615,
+          77.599517
+        ],
+        [
+          12.976616,
+          77.599495
+        ],
+        [
+          12.976616,
+          77.599352
+        ],
+        [
+          12.976447,
+          77.59936
+        ],
+        [
+          12.976349,
+          77.599407
+        ]
+      ],
+      "steps": [
+        "Start heading left on Vittal Mallya Road (77 m).",
+        "Turn right onto Kasturba Road and continue for 769 m.",
+        "Turn straight onto Mahatma Gandhi Road and continue for 282 m.",
+        "Turn uturn onto Mahatma Gandhi Road and continue for 288 m.",
+        "Turn left onto Lavelle Road and continue for 31 m.",
+        "Arrive safely at your emergency destination."
+      ],
+      "engine": "osrm_live",
+      "is_shortest": true,
+      "is_safest": true
+    }
+  ],
+  "shortest_route_id": "route_1",
+  "safest_route_id": "route_1",
+  "voice_summary_en": "Nearest police is Cubbon Park Police Station, 1.45 kilometers away, about 2 minutes by driving. Recommended safest route is Shortest & Fastest with safety score 94 out of 100. First step: Start heading left on Vittal Mallya Road (77 m).",
+  "voice_summary": "Nearest police is Cubbon Park Police Station, 1.45 kilometers away, about 2 minutes by driving. Recommended safest route is Shortest & Fastest with safety score 94 out of 100. First step: Start heading left on Vittal Mallya Road (77 m).",
+  "translated": false,
+  "language_code": "en-IN"
+}

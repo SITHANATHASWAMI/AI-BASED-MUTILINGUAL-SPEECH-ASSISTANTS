@@ -1,0 +1,411 @@
+{
+  "route_id": "rt-51fa172a5b",
+  "generated_at": "2026-12-26T04:20:23.551560+00:00",
+  "origin": {
+    "lat": 13.0604,
+    "lon": 80.2496
+  },
+  "destination": {
+    "name": "Teynampet Fire & Rescue Station",
+    "category": "fire",
+    "lat": 13.0419,
+    "lon": 80.2496,
+    "phone": "101",
+    "area": "Chennai",
+    "source": "cached_directory",
+    "distance_km": 2.06
+  },
+  "category": "fire",
+  "travel_mode": "driving",
+  "poi_source": "cached_directory",
+  "nearby_pois": [
+    {
+      "name": "Teynampet Fire & Rescue Station",
+      "category": "fire",
+      "lat": 13.0419,
+      "lon": 80.2496,
+      "phone": "101",
+      "area": "Chennai",
+      "source": "cached_directory",
+      "distance_km": 2.06
+    }
+  ],
+  "routes": [
+    {
+      "id": "route_1",
+      "label": "Shortest & Fastest",
+      "distance_km": 2.6,
+      "duration_min": 5,
+      "safety_score": 83,
+      "safety_note": "Direct route; stay on main lit streets and share live location.",
+      "coordinates": [
+        [
+          13.06035,
+          80.249424
+        ],
+        [
+          13.060568,
+          80.249358
+        ],
+        [
+          13.060334,
+          80.248905
+        ],
+        [
+          13.06026,
+          80.248759
+        ],
+        [
+          13.060192,
+          80.248628
+        ],
+        [
+          13.060159,
+          80.248563
+        ],
+        [
+          13.060097,
+          80.248441
+        ],
+        [
+          13.059807,
+          80.247877
+        ],
+        [
+          13.059783,
+          80.247829
+        ],
+        [
+          13.059427,
+          80.247948
+        ],
+        [
+          13.058702,
+          80.24819
+        ],
+        [
+          13.05763,
+          80.248552
+        ],
+        [
+          13.057311,
+          80.24866
+        ],
+        [
+          13.057285,
+          80.248669
+        ],
+        [
+          13.057227,
+          80.248688
+        ],
+        [
+          13.056447,
+          80.248939
+        ],
+        [
+          13.056029,
+          80.249055
+        ],
+        [
+          13.055556,
+          80.249253
+        ],
+        [
+          13.055437,
+          80.249318
+        ],
+        [
+          13.055124,
+          80.249501
+        ],
+        [
+          13.054942,
+          80.249608
+        ],
+        [
+          13.054927,
+          80.249616
+        ],
+        [
+          13.054522,
+          80.249851
+        ],
+        [
+          13.053829,
+          80.250262
+        ],
+        [
+          13.053777,
+          80.250289
+        ],
+        [
+          13.053767,
+          80.250294
+        ],
+        [
+          13.053541,
+          80.25042
+        ],
+        [
+          13.053202,
+          80.250611
+        ],
+        [
+          13.053016,
+          80.250716
+        ],
+        [
+          13.052964,
+          80.250744
+        ],
+        [
+          13.052743,
+          80.250867
+        ],
+        [
+          13.052652,
+          80.250923
+        ],
+        [
+          13.052559,
+          80.25098
+        ],
+        [
+          13.052478,
+          80.25103
+        ],
+        [
+          13.052294,
+          80.25115
+        ],
+        [
+          13.052218,
+          80.251168
+        ],
+        [
+          13.052128,
+          80.25112
+        ],
+        [
+          13.052038,
+          80.250981
+        ],
+        [
+          13.051801,
+          80.250866
+        ],
+        [
+          13.051689,
+          80.250831
+        ],
+        [
+          13.051559,
+          80.250806
+        ],
+        [
+          13.050921,
+          80.250754
+        ],
+        [
+          13.050795,
+          80.250723
+        ],
+        [
+          13.050697,
+          80.250662
+        ],
+        [
+          13.050628,
+          80.250542
+        ],
+        [
+          13.050553,
+          80.250249
+        ],
+        [
+          13.050547,
+          80.250232
+        ],
+        [
+          13.050478,
+          80.250145
+        ],
+        [
+          13.050373,
+          80.250094
+        ],
+        [
+          13.049989,
+          80.249967
+        ],
+        [
+          13.049895,
+          80.249927
+        ],
+        [
+          13.049837,
+          80.2499
+        ],
+        [
+          13.049553,
+          80.249842
+        ],
+        [
+          13.049338,
+          80.249822
+        ],
+        [
+          13.048805,
+          80.249728
+        ],
+        [
+          13.04855,
+          80.249675
+        ],
+        [
+          13.048415,
+          80.249633
+        ],
+        [
+          13.048265,
+          80.249564
+        ],
+        [
+          13.048105,
+          80.249443
+        ],
+        [
+          13.047897,
+          80.249272
+        ],
+        [
+          13.047644,
+          80.249035
+        ],
+        [
+          13.047415,
+          80.248842
+        ],
+        [
+          13.04731,
+          80.248738
+        ],
+        [
+          13.047243,
+          80.248679
+        ],
+        [
+          13.047104,
+          80.248625
+        ],
+        [
+          13.04698,
+          80.248593
+        ],
+        [
+          13.046833,
+          80.248562
+        ],
+        [
+          13.046017,
+          80.24837
+        ],
+        [
+          13.045712,
+          80.248318
+        ],
+        [
+          13.045407,
+          80.248266
+        ],
+        [
+          13.044772,
+          80.248142
+        ],
+        [
+          13.043863,
+          80.247976
+        ],
+        [
+          13.04351,
+          80.247906
+        ],
+        [
+          13.0433,
+          80.247846
+        ],
+        [
+          13.043214,
+          80.247822
+        ],
+        [
+          13.043147,
+          80.247803
+        ],
+        [
+          13.043031,
+          80.247778
+        ],
+        [
+          13.04248,
+          80.247656
+        ],
+        [
+          13.042472,
+          80.247738
+        ],
+        [
+          13.04247,
+          80.247767
+        ],
+        [
+          13.042428,
+          80.248118
+        ],
+        [
+          13.042406,
+          80.248329
+        ],
+        [
+          13.042296,
+          80.248508
+        ],
+        [
+          13.042291,
+          80.249548
+        ],
+        [
+          13.042299,
+          80.24972
+        ],
+        [
+          13.042321,
+          80.249839
+        ],
+        [
+          13.041959,
+          80.249847
+        ]
+      ],
+      "steps": [
+        "Start heading right on Rutland Gate 6th Street (25 m).",
+        "Turn left onto Khader Nawaz Khan Road and continue for 187 m.",
+        "Turn left onto Uttamar Gandhi Salai (Nungambakkam High Road) and continue for 1238 m.",
+        "Turn straight onto Anna Salai (Mount Road) and continue for 866 m.",
+        "Turn left onto Subbarayan Nagar and continue for 241 m.",
+        "Turn right onto the main road and continue for 40 m.",
+        "Arrive safely at your emergency destination."
+      ],
+      "engine": "osrm_live",
+      "is_shortest": true,
+      "is_safest": true
+    }
+  ],
+  "shortest_route_id": "route_1",
+  "safest_route_id": "route_1",
+  "voice_summary_en": "Nearest fire is Teynampet Fire & Rescue Station, 2.6 kilometers away, about 5 minutes by driving. Recommended safest route is Shortest & Fastest with safety score 83 out of 100. First step: Start heading right on Rutland Gate 6th Street (25 m).",
+  "voice_summary": "Nearest fire is Teynampet Fire & Rescue Station, 2.6 kilometers away, about 5 minutes by driving. Recommended safest route is Shortest & Fastest with safety score 83 out of 100. First step: Start heading right on Rutland Gate 6th Street (25 m).",
+  "translated": false,
+  "language_code": "en-IN"
+}

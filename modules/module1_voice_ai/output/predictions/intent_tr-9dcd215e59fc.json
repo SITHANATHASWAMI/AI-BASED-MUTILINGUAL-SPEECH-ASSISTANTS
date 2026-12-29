@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-9dcd215e59fc",
+  "timestamp": "2026-12-28T06:30:12.913781+00:00",
+  "language": {
+    "language_code": "fr-FR",
+    "language_name": "French",
+    "confidence": 0.7143,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "package_inquiry",
+  "intent_confidence": 0.8083,
+  "boosted_from_ml": null,
+  "top_3_intents": [
+    {
+      "intent": "package_inquiry",
+      "score": 0.8083
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.0492
+    },
+    {
+      "intent": "human_handover",
+      "score": 0.0274
+    }
+  ],
+  "entities": {}
+}

@@ -1,0 +1,87 @@
+{
+  "trace_id": "tr-828822db273e",
+  "session_id": "sess-d57a0c2e86",
+  "customer_id": 1,
+  "timestamp": "2026-12-26T04:37:23.990549+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 10,
+  "module_timings_ms": {
+    "m02_speech_recognition": 2,
+    "m03_language_intent": 1,
+    "m04_rag_knowledge": 0,
+    "m07_handover": 0,
+    "m05_response_generator": 0,
+    "m06_speech_synthesis": 0
+  },
+  "input": {
+    "raw_text": "say thank you in french",
+    "normalized_text": "say thank you in french",
+    "source": "web_speech_api",
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "fr-FR",
+    "language_name": "French",
+    "confidence": 0.99,
+    "method": "live_translate_command",
+    "is_code_mixed": false
+  },
+  "intent": "live_translate",
+  "intent_confidence": 0.99,
+  "top_3_intents": [
+    {
+      "intent": "live_translate",
+      "score": 0.99
+    }
+  ],
+  "entities": {
+    "source_phrase": "thank you",
+    "target_language": "French"
+  },
+  "rag": {
+    "top_score": 1.0,
+    "documents": [],
+    "account_facts": []
+  },
+  "response": {
+    "text": "Merci",
+    "english_draft": "\"thank you\" → French",
+    "provider": "phrasebook_or_google_gtx",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": false,
+    "provider": "skipped",
+    "voice": null,
+    "audio_url": null
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "low",
+    "queue_name": "None",
+    "reasons": [
+      "Live translation fulfilled directly"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  },
+  "translation": {
+    "translation_id": "tr-828822db273e",
+    "timestamp": "2026-12-26T04:37:23.989693+00:00",
+    "source_text": "thank you",
+    "source_code": "auto",
+    "target_code": "fr-FR",
+    "target_name": "French",
+    "translated_text": "Merci",
+    "success": true,
+    "engine": "phrasebook_or_google_gtx",
+    "artifact_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\translations\\tr-828822db273e.json"
+  }
+}

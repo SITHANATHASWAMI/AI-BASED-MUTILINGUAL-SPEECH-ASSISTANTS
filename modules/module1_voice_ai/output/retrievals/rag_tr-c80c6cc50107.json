@@ -1,0 +1,41 @@
+{
+  "trace_id": "tr-c80c6cc50107",
+  "timestamp": "2026-12-26T05:09:00.631252+00:00",
+  "query": "hi",
+  "expanded_query": "hi",
+  "intent": "greeting",
+  "top_score": 0.0,
+  "documents": [
+    {
+      "chunk_id": "pkg_PK-ROAM-1499",
+      "source_type": "service_package",
+      "category": "packages",
+      "title": "VoxTel Global Roam 10D (PK-ROAM-1499)",
+      "content": "VoxTel Global Roam 10D (Roaming) costs INR 1499.00 for 10 days. Data: 10.0 GB. Voice: 250 mins. SMS: 100 SMS. Roaming included: Yes. International roaming pack covering 110+ countries including USA, UK, EU, UAE, and Singapore with 10 GB data and 250 roaming minutes. Features: 110+ countries covered, 10 GB high-speed data, 250 incoming/outgoing mins, Zero activation fee.",
+      "score": 0.0
+    },
+    {
+      "chunk_id": "pkg_PK-PRO-999",
+      "source_type": "service_package",
+      "category": "packages",
+      "title": "VoxTel Family Max 5G (PK-PRO-999)",
+      "content": "VoxTel Family Max 5G (Postpaid) costs INR 999.00 for 30 days. Data: 150.0 GB. Voice: Unlimited. SMS: Unlimited. Roaming included: Yes. Family bundle with 150 GB shared data, 2 free add-on SIMs, unlimited voice/SMS, priority support, and 2 OTT bundles. Features: 150 GB shared data, 2 free family SIMs, National roaming free, 2 OTT bundles + Priority Care.",
+      "score": 0.0
+    },
+    {
+      "chunk_id": "pkg_PK-FIBER-799",
+      "source_type": "service_package",
+      "category": "packages",
+      "title": "VoxTel AirFiber 150 Mbps (PK-FIBER-799)",
+      "content": "VoxTel AirFiber 150 Mbps (Broadband) costs INR 799.00 for 30 days. Data: 3300.0 GB. Voice: Unlimited Landline. SMS: N/A. Roaming included: No. Home Wi-Fi broadband with 150 Mbps symmetrical speeds, unlimited 3.3 TB fair-usage data, free Wi-Fi 6 router, and landline calling. Features: 150 Mbps speed, 3.3 TB monthly data, Free Wi-Fi 6 router, Same-day installation.",
+      "score": 0.0
+    }
+  ],
+  "account_facts": [
+    "Customer: Priya Nair (VX-1002, Postpaid, Chennai).",
+    "Active plan: VoxTel Family Max 5G (INR 999.00/cycle), used 92.6 GB of 150.0 GB, renews 2027-01-15.",
+    "Latest outstanding bill: INV-2026-1202 (Dec 2026) — INR 1178.82, status: unpaid, due date: 2027-01-12.",
+    "Latest complaint: CMP-44089 (Billing) — 'OTT activation link not received', status: open, priority: medium. Note: Queued for automated SMS resend within 24 hours."
+  ],
+  "storage_mode": "mysql_live"
+}

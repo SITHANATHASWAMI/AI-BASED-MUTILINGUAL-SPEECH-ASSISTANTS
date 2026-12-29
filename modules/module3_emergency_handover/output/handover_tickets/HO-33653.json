@@ -1,0 +1,52 @@
+{
+  "handover_id": 8,
+  "ticket_code": "HO-33653",
+  "session_id": "task15-tts-verify",
+  "customer_id": 1,
+  "reason": "Customer explicitly requested a human agent",
+  "escalation_score": 0.95,
+  "priority": "high",
+  "queue_name": "General Multilingual Care",
+  "detected_language": "en-IN",
+  "conversation_summary": "Escalated en-IN session for Aarav Sharma (+919820112233, Acct VX-1001). Trigger: Customer explicitly requested a human agent. Latest query: \"I want to talk to a human agent.\"",
+  "transcript_json": [
+    {
+      "role": "system_meta",
+      "text": "Customer: Aarav Sharma (+919820112233) · Intent: human_handover (94%)",
+      "reason": "Customer explicitly requested a human agent",
+      "customer_name": "Aarav Sharma",
+      "customer_phone": "+919820112233",
+      "detected_intent": "human_handover",
+      "intent_confidence": 0.9424
+    },
+    {
+      "role": "user",
+      "text": "என்னுடைய பில் எவ்வளவு?",
+      "intent": "bill_inquiry",
+      "language": "ta-IN"
+    },
+    {
+      "role": "user",
+      "text": "Show me available 5G plans.",
+      "intent": "package_inquiry",
+      "language": "fr-FR"
+    },
+    {
+      "role": "user",
+      "text": "I want to talk to a human agent.",
+      "intent": "human_handover",
+      "language": "en-IN"
+    }
+  ],
+  "status": "pending",
+  "assigned_agent": null,
+  "agent_note": null,
+  "created_at": "2026-12-28T12:00:17",
+  "resolved_at": null,
+  "customer_name": "Aarav Sharma",
+  "customer_phone": "+919820112233",
+  "account_number": "VX-1001",
+  "detected_intent": "human_handover",
+  "intent_confidence": 0.9424,
+  "agent_messages": []
+}

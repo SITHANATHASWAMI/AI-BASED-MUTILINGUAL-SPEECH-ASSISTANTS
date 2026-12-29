@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-6f6906150ef6",
+  "timestamp": "2026-12-26T05:09:35.904459+00:00",
+  "triggered": true,
+  "escalation_score": 1.0,
+  "threshold": 0.6,
+  "reasons": [
+    "Customer explicitly requested a human agent",
+    "Low intent confidence (0.34)"
+  ],
+  "reason_summary": "Customer explicitly requested a human agent; Low intent confidence (0.34)",
+  "queue_name": "General Multilingual Care",
+  "priority": "high"
+}

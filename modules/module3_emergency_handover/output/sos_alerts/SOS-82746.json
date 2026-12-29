@@ -1,0 +1,17 @@
+{
+  "alert_code": "SOS-82746",
+  "user_id": null,
+  "reporter_name": "Test Student",
+  "phone_number": null,
+  "category": "ambulance",
+  "helpline_number": "108",
+  "language_code": "hi-IN",
+  "message": "Need urgent medical help",
+  "spoken_phrase": "मुझे तुरंत एम्बुलेंस और चिकित्सा सहायता चाहिए!",
+  "latitude": null,
+  "longitude": null,
+  "location_text": "Not shared",
+  "status": "dispatched",
+  "created_at": "2026-12-25T09:40:00.208458+00:00",
+  "alert_id": 1
+}

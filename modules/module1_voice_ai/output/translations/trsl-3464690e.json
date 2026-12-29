@@ -1,0 +1,11 @@
+{
+  "translation_id": "trsl-3464690e",
+  "timestamp": "2026-12-26T06:14:25.996308+00:00",
+  "source_text": "வணக்கம், நலமா?",
+  "source_code": "ta-IN",
+  "target_code": "en-US",
+  "target_name": "English",
+  "translated_text": "Hello, how are you?",
+  "success": true,
+  "engine": "phrasebook_or_google_gtx"
+}

@@ -1,0 +1,87 @@
+{
+  "trace_id": "tr-d4d380182c5a",
+  "session_id": "sess-14e6a96078",
+  "customer_id": 1,
+  "timestamp": "2026-12-26T04:37:23.974626+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 6,
+  "module_timings_ms": {
+    "m02_speech_recognition": 1,
+    "m03_language_intent": 1,
+    "m04_rag_knowledge": 0,
+    "m07_handover": 0,
+    "m05_response_generator": 0,
+    "m06_speech_synthesis": 0
+  },
+  "input": {
+    "raw_text": "translate how are you to hindi",
+    "normalized_text": "translate how are you to hindi",
+    "source": "web_speech_api",
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "hi-IN",
+    "language_name": "Hindi",
+    "confidence": 0.99,
+    "method": "live_translate_command",
+    "is_code_mixed": false
+  },
+  "intent": "live_translate",
+  "intent_confidence": 0.99,
+  "top_3_intents": [
+    {
+      "intent": "live_translate",
+      "score": 0.99
+    }
+  ],
+  "entities": {
+    "source_phrase": "how are you",
+    "target_language": "Hindi"
+  },
+  "rag": {
+    "top_score": 1.0,
+    "documents": [],
+    "account_facts": []
+  },
+  "response": {
+    "text": "आप कैसे हैं?",
+    "english_draft": "\"how are you\" → Hindi",
+    "provider": "phrasebook_or_google_gtx",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": false,
+    "provider": "skipped",
+    "voice": null,
+    "audio_url": null
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "low",
+    "queue_name": "None",
+    "reasons": [
+      "Live translation fulfilled directly"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  },
+  "translation": {
+    "translation_id": "tr-d4d380182c5a",
+    "timestamp": "2026-12-26T04:37:23.973720+00:00",
+    "source_text": "how are you",
+    "source_code": "auto",
+    "target_code": "hi-IN",
+    "target_name": "Hindi",
+    "translated_text": "आप कैसे हैं?",
+    "success": true,
+    "engine": "phrasebook_or_google_gtx",
+    "artifact_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\translations\\tr-d4d380182c5a.json"
+  }
+}

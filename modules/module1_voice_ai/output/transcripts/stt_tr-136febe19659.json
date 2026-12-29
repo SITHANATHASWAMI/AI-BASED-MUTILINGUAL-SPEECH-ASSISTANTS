@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-136febe19659",
+  "timestamp": "2026-12-28T06:19:31.711091+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": "auto",
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "I want to register a complaint",
+  "normalized_text": "I want to register a complaint",
+  "augmented_text": "I want to register a complaint",
+  "semantic_hints": [],
+  "applied_rules": []
+}

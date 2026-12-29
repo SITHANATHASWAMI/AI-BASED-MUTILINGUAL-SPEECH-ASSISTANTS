@@ -1,7 +1,0 @@
-# Root .vercelignore — required here by Vercel.
-# Full version lives at modules/config/.vercelignore
-modules/tests
-modules/docs
-*.md
-*.pptx
-*.pdf

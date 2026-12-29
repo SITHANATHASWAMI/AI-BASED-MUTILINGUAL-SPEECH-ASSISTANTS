@@ -1,0 +1,13 @@
+{
+  "translation_id": "trsl-20757c95",
+  "timestamp": "2026-12-27T06:18:56.198115+00:00",
+  "source_text": "I need an ambulance right now!",
+  "source_code": "en-IN",
+  "target_code": "sat",
+  "target_name": "Santali",
+  "alpha_3": "sat",
+  "translated_text": "ᱤᱧ ᱱᱤᱛᱚᱜ ᱜᱮ ᱟᱢᱵᱩᱞᱟᱱᱥ ᱫᱚᱨᱠᱟᱨ ᱤᱧᱟ!",
+  "success": true,
+  "cached": false,
+  "engine": "gemini:gemini-3.1-flash-lite"
+}

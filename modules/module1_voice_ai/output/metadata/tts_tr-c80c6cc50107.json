@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-c80c6cc50107",
+  "timestamp": "2026-12-26T05:09:15.191376+00:00",
+  "success": true,
+  "provider": "edge-tts",
+  "voice": "en-US-AriaNeural",
+  "language_code": "en-US",
+  "accent": "American English",
+  "text_length": 248,
+  "size_bytes": 116208,
+  "audio_file": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\audio\\tts_tr-c80c6cc50107.mp3",
+  "audio_url": "/outputs/tts/tts_tr-c80c6cc50107.mp3",
+  "error": null
+}

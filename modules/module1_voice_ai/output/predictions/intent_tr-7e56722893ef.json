@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-7e56722893ef",
+  "timestamp": "2026-12-26T04:21:06.647923+00:00",
+  "language": {
+    "language_code": "ta-IN",
+    "language_name": "Tamil",
+    "confidence": 0.62,
+    "method": "hint_or_default",
+    "is_code_mixed": false
+  },
+  "intent": "greeting",
+  "intent_confidence": 0.92,
+  "boosted_from_ml": null,
+  "top_3_intents": [
+    {
+      "intent": "greeting",
+      "score": 0.2833
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1119
+    },
+    {
+      "intent": "human_handover",
+      "score": 0.1035
+    }
+  ],
+  "entities": {}
+}

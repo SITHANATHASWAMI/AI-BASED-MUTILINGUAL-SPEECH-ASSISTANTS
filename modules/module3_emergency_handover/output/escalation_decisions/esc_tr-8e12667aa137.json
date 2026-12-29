@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-8e12667aa137",
+  "timestamp": "2026-12-28T06:30:22.551053+00:00",
+  "triggered": false,
+  "escalation_score": 0.0,
+  "threshold": 0.6,
+  "reasons": [
+    "Handled confidently by AI assistant"
+  ],
+  "reason_summary": "No escalation required",
+  "queue_name": "Technical & NOC Escalations",
+  "priority": "high"
+}

@@ -1,0 +1,36 @@
+{
+  "handover_id": 5,
+  "ticket_code": "HO-62679",
+  "session_id": "sess-t3uj8k452",
+  "customer_id": 2,
+  "reason": "Customer explicitly requested a human agent",
+  "escalation_score": 0.95,
+  "priority": "high",
+  "queue_name": "General Multilingual Care",
+  "detected_language": "en-US",
+  "conversation_summary": "Escalated en-US session for Priya Nair (VX-1002). Trigger: Customer explicitly requested a human agent. Latest query: \"Emergency help me, I need an ambulance!\"",
+  "transcript_json": [
+    {
+      "role": "user",
+      "text": "hi",
+      "intent": "greeting",
+      "language": "en-US"
+    },
+    {
+      "role": "user",
+      "text": "tanslate hind to tamil",
+      "intent": "human_handover",
+      "language": "en-US"
+    },
+    {
+      "role": "user",
+      "text": "Emergency help me, I need an ambulance!",
+      "language": "en-US"
+    }
+  ],
+  "status": "pending",
+  "assigned_agent": null,
+  "agent_note": null,
+  "created_at": "2026-12-26T10:40:00",
+  "resolved_at": null
+}

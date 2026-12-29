@@ -1,0 +1,11 @@
+{
+  "translation_id": "tr-387bc85674af",
+  "timestamp": "2026-12-26T05:44:45.186809+00:00",
+  "source_text": "hi",
+  "source_code": "auto",
+  "target_code": "ta-IN",
+  "target_name": "Tamil",
+  "translated_text": "வணக்கம்",
+  "success": true,
+  "engine": "phrasebook_or_google_gtx"
+}

@@ -1,0 +1,30 @@
+{
+  "handover_id": 1,
+  "ticket_code": "HO-50242",
+  "session_id": "pytest-sess-1",
+  "customer_id": 1,
+  "reason": "Customer explicitly requested a human agent; Complex request keywords: overcharge",
+  "escalation_score": 1.0,
+  "priority": "high",
+  "queue_name": "Billing & Disputes Desk",
+  "detected_language": "en-IN",
+  "conversation_summary": "Escalated en-IN session for Aarav Sharma (VX-1001). Trigger: Customer explicitly requested a human agent; Complex request keywords: overcharge. Latest query: \"Please transfer me to a human agent, I was overcharged!\"",
+  "transcript_json": [
+    {
+      "role": "user",
+      "text": "What is my outstanding bill amount?",
+      "intent": "bill_inquiry",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Please transfer me to a human agent, I was overcharged!",
+      "language": "en-IN"
+    }
+  ],
+  "status": "pending",
+  "assigned_agent": null,
+  "agent_note": null,
+  "created_at": "2026-12-25T16:32:18",
+  "resolved_at": null
+}

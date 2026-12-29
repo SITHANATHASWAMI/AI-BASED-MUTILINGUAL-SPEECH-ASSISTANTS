@@ -1,0 +1,110 @@
+{
+  "trace_id": "tr-f7fce3e671d9",
+  "session_id": "pytest-timings-1",
+  "customer_id": 1,
+  "timestamp": "2026-12-27T06:21:01.391512+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 1034,
+  "module_timings_ms": {
+    "m02_speech_recognition": 1,
+    "m03_language_intent": 8,
+    "m04_rag_knowledge": 15,
+    "m07_handover": 1,
+    "m05_response_generator": 998,
+    "m06_speech_synthesis": 0
+  },
+  "input": {
+    "raw_text": "What is my outstanding bill?",
+    "normalized_text": "What is my outstanding bill?",
+    "source": "web_speech_api",
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "en-IN",
+    "language_name": "English (India)",
+    "confidence": 0.97,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "bill_inquiry",
+  "intent_confidence": 0.9343,
+  "top_3_intents": [
+    {
+      "intent": "bill_inquiry",
+      "score": 0.9343
+    },
+    {
+      "intent": "bill_dispute",
+      "score": 0.0109
+    },
+    {
+      "intent": "complaint_status",
+      "score": 0.0109
+    }
+  ],
+  "entities": {},
+  "rag": {
+    "top_score": 0.2212,
+    "documents": [
+      {
+        "chunk_id": "kb_billing_cycle",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Billing Cycle, Due Dates & Payment Options",
+        "content": "VoxTel postpaid bills are generated on the 1st or 15th of every month depending on your activation date. Payment is due 15 days after bill generation. Customers can pay via UPI, credit/debit card, net banking, VoxTel mobile app, or any VoxTel retail store. Late payments incur a INR 100 fee after the grace period of 3 days. Instant payment confirmation SMS is delivered within 5 minutes.",
+        "score": 0.2212
+      },
+      {
+        "chunk_id": "kb_bill_dispute",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Bill Dispute & Refund Policy",
+        "content": "If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.",
+        "score": 0.1909
+      },
+      {
+        "chunk_id": "kb_plan_upgrade",
+        "source_type": "kb_document",
+        "category": "packages",
+        "title": "Upgrading or Changing Your Service Package",
+        "content": "Postpaid customers can upgrade their plan anytime with pro-rated billing starting the next day. Downgrades take effect on the next billing cycle date with zero penalty if you have completed 90 days on the current plan. Data rollover balances up to 200 GB remain intact when upgrading between Smart Postpaid and Family Max plans.",
+        "score": 0.0318
+      }
+    ],
+    "account_facts": [
+      "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+      "Active plan: VoxTel Smart Postpaid 75 (INR 599.00/cycle), used 48.2 GB of 75.0 GB, renews 2027-01-01.",
+      "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+      "Latest complaint: CMP-44021 (Network) — 'Intermittent 5G signal inside Bandra West office', status: in_progress, priority: high. Note: Tower optimization scheduled for 26 Dec 2026; temporary carrier aggregation boost applied."
+    ]
+  },
+  "response": {
+    "text": "Hello Aarav, your latest outstanding bill is INR 749.00 for invoice INV-2026-1201. This payment is due by 5th January 2027. You can easily clear this balance using the VoxTel app, UPI, or any of our retail stores.",
+    "english_draft": "Hello Aarav, your latest outstanding bill is INR 749.00 for invoice INV-2026-1201. This payment is due by 5th January 2027. You can easily clear this balance using the VoxTel app, UPI, or any of our retail stores.",
+    "provider": "gemini:gemini-3.1-flash-lite",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": false,
+    "provider": "skipped",
+    "voice": null,
+    "audio_url": null
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "medium",
+    "queue_name": "General Multilingual Care",
+    "reasons": [
+      "Handled confidently by AI assistant"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  }
+}

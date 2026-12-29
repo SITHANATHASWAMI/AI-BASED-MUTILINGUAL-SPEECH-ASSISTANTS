@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-46aa94bbb4a4",
+  "timestamp": "2026-12-25T09:40:00.507623+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "Emergency help me, I need an ambulance!",
+  "normalized_text": "Emergency help me, I need an ambulance!",
+  "augmented_text": "Emergency help me, I need an ambulance!",
+  "semantic_hints": [],
+  "applied_rules": []
+}

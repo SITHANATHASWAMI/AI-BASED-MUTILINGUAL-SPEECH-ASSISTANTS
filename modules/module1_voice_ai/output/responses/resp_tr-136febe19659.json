@@ -1,0 +1,33 @@
+{
+  "trace_id": "tr-136febe19659",
+  "timestamp": "2026-12-28T06:19:39.790499+00:00",
+  "provider": "gemini:gemini-3.1-flash-lite",
+  "language_code": "en-IN",
+  "language_name": "English (India)",
+  "translated_to_native": true,
+  "intent": "complaint_register",
+  "english_draft": "Hello Aarav, I have successfully registered your new network complaint under ticket number CMP-84913. This is marked as a high-priority issue and our Network Support Desk will work to resolve it within 24 hours. You will receive live SMS updates on your registered mobile number as we progress.",
+  "response_text": "Hello Aarav, I have successfully registered your new network complaint under ticket number CMP-84913. This is marked as a high-priority issue and our Network Support Desk will work to resolve it within 24 hours. You will receive live SMS updates on your registered mobile number as we progress.",
+  "rag_sources": [
+    {
+      "chunk_id": "kb_complaints_sla",
+      "title": "Complaint Tracking & Resolution SLAs",
+      "score": 0.2904
+    },
+    {
+      "chunk_id": "pkg_PK-FIBER-799",
+      "title": "VoxTel AirFiber 150 Mbps (PK-FIBER-799)",
+      "score": 0.0512
+    },
+    {
+      "chunk_id": "kb_plans_overview",
+      "title": "VoxTel 5G Mobile & Broadband Plans Overview",
+      "score": 0.0281
+    }
+  ],
+  "prompts": {
+    "system_prompt": "You are VoxTel, a warm, concise, and inclusive multilingual telecom voice customer service assistant. Always reply naturally in English (India) so your answer sounds great when spoken aloud. Keep answers clear, polite, accurate, and typically 2 to 4 short sentences (avoid markdown tables or heavy symbols). Ground every number, bill amount, due date, plan price, and ticket status STRICTLY in the provided Account Facts and Retrieved Knowledge Base documents. Never invent charges, ticket numbers, or promises. If handover is triggered, empathetically inform the customer they are being connected to a human specialist with their ticket reference.",
+    "user_prompt": "Customer Intent: complaint_register\nCustomer Utterance: I want to register a complaint\n\nLive Account Facts (from MySQL):\n- Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).\n- Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).\n- Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.\n- Latest complaint: CMP-44021 (Network) — 'Intermittent 5G signal inside Bandra West office', status: in_progress, priority: high. Note: Tower optimization scheduled for 26 Dec 2026; temporary carrier aggregation boost applied.\n- NEW COMPLAINT JUST CREATED: ticket_number=CMP-84913, category=Network, assigned_team=Network Support Desk, priority=high, SLA=24 hours. Quote this NEW ticket number clearly.\n\nRetrieved Telecom Knowledge:\n- [Complaint Tracking & Resolution SLAs] (score 0.2904): Network and signal complaints carry a target resolution SLA of 24 hours (high priority) to 48 hours (standard). Broadband technician visits are dispatched within 24 hours. Billing issues take up to 3 business days. Every registered complaint receives a unique ticket number (format CMP-XXXXX) and live SMS updates at each status change.\n- [VoxTel AirFiber 150 Mbps (PK-FIBER-799)] (score 0.0512): VoxTel AirFiber 150 Mbps (Broadband) costs INR 799.00 for 30 days. Data: 3300.0 GB. Voice: Unlimited Landline. SMS: N/A. Roaming included: No. Home Wi-Fi broadband with 150 Mbps symmetrical speeds, unlimited 3.3 TB fair-usage data, free Wi-Fi 6 router, and landline calling. Features: 150 Mbps speed, 3.3 TB monthly data, Free Wi-Fi 6 router, Same-day installation.\n- [VoxTel 5G Mobile & Broadband Plans Overview] (score 0.0281): VoxTel offers Starter 5G Prepaid at INR 299 (1.5 GB/day for 28 days), Smart Postpaid 75 at INR 599 (75 GB + 200 GB rollover + 1 OTT), Family Max 5G at INR 999 (150 GB shared + 2 free family SIMs + 2 OTTs + free national roaming), Global Roam 10D at INR 1499 (10 GB + 250 mins in 110+ countries), and AirFiber 150 Mbps Broadband at INR 799 (3.3 TB data + Wi-Fi 6 router).\n\nEscalation Status: Handover not required.\n\nRespond directly to the customer in English (India):"
+  },
+  "latency_ms": 7176
+}

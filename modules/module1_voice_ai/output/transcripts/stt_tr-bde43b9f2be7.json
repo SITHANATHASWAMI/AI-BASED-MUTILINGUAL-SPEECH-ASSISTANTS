@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-bde43b9f2be7",
+  "timestamp": "2026-12-26T04:34:50.151355+00:00",
+  "source": "copilot_drawer",
+  "engine": "copilot_drawer",
+  "language_hint": "en-IN",
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "What service packages are available?",
+  "normalized_text": "What service packages are available?",
+  "augmented_text": "What service packages are available?",
+  "semantic_hints": [],
+  "applied_rules": []
+}

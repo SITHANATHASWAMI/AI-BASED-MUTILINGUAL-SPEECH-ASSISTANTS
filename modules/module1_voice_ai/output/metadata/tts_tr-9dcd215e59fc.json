@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-9dcd215e59fc",
+  "timestamp": "2026-12-28T06:30:17.180784+00:00",
+  "success": true,
+  "provider": "edge-tts",
+  "voice": "fr-FR-DeniseNeural",
+  "language_code": "fr-FR",
+  "accent": "Standard French",
+  "text_length": 369,
+  "size_bytes": 155520,
+  "audio_file": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\audio\\tts_tr-9dcd215e59fc.mp3",
+  "audio_url": "/outputs/tts/tts_tr-9dcd215e59fc.mp3",
+  "error": null
+}

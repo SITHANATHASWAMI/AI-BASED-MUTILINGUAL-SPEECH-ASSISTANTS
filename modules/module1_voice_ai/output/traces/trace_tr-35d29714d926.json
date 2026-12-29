@@ -1,0 +1,87 @@
+{
+  "trace_id": "tr-35d29714d926",
+  "session_id": "sess-63ca87d5b6",
+  "customer_id": 1,
+  "timestamp": "2026-12-26T04:37:23.940720+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 470,
+  "module_timings_ms": {
+    "m02_speech_recognition": 1,
+    "m03_language_intent": 1,
+    "m04_rag_knowledge": 0,
+    "m07_handover": 0,
+    "m05_response_generator": 0,
+    "m06_speech_synthesis": 0
+  },
+  "input": {
+    "raw_text": "translate hi to tamil",
+    "normalized_text": "translate hi to tamil",
+    "source": "web_speech_api",
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "ta-IN",
+    "language_name": "Tamil",
+    "confidence": 0.99,
+    "method": "live_translate_command",
+    "is_code_mixed": false
+  },
+  "intent": "live_translate",
+  "intent_confidence": 0.99,
+  "top_3_intents": [
+    {
+      "intent": "live_translate",
+      "score": 0.99
+    }
+  ],
+  "entities": {
+    "source_phrase": "hi",
+    "target_language": "Tamil"
+  },
+  "rag": {
+    "top_score": 1.0,
+    "documents": [],
+    "account_facts": []
+  },
+  "response": {
+    "text": "வணக்கம்",
+    "english_draft": "\"hi\" → Tamil",
+    "provider": "phrasebook_or_google_gtx",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": false,
+    "provider": "skipped",
+    "voice": null,
+    "audio_url": null
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "low",
+    "queue_name": "None",
+    "reasons": [
+      "Live translation fulfilled directly"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  },
+  "translation": {
+    "translation_id": "tr-35d29714d926",
+    "timestamp": "2026-12-26T04:37:23.939744+00:00",
+    "source_text": "hi",
+    "source_code": "auto",
+    "target_code": "ta-IN",
+    "target_name": "Tamil",
+    "translated_text": "வணக்கம்",
+    "success": true,
+    "engine": "phrasebook_or_google_gtx",
+    "artifact_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\translations\\tr-35d29714d926.json"
+  }
+}

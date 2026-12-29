@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-9d7afa6a030b",
+  "timestamp": "2026-12-25T10:29:47.463203+00:00",
+  "source": "text_input",
+  "engine": "direct_text",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "Please transfer me to a human agent, I was overcharged!",
+  "normalized_text": "Please transfer me to a human agent, I was overcharged!",
+  "augmented_text": "Please transfer me to a human agent, I was overcharged!",
+  "semantic_hints": [],
+  "applied_rules": []
+}

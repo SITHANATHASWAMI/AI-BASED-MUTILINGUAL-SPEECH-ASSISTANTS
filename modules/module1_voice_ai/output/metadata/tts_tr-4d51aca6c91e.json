@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-4d51aca6c91e",
+  "timestamp": "2026-12-28T06:30:22.392528+00:00",
+  "success": true,
+  "provider": "edge-tts",
+  "voice": "en-IN-NeerjaNeural",
+  "language_code": "en-IN",
+  "accent": "Indian English",
+  "text_length": 197,
+  "size_bytes": 89856,
+  "audio_file": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\audio\\tts_tr-4d51aca6c91e.mp3",
+  "audio_url": "/outputs/tts/tts_tr-4d51aca6c91e.mp3",
+  "error": null
+}

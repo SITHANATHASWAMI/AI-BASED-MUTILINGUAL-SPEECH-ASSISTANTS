@@ -1,0 +1,11 @@
+{
+  "translation_id": "trsl-343b71a1",
+  "timestamp": "2026-12-26T06:14:37.303665+00:00",
+  "source_text": "Where is the nearest hospital?",
+  "source_code": "ta-IN",
+  "target_code": "hi-IN",
+  "target_name": "Hindi",
+  "translated_text": "निकटतम अस्पताल कहाँ है?",
+  "success": true,
+  "engine": "phrasebook_or_google_gtx"
+}

@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-ba9b7de7ce94",
+  "timestamp": "2026-12-25T10:29:52.299937+00:00",
+  "language": {
+    "language_code": "en-IN",
+    "language_name": "English (India)",
+    "confidence": 0.97,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "human_handover",
+  "intent_confidence": 0.161,
+  "boosted_from_ml": null,
+  "top_3_intents": [
+    {
+      "intent": "human_handover",
+      "score": 0.161
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1559
+    },
+    {
+      "intent": "package_inquiry",
+      "score": 0.1207
+    }
+  ],
+  "entities": {}
+}

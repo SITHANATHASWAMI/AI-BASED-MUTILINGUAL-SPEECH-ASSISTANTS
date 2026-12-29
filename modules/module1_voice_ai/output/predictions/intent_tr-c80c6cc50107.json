@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-c80c6cc50107",
+  "timestamp": "2026-12-26T05:09:00.125943+00:00",
+  "language": {
+    "language_code": "en-US",
+    "language_name": "English (US)",
+    "confidence": 0.62,
+    "method": "hint_or_default",
+    "is_code_mixed": false
+  },
+  "intent": "greeting",
+  "intent_confidence": 0.92,
+  "boosted_from_ml": null,
+  "top_3_intents": [
+    {
+      "intent": "greeting",
+      "score": 0.2833
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1119
+    },
+    {
+      "intent": "human_handover",
+      "score": 0.1035
+    }
+  ],
+  "entities": {}
+}

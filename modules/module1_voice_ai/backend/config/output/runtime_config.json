@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-29T13:47:08.485844+00:00",
+  "mysql_host": "localhost",
+  "mysql_port": 3306,
+  "mysql_user": "root",
+  "mysql_password_set": true,
+  "mysql_database": "voxtel_telecom",
+  "allow_unconnected_demo": true,
+  "llm_configured": true,
+  "gemini_configured": true,
+  "gemini_model": "gemini-3.1-flash-lite",
+  "gemini_chat_model": "gemini-3.1-flash-lite",
+  "gemini_translation_enabled": true,
+  "llm_provider": "gemini:gemini-3.1-flash-lite",
+  "translation_engine": "gemini:gemini-3.1-flash-lite",
+  "openai_model": "gpt-4o-mini",
+  "tts_provider": "edge",
+  "tts_enabled": true,
+  "supported_languages": [
+    "en-IN",
+    "en-US",
+    "hi-IN",
+    "ta-IN",
+    "te-IN",
+    "kn-IN",
+    "bn-IN",
+    "es-ES",
+    "fr-FR"
+  ],
+  "module_output_dirs": {
+    "module1_voice_ai": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output",
+    "module2_database_auth": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module2_database_auth\\output",
+    "module3_emergency_handover": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module3_emergency_handover\\output",
+    "module4_document_translation": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output"
+  }
+}

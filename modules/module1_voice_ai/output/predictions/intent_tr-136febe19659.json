@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-136febe19659",
+  "timestamp": "2026-12-28T06:19:32.374567+00:00",
+  "language": {
+    "language_code": "en-IN",
+    "language_name": "English (India)",
+    "confidence": 0.97,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "complaint_register",
+  "intent_confidence": 0.78,
+  "boosted_from_ml": "complaint_register",
+  "top_3_intents": [
+    {
+      "intent": "complaint_register",
+      "score": 0.626
+    },
+    {
+      "intent": "complaint_status",
+      "score": 0.0866
+    },
+    {
+      "intent": "human_handover",
+      "score": 0.0852
+    }
+  ],
+  "entities": {}
+}

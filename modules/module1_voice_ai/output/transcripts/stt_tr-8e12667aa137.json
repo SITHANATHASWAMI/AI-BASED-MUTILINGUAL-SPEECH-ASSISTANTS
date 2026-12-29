@@ -1,0 +1,16 @@
+{
+  "trace_id": "tr-8e12667aa137",
+  "timestamp": "2026-12-28T06:30:22.500202+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.93,
+  "audio_file": null,
+  "raw_text": "मेरा इंटरनेट काम नहीं कर रहा है",
+  "normalized_text": "मेरा इंटरनेट काम नहीं कर रहा है",
+  "augmented_text": "मेरा इंटरनेट काम नहीं कर रहा है internet data",
+  "semantic_hints": [
+    "internet data"
+  ],
+  "applied_rules": []
+}

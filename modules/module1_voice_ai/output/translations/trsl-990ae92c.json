@@ -1,0 +1,11 @@
+{
+  "translation_id": "trsl-990ae92c",
+  "timestamp": "2026-12-26T10:09:51.137945+00:00",
+  "source_text": "Hello, I need help checking my bill and nearby hospital.",
+  "source_code": "en-IN",
+  "target_code": "ta-IN",
+  "target_name": "Tamil",
+  "translated_text": "வணக்கம், எனது பில் மற்றும் அருகிலுள்ள மருத்துவமனையைச் சரிபார்க்க எனக்கு உதவி தேவை.",
+  "success": true,
+  "engine": "phrasebook_or_google_gtx"
+}

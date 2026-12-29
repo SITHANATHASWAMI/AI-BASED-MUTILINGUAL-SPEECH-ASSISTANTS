@@ -1,0 +1,13 @@
+{
+  "translation_id": "trsl-07d1602c",
+  "timestamp": "2026-12-27T06:38:50.535451+00:00",
+  "source_text": "bye",
+  "source_code": "bn-IN",
+  "target_code": "ta-IN",
+  "target_name": "Tamil",
+  "alpha_3": "tam",
+  "translated_text": "வருகிறேன்",
+  "success": true,
+  "cached": false,
+  "engine": "gemini:gemini-3.1-flash-lite"
+}

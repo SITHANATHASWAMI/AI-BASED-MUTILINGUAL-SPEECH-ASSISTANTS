@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-c80c6cc50107",
+  "timestamp": "2026-12-26T05:08:57.911998+00:00",
+  "source": "text_input",
+  "engine": "direct_text",
+  "language_hint": "en-US",
+  "stt_confidence": 0.98,
+  "audio_file": null,
+  "raw_text": "hi",
+  "normalized_text": "hi",
+  "augmented_text": "hi",
+  "semantic_hints": [],
+  "applied_rules": []
+}

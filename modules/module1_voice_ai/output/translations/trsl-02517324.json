@@ -1,0 +1,13 @@
+{
+  "translation_id": "trsl-02517324",
+  "timestamp": "2026-12-27T06:18:56.215842+00:00",
+  "source_text": "Where is the nearest hospital?",
+  "source_code": "en-IN",
+  "target_code": "que",
+  "target_name": "Quechua",
+  "alpha_3": "que",
+  "translated_text": "¿Maypitaq kachkan qayllalla hospitalqa?",
+  "success": true,
+  "cached": true,
+  "engine": "cache:gemini:gemini-3.1-flash-lite"
+}

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-27T06:34:36.864334+00:00",
+  "event": "google_login",
+  "email": "sithanathaswamirc@gmail.com",
+  "provider": "google",
+  "details": {
+    "user_id": 2
+  }
+}

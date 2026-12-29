@@ -1,0 +1,14 @@
+{
+  "trace_id": "trsl-eba1cce4",
+  "timestamp": "2026-12-26T06:14:15.141257+00:00",
+  "success": true,
+  "provider": "edge-tts",
+  "voice": "ta-IN-PallaviNeural",
+  "language_code": "ta-IN",
+  "accent": "Indian Tamil",
+  "text_length": 14,
+  "size_bytes": 11232,
+  "audio_file": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\audio\\tts_trsl-eba1cce4.mp3",
+  "audio_url": "/outputs/tts/tts_trsl-eba1cce4.mp3",
+  "error": null
+}

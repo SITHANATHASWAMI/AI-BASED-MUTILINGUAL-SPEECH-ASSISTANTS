@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-0e64c2457bf4",
+  "timestamp": "2026-12-26T04:34:25.772014+00:00",
+  "source": "quick_prompt",
+  "engine": "quick_prompt",
+  "language_hint": "en-IN",
+  "stt_confidence": 0.98,
+  "audio_file": null,
+  "raw_text": "What is my outstanding bill and due date?",
+  "normalized_text": "What is my outstanding bill and due date?",
+  "augmented_text": "What is my outstanding bill and due date?",
+  "semantic_hints": [],
+  "applied_rules": []
+}

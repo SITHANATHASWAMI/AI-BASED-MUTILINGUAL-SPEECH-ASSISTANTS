@@ -1,0 +1,13 @@
+{
+  "translation_id": "trsl-77233539",
+  "timestamp": "2026-12-27T06:38:14.698421+00:00",
+  "source_text": "hi",
+  "source_code": "hi-IN",
+  "target_code": "en-US",
+  "target_name": "English (US)",
+  "alpha_3": "eng",
+  "translated_text": "hi",
+  "success": true,
+  "cached": false,
+  "engine": "gemini:gemini-3.1-flash-lite"
+}

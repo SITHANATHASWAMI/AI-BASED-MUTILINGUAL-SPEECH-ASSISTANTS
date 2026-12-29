@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-25T09:39:59.589396+00:00",
+  "event": "signup",
+  "email": "student.fyp@example.com",
+  "provider": "local",
+  "details": {
+    "user_id": 1
+  }
+}

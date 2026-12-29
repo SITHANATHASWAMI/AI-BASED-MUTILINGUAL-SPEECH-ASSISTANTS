@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-c6ebc87fb41a",
+  "timestamp": "2026-12-27T06:19:08.112771+00:00",
+  "triggered": false,
+  "escalation_score": 0.0,
+  "threshold": 0.6,
+  "reasons": [
+    "Handled confidently by AI assistant"
+  ],
+  "reason_summary": "No escalation required",
+  "queue_name": "General Multilingual Care",
+  "priority": "medium"
+}

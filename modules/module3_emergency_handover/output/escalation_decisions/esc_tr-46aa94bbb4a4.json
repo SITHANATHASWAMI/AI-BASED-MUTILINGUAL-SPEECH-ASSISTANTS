@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-46aa94bbb4a4",
+  "timestamp": "2026-12-25T09:40:01.700455+00:00",
+  "triggered": true,
+  "escalation_score": 0.95,
+  "threshold": 0.6,
+  "reasons": [
+    "Customer explicitly requested a human agent"
+  ],
+  "reason_summary": "Customer explicitly requested a human agent",
+  "queue_name": "General Multilingual Care",
+  "priority": "high"
+}

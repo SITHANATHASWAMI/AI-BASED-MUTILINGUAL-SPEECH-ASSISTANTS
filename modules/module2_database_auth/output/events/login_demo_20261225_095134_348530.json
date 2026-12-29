@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-12-25T09:51:34.348560+00:00",
+  "event": "login_demo",
+  "email": "surya@voxtel.demo",
+  "provider": "demo",
+  "details": {
+    "user_id": 1,
+    "name": "Surya"
+  }
+}

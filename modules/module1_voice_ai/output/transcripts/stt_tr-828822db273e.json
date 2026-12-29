@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-828822db273e",
+  "timestamp": "2026-12-26T04:37:23.986754+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "say thank you in french",
+  "normalized_text": "say thank you in french",
+  "augmented_text": "say thank you in french",
+  "semantic_hints": [],
+  "applied_rules": []
+}

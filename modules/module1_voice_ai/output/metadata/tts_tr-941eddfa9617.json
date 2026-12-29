@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-941eddfa9617",
+  "timestamp": "2026-12-25T09:41:58.650028+00:00",
+  "success": true,
+  "provider": "gTTS",
+  "voice": "en-IN-NeerjaNeural",
+  "language_code": "en-IN",
+  "accent": "Indian English",
+  "text_length": 221,
+  "size_bytes": 206208,
+  "audio_file": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\audio\\tts_tr-941eddfa9617.mp3",
+  "audio_url": "/outputs/tts/tts_tr-941eddfa9617.mp3",
+  "error": null
+}

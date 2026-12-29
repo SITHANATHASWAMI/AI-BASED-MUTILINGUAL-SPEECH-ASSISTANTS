@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-b5af543a75d7",
+  "timestamp": "2026-12-26T05:10:00.312525+00:00",
+  "language": {
+    "language_code": "en-US",
+    "language_name": "English (US)",
+    "confidence": 0.97,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "human_handover",
+  "intent_confidence": 0.161,
+  "boosted_from_ml": null,
+  "top_3_intents": [
+    {
+      "intent": "human_handover",
+      "score": 0.161
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1559
+    },
+    {
+      "intent": "package_inquiry",
+      "score": 0.1207
+    }
+  ],
+  "entities": {}
+}

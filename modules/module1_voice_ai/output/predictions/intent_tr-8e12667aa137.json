@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-8e12667aa137",
+  "timestamp": "2026-12-28T06:30:22.507117+00:00",
+  "language": {
+    "language_code": "hi-IN",
+    "language_name": "Hindi",
+    "confidence": 0.99,
+    "method": "unicode_script",
+    "is_code_mixed": false
+  },
+  "intent": "complaint_register",
+  "intent_confidence": 0.78,
+  "boosted_from_ml": "complaint_register",
+  "top_3_intents": [
+    {
+      "intent": "complaint_register",
+      "score": 0.1856
+    },
+    {
+      "intent": "package_inquiry",
+      "score": 0.153
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1331
+    }
+  ],
+  "entities": {}
+}

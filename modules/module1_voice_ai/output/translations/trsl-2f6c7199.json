@@ -1,0 +1,13 @@
+{
+  "translation_id": "trsl-2f6c7199",
+  "timestamp": "2026-12-27T06:18:57.492055+00:00",
+  "source_text": "My network is slow in Chennai, please help.",
+  "source_code": "en-IN",
+  "target_code": "ta-IN",
+  "target_name": "Tamil",
+  "alpha_3": "tam",
+  "translated_text": "சென்னையில் எனது நெட்வொர்க் மெதுவாக உள்ளது, தயவுசெய்து உதவவும்.",
+  "success": true,
+  "cached": false,
+  "engine": "gemini:gemini-3.1-flash-lite"
+}
