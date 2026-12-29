@@ -93,7 +93,22 @@ app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
 
 @app.get("/")
 def index():
-    return FileResponse(str(FRONTEND_DIR / "index.html"))
+    """Serve main index page."""
+    try:
+        return FileResponse(str(FRONTEND_DIR / "index.html"))
+    except Exception as e:
+        return {"error": "Failed to load index", "message": str(e), "frontend_dir": str(FRONTEND_DIR)}
+
+
+@app.get("/health")
+def health():
+    """Minimal health check without file dependencies."""
+    return {
+        "status": "ok",
+        "timestamp": "2024-12-29T10:30:00Z",
+        "version": "2.2",
+        "serverless": True
+    }
 
 
 @app.get("/document-translator")
