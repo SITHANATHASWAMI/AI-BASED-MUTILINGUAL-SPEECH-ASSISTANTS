@@ -1,387 +1,438 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Translation - VoxTel Global</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/enhancements.css">
-    <style>
-        .doc-translator-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-        
-        .upload-zone {
-            border: 3px dashed rgba(255, 255, 255, 0.3);
-            border-radius: 15px;
-            padding: 60px 40px;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        
-        .upload-zone:hover, .upload-zone.drag-over {
-            border-color: rgba(74, 144, 226, 0.6);
-            background: rgba(74, 144, 226, 0.1);
-        }
-        
-        .upload-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
-        }
-        
-        .file-input-hidden {
-            display: none;
-        }
-        
-        .translation-options {
-            margin-top: 30px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 15px;
-            padding: 25px;
-        }
-        
-        .option-group {
-            margin-bottom: 20px;
-        }
-        
-        .option-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #fff;
-            font-weight: 500;
-        }
-        
-        .option-group select, .option-group input {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(0, 0, 0, 0.3);
-            color: #fff;
-            font-size: 14px;
-        }
-        
-        .language-selector {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        
-        .lang-chip {
-            padding: 8px 16px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        
-        .lang-chip:hover {
-            background: rgba(74, 144, 226, 0.2);
-        }
-        
-        .lang-chip.selected {
-            background: rgba(74, 144, 226, 0.3);
-            border-color: #4a90e2;
-        }
-        
-        .translate-button {
-            width: 100%;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-        
-        .translate-button:hover {
-            transform: translateY(-2px);
-        }
-        
-        .translate-button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        .progress-container {
-            margin-top: 30px;
-            display: none;
-        }
-        
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-        
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #4a90e2, #667eea);
-            transition: width 0.3s ease;
-            width: 0%;
-        }
-        
-        .results-container {
-            margin-top: 40px;
-            display: none;
-        }
-        
-        .result-card {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 15px;
-            padding: 25px;
-            margin-bottom: 20px;
-        }
-        
-        .download-links {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-top: 15px;
-        }
-        
-        .download-btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            background: rgba(74, 144, 226, 0.3);
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .download-btn:hover {
-            background: rgba(74, 144, 226, 0.5);
-            transform: translateY(-2px);
-        }
-        
-        .share-section {
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .share-buttons {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-        
-        .share-btn {
-            padding: 12px 24px;
-            border-radius: 8px;
-            border: none;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .share-btn.email {
-            background: #ea4335;
-            color: white;
-        }
-        
-        .share-btn.whatsapp {
-            background: #25D366;
-            color: white;
-        }
-        
-        .share-btn.link {
-            background: #667eea;
-            color: white;
-        }
-        
-        .share-btn.qr {
-            background: #764ba2;
-            color: white;
-        }
-        
-        .share-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
-        
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .modal-content {
-            background: rgba(30, 30, 50, 0.95);
-            border-radius: 15px;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
-            backdrop-filter: blur(10px);
-        }
-        
-        .modal-close {
-            float: right;
-            font-size: 28px;
-            cursor: pointer;
-            color: #fff;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Translator — VoxTel Global</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <style>
+    /* ── page shell ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f1123 0%, #1a1f3a 50%, #0f1123 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      padding: 24px 16px 60px;
+    }
+
+    /* ── top bar ── */
+    .dt-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1100px; margin: 0 auto 32px; gap: 16px; flex-wrap: wrap;
+    }
+    .dt-brand { display: flex; align-items: center; gap: 12px; }
+    .dt-brand-icon { font-size: 32px; }
+    .dt-brand-name { font-size: 20px; font-weight: 700; color: #fff; }
+    .dt-brand-sub  { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .dt-back {
+      text-decoration: none; font-size: 14px; font-weight: 600;
+      color: #a5b4fc; border: 1px solid rgba(165,180,252,0.3);
+      border-radius: 8px; padding: 8px 16px; transition: all .15s;
+    }
+    .dt-back:hover { background: rgba(165,180,252,0.1); }
+
+    /* ── hero ── */
+    .dt-hero {
+      max-width: 1100px; margin: 0 auto 28px;
+      background: linear-gradient(135deg, #1e2347 0%, #2d1b69 100%);
+      border: 1px solid rgba(102,126,234,0.3);
+      border-radius: 20px; padding: 32px 36px;
+      display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    }
+    .dt-hero-icon { font-size: 56px; flex-shrink: 0; }
+    .dt-hero-title { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .dt-hero-sub   { font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+    .dt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .dt-chip {
+      background: rgba(102,126,234,0.2); border: 1px solid rgba(102,126,234,0.35);
+      border-radius: 20px; padding: 5px 14px; font-size: 12px;
+      color: #c4b5fd; font-weight: 600;
+    }
+
+    /* ── main grid ── */
+    .dt-grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    @media (max-width: 800px) { .dt-grid { grid-template-columns: 1fr; } }
+
+    /* ── card ── */
+    .dt-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 28px;
+    }
+    .dt-card-title {
+      font-size: 17px; font-weight: 700; color: #fff;
+      margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .dt-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; background: rgba(102,126,234,0.25); color: #a5b4fc;
+    }
+
+    /* ── drop zone ── */
+    .dt-drop {
+      border: 2px dashed rgba(102,126,234,0.5);
+      border-radius: 14px; padding: 48px 20px;
+      text-align: center; cursor: pointer;
+      transition: all .2s; margin-bottom: 22px;
+      background: rgba(102,126,234,0.04);
+    }
+    .dt-drop:hover, .dt-drop.drag-over {
+      border-color: #818cf8; background: rgba(102,126,234,0.12);
+      transform: translateY(-2px);
+    }
+    .dt-drop-icon  { font-size: 48px; margin-bottom: 12px; }
+    .dt-drop-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    .dt-drop-hint  { font-size: 13px; color: rgba(255,255,255,0.45); }
+    .dt-file-info  {
+      margin-top: 12px; padding: 8px 14px;
+      background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4);
+      border-radius: 8px; font-size: 13px; color: #6ee7b7; font-weight: 500;
+    }
+
+    /* ── form elements ── */
+    .dt-label {
+      display: block; font-size: 11px; font-weight: 700;
+      color: rgba(255,255,255,0.5); text-transform: uppercase;
+      letter-spacing: .05em; margin-bottom: 7px;
+    }
+    .dt-select, .dt-input {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; color: #fff;
+      padding: 11px 14px; font-size: 14px;
+      cursor: pointer; transition: border-color .15s;
+    }
+    .dt-select:focus, .dt-input:focus {
+      outline: none; border-color: #818cf8;
+    }
+    .dt-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 20px; }
+    .dt-arrow { font-size: 20px; color: #818cf8; padding-bottom: 11px; flex-shrink: 0; }
+    .dt-col { flex: 1; }
+
+    /* ── format checkboxes ── */
+    .dt-formats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .dt-fmt {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 8px 18px;
+      font-size: 13px; font-weight: 600;
+      color: rgba(255,255,255,0.75); cursor: pointer;
+      transition: all .15s;
+    }
+    .dt-fmt:has(input:checked) {
+      background: rgba(102,126,234,0.25); border-color: #818cf8; color: #c4b5fd;
+    }
+    .dt-fmt input { accent-color: #818cf8; }
+
+    /* ── buttons ── */
+    .dt-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none; border-radius: 12px;
+      color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .dt-btn:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+    .dt-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── progress ── */
+    .dt-progress { margin-top: 16px; }
+    .dt-progress-bar {
+      height: 6px; background: rgba(255,255,255,0.1);
+      border-radius: 3px; overflow: hidden; margin-bottom: 8px;
+    }
+    .dt-progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 3px; transition: width .4s ease;
+    }
+    .dt-progress-label { font-size: 13px; color: rgba(255,255,255,0.55); text-align: center; }
+
+    /* ── results ── */
+    .dt-results-empty {
+      text-align: center; padding: 52px 20px;
+      color: rgba(255,255,255,0.35); font-size: 14px;
+    }
+    .dt-result-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 18px; margin-bottom: 14px;
+    }
+    .dt-result-lang { font-size: 13px; font-weight: 700; color: #a5b4fc; margin-bottom: 8px; }
+    .dt-result-text {
+      font-size: 13px; color: rgba(255,255,255,0.75);
+      line-height: 1.6; margin-bottom: 12px;
+      max-height: 90px; overflow-y: auto;
+      background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px;
+    }
+    .dt-result-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dt-dl {
+      font-size: 12px; padding: 7px 14px;
+      background: rgba(102,126,234,0.2); border: 1px solid rgba(102,126,234,0.4);
+      border-radius: 8px; color: #a5b4fc; cursor: pointer;
+      font-weight: 600; transition: all .15s;
+    }
+    .dt-dl:hover { background: rgba(102,126,234,0.35); }
+
+    /* ── steps ── */
+    .dt-steps { display: flex; flex-direction: column; gap: 20px; margin-top: 6px; }
+    .dt-step  { display: flex; align-items: flex-start; gap: 16px; }
+    .dt-step-num {
+      min-width: 38px; height: 38px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 17px;
+      color: #fff; flex-shrink: 0;
+    }
+    .dt-step strong { font-size: 15px; color: #fff; display: block; margin-bottom: 3px; }
+    .dt-step p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+
+    /* ── right col ── */
+    .dt-right { display: flex; flex-direction: column; gap: 20px; }
+  </style>
 </head>
 <body>
-    <div class="doc-translator-container">
-        <h1 style="text-align: center; color: #fff; margin-bottom: 10px;">📄 Document & Photo Translation</h1>
-        <p style="text-align: center; color: rgba(255, 255, 255, 0.7); margin-bottom: 40px;">
-            Upload any document or photo and translate it into 7,923+ languages
-        </p>
-        
-        <!-- Upload Zone -->
-        <div class="upload-zone" id="uploadZone">
-            <div class="upload-icon">📤</div>
-            <h3>Drag & Drop or Click to Upload</h3>
-            <p style="margin-top: 15px; color: rgba(255, 255, 255, 0.6);">
-                Supported: Images (JPG, PNG, WEBP), PDF, DOCX, TXT
-            </p>
-            <p style="color: rgba(255, 255, 255, 0.5); font-size: 14px;">Max size: 10MB</p>
-            <input type="file" id="fileInput" class="file-input-hidden" 
-                   accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.pdf,.txt,.docx">
-        </div>
-        
-        <div id="selectedFileInfo" style="display: none; margin-top: 20px; text-align: center;">
-            <p style="color: #4a90e2;">✓ Selected: <span id="fileName"></span> (<span id="fileSize"></span>)</p>
-        </div>
-        
-        <!-- Translation Options -->
-        <div class="translation-options" id="optionsPanel" style="display: none;">
-            <div class="option-group">
-                <label>Source Language</label>
-                <select id="sourceLanguage">
-                    <option value="auto">Auto-detect</option>
-                    <option value="en">English</option>
-                    <option value="hi">Hindi (हिन्दी)</option>
-                    <option value="ta">Tamil (தமிழ்)</option>
-                    <option value="te">Telugu (తెలుగు)</option>
-                    <option value="kn">Kannada (ಕನ್ನಡ)</option>
-                    <option value="bn">Bengali (বাংলা)</option>
-                    <option value="es">Spanish (Español)</option>
-                    <option value="fr">French (Français)</option>
-                    <option value="de">German (Deutsch)</option>
-                    <option value="ar">Arabic (العربية)</option>
-                    <option value="zh">Chinese (中文)</option>
-                    <option value="ja">Japanese (日本語)</option>
-                    <option value="ko">Korean (한국어)</option>
-                </select>
-            </div>
-            
-            <div class="option-group">
-                <label>Target Languages (Select one or more)</label>
-                <div class="language-selector" id="languageSelector">
-                    <div class="lang-chip" data-lang="en-IN">English</div>
-                    <div class="lang-chip" data-lang="hi-IN">Hindi</div>
-                    <div class="lang-chip" data-lang="ta-IN">Tamil</div>
-                    <div class="lang-chip" data-lang="te-IN">Telugu</div>
-                    <div class="lang-chip" data-lang="kn-IN">Kannada</div>
-                    <div class="lang-chip" data-lang="bn-IN">Bengali</div>
-                    <div class="lang-chip" data-lang="es-ES">Spanish</div>
-                    <div class="lang-chip" data-lang="fr-FR">French</div>
-                    <div class="lang-chip" data-lang="de-DE">German</div>
-                    <div class="lang-chip" data-lang="ar-SA">Arabic</div>
-                </div>
-            </div>
-            
-            <div class="option-group">
-                <label>Output Formats</label>
-                <div style="display: flex; gap: 20px; margin-top: 10px;">
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" id="formatPDF" checked> PDF
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" id="formatDOCX" checked> DOCX
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" id="formatTXT" checked> TXT
-                    </label>
-                </div>
-            </div>
-            
-            <div class="option-group">
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                    <input type="checkbox" id="preserveLayout" checked>
-                    Preserve original layout
-                </label>
-            </div>
-            
-            <button class="translate-button" id="translateButton">
-                🌐 Translate Document
-            </button>
-        </div>
-        
-        <!-- Progress -->
-        <div class="progress-container" id="progressContainer">
-            <p style="color: #fff; margin-bottom: 10px; text-align: center;">
-                <span id="progressText">Processing...</span>
-            </p>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-        </div>
-        
-        <!-- Results -->
-        <div class="results-container" id="resultsContainer">
-            <h2 style="color: #fff; margin-bottom: 20px;">✓ Translation Complete!</h2>
-            <div id="resultsContent"></div>
-            
-            <!-- Share Section -->
-            <div class="share-section">
-                <h3 style="color: #fff; margin-bottom: 15px;">📤 Share Translated Document</h3>
-                <div class="share-buttons">
-                    <button class="share-btn email" id="shareEmail">
-                        ✉️ Email
-                    </button>
-                    <button class="share-btn whatsapp" id="shareWhatsApp">
-                        📱 WhatsApp
-                    </button>
-                    <button class="share-btn link" id="shareLink">
-                        🔗 Get Link
-                    </button>
-                    <button class="share-btn qr" id="shareQR">
-                        📲 QR Code
-                    </button>
-                </div>
-            </div>
-        </div>
+
+  <!-- Top Bar -->
+  <div class="dt-topbar">
+    <div class="dt-brand">
+      <div class="dt-brand-icon">📄</div>
+      <div>
+        <div class="dt-brand-name">VoxTel Document Translator</div>
+        <div class="dt-brand-sub">Powered by Gemini Vision AI · 7,923 Languages</div>
+      </div>
     </div>
-    
-    <!-- Share Modal -->
-    <div class="modal" id="shareModal">
-        <div class="modal-content">
-            <span class="modal-close" id="modalClose">&times;</span>
-            <div id="modalBody"></div>
-        </div>
+    <a href="/" class="dt-back">← Back to VoxTel</a>
+  </div>
+
+  <!-- Hero -->
+  <div class="dt-hero">
+    <div class="dt-hero-icon">🌐</div>
+    <div>
+      <div class="dt-hero-title">Document & Photo Translation</div>
+      <div class="dt-hero-sub">
+        Upload any image or document → Gemini Vision OCR extracts all text →
+        Translate into 7,923 languages → Download PDF, DOCX or TXT → Share instantly
+      </div>
+      <div class="dt-chips">
+        <span class="dt-chip">📸 Gemini Vision OCR</span>
+        <span class="dt-chip">🌐 7,923 Languages</span>
+        <span class="dt-chip">📥 PDF · DOCX · TXT</span>
+        <span class="dt-chip">📤 Email · WhatsApp · QR</span>
+        <span class="dt-chip">🖼 JPG · PNG · PDF · DOCX · TXT</span>
+      </div>
     </div>
-    
-    <script src="/js/document_translator.js"></script>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="dt-grid">
+
+    <!-- LEFT: Upload Card -->
+    <div class="dt-card">
+      <div class="dt-card-title">📤 Upload &amp; Translate <span class="dt-badge">Step 1 → 4</span></div>
+
+      <input type="file" id="dt-file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,.txt" hidden />
+
+      <div class="dt-drop" id="dt-drop" onclick="document.getElementById('dt-file').click()">
+        <div class="dt-drop-icon">☁️</div>
+        <div class="dt-drop-title">Drag &amp; Drop your file here</div>
+        <div class="dt-drop-hint">or click to browse — JPG, PNG, PDF, DOCX, TXT · Max 4MB on Vercel</div>
+        <div id="dt-file-info" class="dt-file-info" hidden></div>
+      </div>
+
+      <!-- Language row -->
+      <div class="dt-row">
+        <div class="dt-col">
+          <label class="dt-label">Source Language</label>
+          <select id="dt-src" class="dt-select">
+            <option value="auto">🔍 Auto-detect</option>
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="te-IN">Telugu</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ar">Arabic</option>
+            <option value="zh">Chinese</option>
+            <option value="ja">Japanese</option>
+          </select>
+        </div>
+        <div class="dt-arrow">→</div>
+        <div class="dt-col">
+          <label class="dt-label">Target Language</label>
+          <select id="dt-tgt" class="dt-select">
+            <option value="hi-IN">Hindi</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="te-IN">Telugu</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="en-IN">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ar">Arabic</option>
+            <option value="zh">Chinese</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="ru">Russian</option>
+            <option value="pt">Portuguese</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Format -->
+      <label class="dt-label">Output Format</label>
+      <div class="dt-formats">
+        <label class="dt-fmt"><input type="checkbox" name="fmt" value="pdf" checked /> PDF</label>
+        <label class="dt-fmt"><input type="checkbox" name="fmt" value="docx" /> DOCX</label>
+        <label class="dt-fmt"><input type="checkbox" name="fmt" value="txt" /> TXT</label>
+      </div>
+
+      <button class="dt-btn" id="dt-btn" disabled>🚀 Upload &amp; Translate</button>
+
+      <div class="dt-progress" id="dt-progress" hidden>
+        <div class="dt-progress-bar"><div class="dt-progress-fill" id="dt-fill"></div></div>
+        <div class="dt-progress-label" id="dt-plabel">Processing…</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="dt-right">
+
+      <!-- Results -->
+      <div class="dt-card">
+        <div class="dt-card-title">📋 Translation Results <span class="dt-badge" id="dt-rbadge" hidden></span></div>
+        <div id="dt-results">
+          <div class="dt-results-empty">
+            <div style="font-size:48px;margin-bottom:14px;">📋</div>
+            <div>Upload a file and click <strong>Translate</strong> to see results here</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <div class="dt-card">
+        <div class="dt-card-title">🔄 How It Works</div>
+        <div class="dt-steps">
+          <div class="dt-step">
+            <div class="dt-step-num">1</div>
+            <div><strong>Upload File</strong><p>Drag & drop or browse — JPG, PNG, PDF, DOCX, TXT files supported</p></div>
+          </div>
+          <div class="dt-step">
+            <div class="dt-step-num">2</div>
+            <div><strong>OCR Extraction</strong><p>Gemini Vision AI reads and extracts all text from your document</p></div>
+          </div>
+          <div class="dt-step">
+            <div class="dt-step-num">3</div>
+            <div><strong>Translate</strong><p>Instantly translate into any of 7,923 world languages with high accuracy</p></div>
+          </div>
+          <div class="dt-step">
+            <div class="dt-step-num">4</div>
+            <div><strong>Download &amp; Share</strong><p>Download as PDF, DOCX or TXT — share via Email, WhatsApp or QR code</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const drop    = document.getElementById('dt-drop');
+      const fileIn  = document.getElementById('dt-file');
+      const btn     = document.getElementById('dt-btn');
+      const prog    = document.getElementById('dt-progress');
+      const fill    = document.getElementById('dt-fill');
+      const plabel  = document.getElementById('dt-plabel');
+      const results = document.getElementById('dt-results');
+      const rbadge  = document.getElementById('dt-rbadge');
+      const finfo   = document.getElementById('dt-file-info');
+      let selectedFile = null;
+
+      fileIn.addEventListener('change', () => { if (fileIn.files[0]) pick(fileIn.files[0]); });
+      drop.addEventListener('dragover',  e => { e.preventDefault(); drop.classList.add('drag-over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+      drop.addEventListener('drop', e => {
+        e.preventDefault(); drop.classList.remove('drag-over');
+        if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
+      });
+
+      function pick(f) {
+        selectedFile = f;
+        finfo.textContent = '✅ ' + f.name + '  (' + (f.size/1024).toFixed(1) + ' KB)';
+        finfo.hidden = false;
+        btn.disabled = false;
+      }
+
+      btn.addEventListener('click', async () => {
+        if (!selectedFile) return;
+        btn.disabled = true;
+        prog.hidden = false;
+        results.innerHTML = '';
+
+        const steps = [
+          [15,'📤 Uploading file…'],
+          [40,'🔍 Extracting text with OCR…'],
+          [70,'🌐 Translating…'],
+          [90,'📄 Generating output files…']
+        ];
+        for (const [p, msg] of steps) {
+          fill.style.width = p + '%';
+          plabel.textContent = msg;
+          await new Promise(r => setTimeout(r, 700));
+        }
+
+        try {
+          const fd = new FormData();
+          fd.append('file', selectedFile);
+          fd.append('source_language', document.getElementById('dt-src').value);
+          const tgt = document.getElementById('dt-tgt').value;
+          fd.append('target_languages', JSON.stringify([tgt]));
+          const fmts = [...document.querySelectorAll('input[name="fmt"]:checked')].map(i=>i.value);
+          fd.append('output_formats', JSON.stringify(fmts.length ? fmts : ['pdf']));
+
+          const res  = await fetch('/api/document/upload', { method: 'POST', body: fd });
+          const data = await res.json();
+
+          fill.style.width = '100%';
+          plabel.textContent = '✅ Done!';
+
+          if (data.success !== false) {
+            rbadge.textContent = '✅ Success'; rbadge.hidden = false;
+            const id      = data.document_id || 'doc';
+            const text    = data.extracted_text || data.translations?.[0]?.translated_text || 'Translation complete.';
+            const preview = text.length > 300 ? text.slice(0,300) + '…' : text;
+            const dlBtns  = fmts.map(f =>
+              `<button class="dt-dl" onclick="window.open('/api/document/${id}/download/${id}.${f}')">⬇ ${f.toUpperCase()}</button>`
+            ).join('');
+            results.innerHTML = `
+              <div class="dt-result-item">
+                <div class="dt-result-lang">🌐 Translated → ${tgt}</div>
+                <div class="dt-result-text">${preview}</div>
+                <div class="dt-result-btns">${dlBtns}</div>
+              </div>`;
+          } else {
+            results.innerHTML = `<div class="dt-results-empty" style="color:#f87171">❌ ${data.error || 'Translation failed'}</div>`;
+          }
+        } catch (err) {
+          fill.style.width = '100%'; plabel.textContent = '❌ Error';
+          results.innerHTML = `<div class="dt-results-empty" style="color:#f87171">❌ ${err.message}</div>`;
+        }
+
+        btn.disabled = false;
+        setTimeout(() => { prog.hidden = true; fill.style.width = '0%'; }, 3000);
+      });
+    })();
+  </script>
 </body>
 </html>
