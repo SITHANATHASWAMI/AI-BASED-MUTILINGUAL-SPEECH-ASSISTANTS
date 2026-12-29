@@ -1,10 +1,6 @@
-﻿.env
-modules/config/env/.env
+﻿# See modules/config/.gitignore for full rules
+.env
 *.pyc
 __pycache__/
-.pytest_cache/
 .venv/
 venv/
-*.zip
-.DS_Store
-Thumbs.db
