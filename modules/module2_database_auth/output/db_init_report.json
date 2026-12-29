@@ -1,5 +1,5 @@
 {
-  "initialized_at": "2026-12-25T10:54:28.863799+00:00",
+  "initialized_at": "2026-12-29T16:38:46.849412+00:00",
   "success": true,
   "database": "voxtel_telecom",
   "host": "localhost",
@@ -20,12 +20,12 @@
     "emergency_alerts"
   ],
   "rows_seeded_this_run": {
-    "customers": 5,
-    "packages": 5,
-    "subscriptions": 5,
-    "bills": 6,
-    "complaints": 4,
-    "kb_documents": 8
+    "customers": 0,
+    "packages": 0,
+    "subscriptions": 0,
+    "bills": 0,
+    "complaints": 0,
+    "kb_documents": 2
   },
   "schema_export": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module2_database_auth\\output\\schema_export.sql"
 }

@@ -174,3 +174,132 @@ window.VoxTelExtras = (() => {
 
   return { loadEmergencyHub, wireEmergencyEvents, loadWorldLanguages, wireLanguageEvents };
 })();
+
+/* ============================================================
+   INLINE DOCUMENT TRANSLATOR — tab functionality
+   ============================================================ */
+window.VoxTelDocTab = (() => {
+  let selectedFile = null;
+
+  function init() {
+    const dropzone  = document.getElementById("doc-dropzone");
+    const fileInput = document.getElementById("doc-file-input");
+    const btn       = document.getElementById("doc-translate-btn");
+    if (!dropzone) return;
+
+    // File input change
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) selectFile(fileInput.files[0]);
+    });
+
+    // Drag & drop
+    dropzone.addEventListener("dragover",  e => { e.preventDefault(); dropzone.classList.add("drag-over"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("drag-over");
+      if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
+    });
+
+    // Translate button
+    btn.addEventListener("click", runTranslate);
+  }
+
+  function selectFile(file) {
+    selectedFile = file;
+    const nameEl = document.getElementById("doc-file-name");
+    nameEl.textContent = "✅ " + file.name + "  (" + (file.size / 1024).toFixed(1) + " KB)";
+    nameEl.hidden = false;
+    document.getElementById("doc-translate-btn").disabled = false;
+  }
+
+  async function runTranslate() {
+    if (!selectedFile) return;
+    const btn      = document.getElementById("doc-translate-btn");
+    const progress = document.getElementById("doc-progress");
+    const fill     = document.getElementById("doc-progress-fill");
+    const label    = document.getElementById("doc-progress-label");
+    const body     = document.getElementById("doc-results-body");
+    const badge    = document.getElementById("doc-result-badge");
+
+    const targetLang = document.getElementById("doc-target-lang").value;
+    const sourceLang = document.getElementById("doc-source-lang").value;
+    const formats    = [...document.querySelectorAll(".doc-fmt-chip input:checked")].map(i => i.value);
+
+    btn.disabled = true;
+    progress.hidden = false;
+    body.innerHTML = "";
+
+    // Animate progress
+    const steps = [
+      [15, "📤 Uploading file…"],
+      [40, "🔍 Extracting text with OCR…"],
+      [70, "🌐 Translating to " + targetLang + "…"],
+      [90, "📄 Generating output files…"],
+    ];
+    for (const [pct, msg] of steps) {
+      fill.style.width = pct + "%";
+      label.textContent = msg;
+      await new Promise(r => setTimeout(r, 600));
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("source_language", sourceLang);
+      formData.append("target_languages", JSON.stringify([targetLang]));
+      formData.append("output_formats", JSON.stringify(formats.length ? formats : ["pdf"]));
+
+      const res = await fetch("/api/document/upload", { method: "POST", body: formData });
+      const data = await res.json();
+
+      fill.style.width = "100%";
+      label.textContent = "✅ Done!";
+
+      if (data.success !== false) {
+        badge.textContent = "✅ Translated";
+        badge.hidden = false;
+        renderResult(data, targetLang, formats);
+      } else {
+        body.innerHTML = renderError(data.error || "Translation failed");
+      }
+    } catch (err) {
+      fill.style.width = "100%";
+      label.textContent = "❌ Error";
+      body.innerHTML = renderError(err.message);
+    }
+
+    btn.disabled = false;
+    setTimeout(() => { progress.hidden = true; fill.style.width = "0%"; }, 3000);
+  }
+
+  function renderResult(data, lang, formats) {
+    const body = document.getElementById("doc-results-body");
+    const docId = data.document_id || "doc";
+    const text  = data.extracted_text || data.translations?.[0]?.translated_text || "Translation complete.";
+    const preview = text.length > 200 ? text.slice(0, 200) + "…" : text;
+
+    const dlBtns = formats.map(f =>
+      `<button class="doc-dl-btn" onclick="window.open('/api/document/${docId}/download/${docId}.${f}')">⬇ ${f.toUpperCase()}</button>`
+    ).join("");
+
+    body.innerHTML = `
+      <div class="doc-result-item">
+        <div class="doc-result-lang">🌐 Translated → ${lang}</div>
+        <div class="doc-result-text">${preview}</div>
+        <div class="doc-result-actions">
+          ${dlBtns}
+          <button class="doc-dl-btn" onclick="window.open('/document-translator')">🔗 Full View</button>
+        </div>
+      </div>`;
+  }
+
+  function renderError(msg) {
+    return `<div class="doc-results-empty" style="color:#f87171">
+      ❌ ${msg}<br/><br/>
+      <a href="/document-translator" target="_blank" style="color:#a5b4fc">Try the full translator →</a>
+    </div>`;
+  }
+
+  return { init };
+})();

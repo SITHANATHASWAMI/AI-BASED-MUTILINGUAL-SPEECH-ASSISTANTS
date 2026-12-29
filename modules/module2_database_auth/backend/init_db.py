@@ -40,7 +40,7 @@ def init_mysql_database() -> dict:
     out_dir = get_module_output_dir("module2_database_auth")
 
     # Always copy schema.sql to module output folder as documented artifact
-    schema_src = Path(__file__).parent / "schema.sql"
+    schema_src = Path(__file__).parent.parent / "schema.sql"
     schema_dst = out_dir / "schema_export.sql"
     shutil.copyfile(schema_src, schema_dst)
 
