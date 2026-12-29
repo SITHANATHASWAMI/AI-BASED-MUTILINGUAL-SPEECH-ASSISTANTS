@@ -28,6 +28,61 @@ class OCRService:
         language_hint: Optional[str] = None,
         engine: str = "gemini"
     ) -> dict:
+        """Extract text from an image using OCR.
+        
+        Args:
+            image_path: Path to image file
+            language_hint: Optional language hint for better accuracy
+            engine: OCR engine ("gemini" or "tesseract")
+            
+        Returns:
+            dict with status, text, confidence, and metadata
+        """
+        ocr_id = str(uuid.uuid4())[:8]
+        
+        # For Vercel serverless - only Gemini is available (no Tesseract binary)
+        if not self.gemini_available:
+            return {
+                "status": "error",
+                "text": "",
+                "confidence": 0.0,
+                "engine": "none",
+                "error": "OCR not available on serverless deployment. Gemini API key required.",
+                "ocr_id": ocr_id
+            }
+        
+        # Try Gemini Vision API
+        if engine == "gemini" or engine == "auto":
+            try:
+                result = self._extract_with_gemini(image_path, language_hint)
+                result["ocr_id"] = ocr_id
+                return result
+            except Exception as e:
+                # Fallback to Tesseract only on local/full installations
+                try:
+                    import pytesseract
+                    result = self._extract_with_tesseract(image_path, language_hint)
+                    result["ocr_id"] = ocr_id
+                    return result
+                except (ImportError, Exception):
+                    return {
+                        "status": "error",
+                        "text": "",
+                        "confidence": 0.0,
+                        "engine": "none",
+                        "error": f"Gemini OCR failed: {str(e)}. Tesseract not available.",
+                        "ocr_id": ocr_id
+                    }
+        
+        # Tesseract requested but not available on serverless
+        return {
+            "status": "error",
+            "text": "",
+            "confidence": 0.0,
+            "engine": "none",
+            "error": "Tesseract OCR not available on serverless. Use Gemini engine.",
+            "ocr_id": ocr_id
+        }
         """
         Extract text from an image using OCR.
         
@@ -103,10 +158,72 @@ class OCRService:
             return self._ocr_with_tesseract(image_path, language_hint)
 
     def _ocr_with_tesseract(self, image_path: Path, language_hint: Optional[str] = None) -> dict:
-        """Extract text using Tesseract OCR."""
+        """Extract text using Tesseract OCR (not available on Vercel serverless)."""
         try:
             import pytesseract
             from PIL import Image
+            
+            # Open and preprocess image
+            img = Image.open(image_path)
+            
+            # Convert to RGB if necessary
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            
+            # Map language hint to Tesseract language codes
+            lang_code = "eng"  # default to English
+            if language_hint:
+                # You can expand this mapping for more languages
+                lang_map = {
+                    "hi": "hin",  # Hindi
+                    "te": "tel",  # Telugu
+                    "ta": "tam",  # Tamil
+                    "es": "spa",  # Spanish
+                    "fr": "fra",  # French
+                    "de": "deu",  # German
+                }
+                lang_code = lang_map.get(language_hint, "eng")
+            
+            # Perform OCR
+            text = pytesseract.image_to_string(img, lang=lang_code)
+            confidence_data = pytesseract.image_to_data(img, lang=lang_code, output_type=pytesseract.Output.DICT)
+            
+            # Calculate average confidence
+            confidences = [float(c) for c in confidence_data['conf'] if c != '-1']
+            avg_confidence = sum(confidences) / len(confidences) if confidences else 0.0
+            
+            extracted_text = text.strip()
+            word_count = len(extracted_text.split())
+            
+            return {
+                "success": True,
+                "extracted_text": extracted_text,
+                "confidence": avg_confidence / 100.0,  # Convert to 0-1 scale
+                "word_count": word_count,
+                "language": language_hint or "auto",
+                "engine_used": "tesseract",
+            }
+            
+        except ImportError:
+            return {
+                "success": False,
+                "extracted_text": "",
+                "confidence": 0.0,
+                "word_count": 0,
+                "language": language_hint or "auto",
+                "engine_used": "none",
+                "error": "Tesseract not available. Install pytesseract for local OCR or use Gemini Vision API.",
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "extracted_text": "",
+                "confidence": 0.0,
+                "word_count": 0,
+                "language": language_hint or "auto",
+                "engine_used": "tesseract",
+                "error": f"Tesseract OCR failed: {str(e)}",
+            }
             
             # Open image
             img = Image.open(image_path)
