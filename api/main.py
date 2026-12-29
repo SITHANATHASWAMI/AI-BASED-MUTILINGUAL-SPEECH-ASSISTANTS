@@ -12,61 +12,57 @@ if str(ROOT_DIR) not in sys.path:
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+# Import routes directly (they're lightweight)
 from api.routes import router as api_router
-from modules.module4_document_translation.routes import router as document_router
-from config.settings import BASE_DIR, ensure_output_dirs, get_module_output_dir
-from modules.module2_database_auth.connection import test_mysql_connection
-from modules.module2_database_auth.repository import repo
-from modules.module1_voice_ai.intent_classifier import MODEL_FILENAME, train_intent_model
-from modules.module1_voice_ai.retriever import rag_service
-from modules.module1_voice_ai.world_languages import world_languages
+
+# Defer heavy imports until actually needed
+from config.settings import BASE_DIR, IS_SERVERLESS
 
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize application on startup (lazy-loading on serverless)."""
-    try:
-        ensure_output_dirs()
-    except Exception as e:
-        print(f"Warning: Output dirs not created (serverless read-only): {e}")
+    """Initialize application on startup (minimal for serverless)."""
+    print("VoxTel app starting...")
     
-    # Test MySQL (non-blocking, will use demo mode if unavailable)
-    try:
-        test_mysql_connection(include_db=True)
-    except Exception as e:
-        print(f"Warning: MySQL connection failed, using demo mode: {e}")
+    # Only do minimal initialization on serverless
+    if not IS_SERVERLESS:
+        try:
+            # Import heavy modules only for local development
+            from config.settings import ensure_output_dirs
+            from modules.module2_database_auth.connection import test_mysql_connection
+            from modules.module2_database_auth.repository import repo
+            from modules.module1_voice_ai.intent_classifier import MODEL_FILENAME, train_intent_model
+            from modules.module1_voice_ai.retriever import rag_service
+            from modules.module1_voice_ai.world_languages import world_languages
+            from config.settings import get_module_output_dir
+            
+            ensure_output_dirs()
+            test_mysql_connection(include_db=True)
+            m03_out = get_module_output_dir("module1_voice_ai")
+            if not (m03_out / MODEL_FILENAME).exists():
+                train_intent_model()
+            if not rag_service.index_path.exists():
+                rag_service.build_index()
+            m10_out = get_module_output_dir("module1_voice_ai")
+            if not (m10_out / "world_languages_7923.json").exists():
+                world_languages.export_catalog()
+            repo.export_snapshot_to_output()
+        except Exception as e:
+            print(f"Local initialization warning: {e}")
     
-    # Lazy-load models only on first use (not on startup) for serverless
-    # These will be initialized when first endpoint is called
-    try:
-        m03_out = get_module_output_dir("module1_voice_ai")
-        if not (m03_out / MODEL_FILENAME).exists():
-            print("Intent model not found, will train on first use")
-        if not rag_service.index_path.exists():
-            print("RAG index not found, will build on first use")
-        m10_out = get_module_output_dir("module1_voice_ai")
-        if not (m10_out / "world_languages_7923.json").exists():
-            print("Language catalog not found, will export on first use")
-    except Exception as e:
-        print(f"Warning: Model initialization deferred: {e}")
-    
-    # Export DB snapshot (optional, non-blocking)
-    try:
-        repo.export_snapshot_to_output()
-    except Exception as e:
-        print(f"Warning: DB snapshot export skipped: {e}")
-    
+    print("VoxTel app ready")
     yield
+    print("VoxTel app shutting down")
 
 
 app = FastAPI(
     title="VoxTel Multilingual Telecom Speech Assistant",
-    version="1.0.0",
+    version="2.3.0",
     lifespan=lifespan,
 )
 
@@ -78,15 +74,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include API routes
 app.include_router(api_router)
-app.include_router(document_router)
 
-# Serve synthesized TTS audio directly from m06_speech_synthesis/output/audio
-tts_audio_dir = get_module_output_dir("module1_voice_ai") / "audio"
-tts_audio_dir.mkdir(parents=True, exist_ok=True)
-app.mount("/outputs/tts", StaticFiles(directory=str(tts_audio_dir)), name="tts_audio")
+# Lazy-load document routes only when needed
+try:
+    from modules.module4_document_translation.routes import router as document_router
+    app.include_router(document_router)
+except Exception as e:
+    print(f"Document translation routes not loaded: {e}")
 
 # Serve static frontend assets
+try:
+    from config.settings import get_module_output_dir
+    tts_audio_dir = get_module_output_dir("module1_voice_ai") / "audio"
+    tts_audio_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/outputs/tts", StaticFiles(directory=str(tts_audio_dir)), name="tts_audio")
+except Exception as e:
+    print(f"TTS audio dir not mounted: {e}")
+
 app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
 app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
 
