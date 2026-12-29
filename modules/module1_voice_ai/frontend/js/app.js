@@ -146,8 +146,8 @@
     } else if (tabName === "languages") {
       window.VoxTelExtras.loadWorldLanguages("", 0);
     } else if (tabName === "documents") {
-      // Document translation tab - no special initialization needed
-      // The document_translator.js handles its own UI
+      // Initialize inline document translator on first open
+      if (window.VoxTelDocTab) window.VoxTelDocTab.init();
     }
   }
 

@@ -797,7 +797,166 @@
       </section>
 
       <!-- VIEW 6: DOCUMENT TRANSLATION -->
-      <section id="view-documents" class="view-panel" role="tabpanel" aria-labelledby="tab-documents" hidden>
+      <section id="view-documents" class="view-panel doc-view" role="tabpanel" aria-labelledby="tab-documents" hidden>
+
+        <!-- Hero Header -->
+        <div class="doc-hero">
+          <div class="doc-hero-left">
+            <div class="doc-hero-icon">📄</div>
+            <div>
+              <h1 class="doc-hero-title">Document &amp; Photo Translation</h1>
+              <p class="doc-hero-sub">Upload any file → OCR extracts text → Translate into 7,923 languages → Download or share instantly</p>
+            </div>
+          </div>
+          <a href="/document-translator" target="_blank" class="btn-primary doc-open-btn">Open Full Translator ↗</a>
+        </div>
+
+        <!-- Stat Chips -->
+        <div class="doc-stats">
+          <div class="doc-stat-chip">📸 Gemini Vision OCR</div>
+          <div class="doc-stat-chip">🌐 7,923 Languages</div>
+          <div class="doc-stat-chip">📥 PDF · DOCX · TXT</div>
+          <div class="doc-stat-chip">📤 Email · WhatsApp · QR</div>
+          <div class="doc-stat-chip">🖼 JPG · PNG · PDF · DOCX</div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="doc-grid">
+
+          <!-- LEFT: Upload Card -->
+          <div class="surface-card doc-upload-card">
+            <div class="card-title-row">
+              <h2>Upload &amp; Translate</h2>
+              <span class="mini-badge">Step 1 → 2 → 3</span>
+            </div>
+
+            <!-- Drop Zone -->
+            <div class="doc-dropzone" id="doc-dropzone" onclick="document.getElementById('doc-file-input').click()">
+              <input type="file" id="doc-file-input" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,.txt" hidden />
+              <div class="doc-drop-icon">☁️</div>
+              <div class="doc-drop-title">Drag &amp; drop your file here</div>
+              <div class="doc-drop-sub">or click to browse — JPG, PNG, PDF, DOCX, TXT · Max 4MB</div>
+              <div id="doc-file-name" class="doc-file-name" hidden></div>
+            </div>
+
+            <!-- Language Selectors -->
+            <div class="doc-lang-row">
+              <div class="doc-lang-group">
+                <label class="doc-label">Source Language</label>
+                <select id="doc-source-lang" class="doc-select">
+                  <option value="auto">🔍 Auto-detect</option>
+                  <option value="en-IN">English</option>
+                  <option value="hi-IN">Hindi</option>
+                  <option value="ta-IN">Tamil</option>
+                  <option value="te-IN">Telugu</option>
+                  <option value="kn-IN">Kannada</option>
+                  <option value="bn-IN">Bengali</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="ar">Arabic</option>
+                  <option value="zh">Chinese</option>
+                  <option value="ja">Japanese</option>
+                </select>
+              </div>
+              <div class="doc-lang-arrow">→</div>
+              <div class="doc-lang-group">
+                <label class="doc-label">Target Language</label>
+                <select id="doc-target-lang" class="doc-select">
+                  <option value="hi-IN">Hindi</option>
+                  <option value="ta-IN">Tamil</option>
+                  <option value="te-IN">Telugu</option>
+                  <option value="kn-IN">Kannada</option>
+                  <option value="bn-IN">Bengali</option>
+                  <option value="en-IN">English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="ar">Arabic</option>
+                  <option value="zh">Chinese</option>
+                  <option value="ja">Japanese</option>
+                  <option value="ko">Korean</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Output Format -->
+            <div class="doc-format-row">
+              <label class="doc-label">Output Format</label>
+              <div class="doc-format-chips">
+                <label class="doc-fmt-chip"><input type="checkbox" value="pdf" checked /> PDF</label>
+                <label class="doc-fmt-chip"><input type="checkbox" value="docx" /> DOCX</label>
+                <label class="doc-fmt-chip"><input type="checkbox" value="txt" /> TXT</label>
+              </div>
+            </div>
+
+            <!-- Translate Button -->
+            <button id="doc-translate-btn" class="btn-primary doc-translate-btn" disabled>
+              <span id="doc-btn-text">🚀 Upload &amp; Translate</span>
+            </button>
+
+            <!-- Progress -->
+            <div id="doc-progress" class="doc-progress" hidden>
+              <div class="doc-progress-bar"><div id="doc-progress-fill" class="doc-progress-fill"></div></div>
+              <div id="doc-progress-label" class="doc-progress-label">Processing…</div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Results + How It Works -->
+          <div class="doc-right-col">
+
+            <!-- Results Card -->
+            <div class="surface-card doc-results-card" id="doc-results-card">
+              <div class="card-title-row">
+                <h2>Translation Results</h2>
+                <span id="doc-result-badge" class="mini-badge" hidden></span>
+              </div>
+              <div id="doc-results-body" class="doc-results-body">
+                <div class="doc-results-empty">
+                  <div style="font-size:48px;margin-bottom:12px;">📋</div>
+                  <p>Upload a file and click <strong>Translate</strong> to see results here</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="surface-card doc-steps-card">
+              <div class="card-title-row"><h2>How It Works</h2></div>
+              <div class="doc-steps">
+                <div class="doc-step">
+                  <div class="doc-step-num">1</div>
+                  <div>
+                    <strong>Upload File</strong>
+                    <p>Drag &amp; drop or browse — JPG, PNG, PDF, DOCX, TXT</p>
+                  </div>
+                </div>
+                <div class="doc-step">
+                  <div class="doc-step-num">2</div>
+                  <div>
+                    <strong>OCR Extraction</strong>
+                    <p>Gemini Vision AI reads and extracts all text from your file</p>
+                  </div>
+                </div>
+                <div class="doc-step">
+                  <div class="doc-step-num">3</div>
+                  <div>
+                    <strong>Translate</strong>
+                    <p>Translate into any of 7,923 world languages instantly</p>
+                  </div>
+                </div>
+                <div class="doc-step">
+                  <div class="doc-step-num">4</div>
+                  <div>
+                    <strong>Download &amp; Share</strong>
+                    <p>Get PDF, DOCX or TXT — share via Email, WhatsApp or QR code</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
         <div class="page-header">
           <div>
             <h1 class="page-title">📄 Document & Photo Translation</h1>
