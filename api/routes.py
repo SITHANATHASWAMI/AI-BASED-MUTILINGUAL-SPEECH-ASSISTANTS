@@ -16,17 +16,17 @@ from config.settings import (
     get_module_output_dir,
     settings,
 )
-from modules.module2_database_auth.connection import test_mysql_connection
-from modules.module2_database_auth.init_db import init_mysql_database
-from modules.module2_database_auth.repository import repo
-from modules.module1_voice_ai.stt_service import stt_service
-from modules.module1_voice_ai.intent_classifier import train_intent_model
-from modules.module1_voice_ai.retriever import rag_service
-from modules.module1_voice_ai.tts_service import tts_service
-from modules.module1_voice_ai.pipeline import run_voice_pipeline
-from modules.module2_database_auth.auth_service import auth_service
-from modules.module1_voice_ai.world_languages import world_languages
-from modules.module3_emergency_handover.emergency_service import emergency_service
+from modules.module2_database_auth.backend.connection import test_mysql_connection
+from modules.module2_database_auth.backend.init_db import init_mysql_database
+from modules.module2_database_auth.backend.repository import repo
+from modules.module1_voice_ai.backend.stt_service import stt_service
+from modules.module1_voice_ai.backend.intent_classifier import train_intent_model
+from modules.module1_voice_ai.backend.retriever import rag_service
+from modules.module1_voice_ai.backend.tts_service import tts_service
+from modules.module1_voice_ai.backend.pipeline import run_voice_pipeline
+from modules.module2_database_auth.backend.auth_service import auth_service
+from modules.module1_voice_ai.backend.world_languages import world_languages
+from modules.module3_emergency_handover.backend.emergency_service import emergency_service
 from modules.module4_document_translation.routes import router as document_router
 
 router = APIRouter(prefix="/api")
@@ -263,14 +263,14 @@ def languages_detect_browser(accept_language: Optional[str] = Header(default=Non
 @router.get("/languages/locales")
 def languages_cached_locales():
     """List persistent UI locale JSON bundles cached on disk."""
-    from modules.module1_voice_ai.translator import list_cached_locales
+    from modules.module1_voice_ai.backend.translator import list_cached_locales
 
     return {"locales": list_cached_locales()}
 
 
 @router.post("/languages/detect")
 def languages_detect(req: LanguageDetectRequest):
-    from modules.module1_voice_ai.language_detector import detect_language
+    from modules.module1_voice_ai.backend.language_detector import detect_language
 
     raw = req.text.strip()
     # Check if the user typed an exact language name or ISO code (e.g. "Tamil", "Hindi", "Swahili", "tam", "swh")
@@ -308,7 +308,7 @@ class LiveTranslateRequest(BaseModel):
 
 @router.post("/translate")
 def live_translate(req: LiveTranslateRequest):
-    from modules.module1_voice_ai.live_translator import perform_live_translation
+    from modules.module1_voice_ai.backend.live_translator import perform_live_translation
 
     res = perform_live_translation(
         text=req.text,
@@ -329,7 +329,7 @@ def live_translate(req: LiveTranslateRequest):
 
 @router.post("/languages/translate-ui")
 def languages_translate_ui(req: UITranslateRequest):
-    from modules.module1_voice_ai.translator import translate_ui_bundle
+    from modules.module1_voice_ai.backend.translator import translate_ui_bundle
 
     return translate_ui_bundle(
         strings=req.strings,
@@ -420,14 +420,14 @@ class LocationTrackRequest(BaseModel):
 
 @router.get("/emergency/presets")
 def emergency_city_presets():
-    from modules.module3_emergency_handover.routing_service import CITY_PRESETS
+    from modules.module3_emergency_handover.backend.routing_service import CITY_PRESETS
 
     return {"cities": CITY_PRESETS}
 
 
 @router.post("/emergency/route")
 def emergency_route(req: EmergencyRouteRequest):
-    from modules.module3_emergency_handover.routing_service import compute_emergency_route
+    from modules.module3_emergency_handover.backend.routing_service import compute_emergency_route
 
     return compute_emergency_route(
         lat=req.lat,
@@ -443,7 +443,7 @@ def emergency_route(req: EmergencyRouteRequest):
 
 @router.post("/emergency/track")
 def emergency_track(req: LocationTrackRequest):
-    from modules.module3_emergency_handover.routing_service import log_location_ping
+    from modules.module3_emergency_handover.backend.routing_service import log_location_ping
 
     return log_location_ping(
         lat=req.lat,
@@ -559,7 +559,7 @@ def session_turns(session_id: str):
 
 @router.get("/handovers")
 def list_handovers():
-    from modules.module3_emergency_handover.ticket_service import enrich_ticket_metadata, get_agent_availability
+    from modules.module3_emergency_handover.backend.ticket_service import enrich_ticket_metadata, get_agent_availability
 
     raw_tickets = repo.list_handover_tickets()
     return {
@@ -571,21 +571,21 @@ def list_handovers():
 
 @router.get("/handovers/agent-status")
 def get_agent_status():
-    from modules.module3_emergency_handover.ticket_service import get_agent_availability
+    from modules.module3_emergency_handover.backend.ticket_service import get_agent_availability
 
     return get_agent_availability()
 
 
 @router.post("/handovers/agent-status")
 def update_agent_status(req: AgentAvailabilityRequest):
-    from modules.module3_emergency_handover.ticket_service import set_agent_availability
+    from modules.module3_emergency_handover.backend.ticket_service import set_agent_availability
 
     return set_agent_availability(req.status, req.agent_name)
 
 
 @router.post("/handovers/request")
 def request_human_handover(req: HandoverDirectRequest):
-    from modules.module3_emergency_handover.ticket_service import create_handover_ticket
+    from modules.module3_emergency_handover.backend.ticket_service import create_handover_ticket
 
     repo.ensure_session(req.session_id, req.customer_id, detected_language=req.detected_language)
     turns = repo.get_session_turns(req.session_id)
@@ -617,7 +617,7 @@ def reply_to_handover(ticket_code: str, req: HandoverReplyRequest):
     """Send a live human-agent reply into the exact same customer conversation session."""
     import uuid
     from datetime import datetime, timezone
-    from modules.module3_emergency_handover.ticket_service import enrich_ticket_metadata
+    from modules.module3_emergency_handover.backend.ticket_service import enrich_ticket_metadata
 
     tickets = repo.list_handover_tickets()
     ticket = next((t for t in tickets if t["ticket_code"] == ticket_code), None)
@@ -669,7 +669,7 @@ def reply_to_handover(ticket_code: str, req: HandoverReplyRequest):
 
 @router.patch("/handovers/{ticket_code}")
 def update_handover(ticket_code: str, req: HandoverUpdateRequest):
-    from modules.module3_emergency_handover.ticket_service import enrich_ticket_metadata
+    from modules.module3_emergency_handover.backend.ticket_service import enrich_ticket_metadata
 
     updated = repo.update_handover_ticket(
         ticket_code=ticket_code,

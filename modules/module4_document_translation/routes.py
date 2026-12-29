@@ -9,10 +9,10 @@ from typing import Optional
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from modules.module4_document_translation.document_processor import document_processor
-from modules.module4_document_translation.models import DocumentShareRequest, ShareResponse
-from modules.module4_document_translation.sharing_service import sharing_service
-from modules.module4_document_translation.translation_engine import translation_engine
+from modules.module4_document_translation.backend.document_processor import document_processor
+from modules.module4_document_translation.backend.models import DocumentShareRequest, ShareResponse
+from modules.module4_document_translation.backend.sharing_service import sharing_service
+from modules.module4_document_translation.backend.translation_engine import translation_engine
 from config.settings import get_module_output_dir
 
 router = APIRouter(prefix="/api/document", tags=["Document Translation"])

@@ -10,13 +10,13 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from config.settings import MODULE_OUTPUT_DIRS, ensure_output_dirs
-from modules.module2_database_auth.repository import repo
-from modules.module1_voice_ai.accent_normalizer import normalize_utterance
-from modules.module1_voice_ai.intent_classifier import language_intent_service, train_intent_model
-from modules.module1_voice_ai.language_detector import detect_language
-from modules.module1_voice_ai.retriever import rag_service
-from modules.module3_emergency_handover.escalation_engine import evaluate_escalation
-from modules.module1_voice_ai.pipeline import run_voice_pipeline
+from modules.module2_database_auth.backend.repository import repo
+from modules.module1_voice_ai.backend.accent_normalizer import normalize_utterance
+from modules.module1_voice_ai.backend.intent_classifier import language_intent_service, train_intent_model
+from modules.module1_voice_ai.backend.language_detector import detect_language
+from modules.module1_voice_ai.backend.retriever import rag_service
+from modules.module3_emergency_handover.backend.escalation_engine import evaluate_escalation
+from modules.module1_voice_ai.backend.pipeline import run_voice_pipeline
 
 
 def test_module_output_dirs_created():
@@ -119,9 +119,9 @@ def test_end_to_end_pipeline_creates_all_module_outputs():
 
 
 def test_auth_world_languages_and_emergency_modules():
-    from modules.module2_database_auth.auth_service import auth_service
-    from modules.module1_voice_ai.world_languages import world_languages
-    from modules.module3_emergency_handover.emergency_service import detect_emergency, emergency_service
+    from modules.module2_database_auth.backend.auth_service import auth_service
+    from modules.module1_voice_ai.backend.world_languages import world_languages
+    from modules.module3_emergency_handover.backend.emergency_service import detect_emergency, emergency_service
 
     # Auth signup, login & Google OAuth URL
     signup_res = auth_service.signup("Test Student", "student.fyp@example.com", "pass1234", "hi-IN")
@@ -154,7 +154,7 @@ def test_auth_world_languages_and_emergency_modules():
 
 
 def test_emergency_routing_and_location_tracking():
-    from modules.module3_emergency_handover.routing_service import compute_emergency_route, log_location_ping
+    from modules.module3_emergency_handover.backend.routing_service import compute_emergency_route, log_location_ping
 
     ping = log_location_ping(12.9716, 77.5946, accuracy_m=12.5, user_name="Surya")
     assert Path(ping["artifact_path"]).exists()
@@ -170,7 +170,7 @@ def test_emergency_routing_and_location_tracking():
 def test_pipeline_timings_and_i18n_browser_detection():
     from fastapi.testclient import TestClient
     from api.main import app
-    from modules.module1_voice_ai.world_languages import world_languages
+    from modules.module1_voice_ai.backend.world_languages import world_languages
 
     trace = run_voice_pipeline(
         raw_text="What is my outstanding bill?",
