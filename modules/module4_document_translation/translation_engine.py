@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from config.settings import get_module_output_dir
-from modules.module1_voice_ai.translator import translator
+from modules.module1_voice_ai.translator import translate_text_detailed
 
 
 class DocumentTranslationEngine:
@@ -53,11 +53,11 @@ class DocumentTranslationEngine:
         
         for target_lang in target_languages:
             try:
-                # Translate text
-                translation_result = translator.translate(
+                # Translate text using translate_text_detailed function
+                translation_result = translate_text_detailed(
                     text=extracted_text,
-                    target_code=target_lang,
-                    source_code=source_language if source_language != "auto" else None,
+                    target_locale=target_lang,
+                    source_locale=source_language if source_language != "auto" else "auto",
                 )
                 
                 if not translation_result.get("success"):
