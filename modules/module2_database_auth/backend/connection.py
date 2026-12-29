@@ -20,10 +20,17 @@ _mysql_available: bool = False
 def test_mysql_connection(include_db: bool = True) -> Dict[str, Any]:
     """Probe MySQL connectivity without masking credential or server errors."""
     global _last_error, _mysql_available
+
+    # Only skip to demo mode if: serverless AND host is localhost AND no password set
+    # If MYSQL_HOST is set to a remote host, always try to connect
+    is_localhost = settings.mysql_host in {"localhost", "127.0.0.1", ""}
+    has_password = bool(settings.mysql_password)
+
     if (
         IS_SERVERLESS
         and settings.allow_unconnected_demo
-        and settings.mysql_host in {"localhost", "127.0.0.1", ""}
+        and is_localhost
+        and not has_password
     ):
         _mysql_available = False
         _last_error = "Localhost MySQL is unavailable on serverless runtime; running in demo_memory mode."

@@ -1,4 +1,4 @@
-/* Main VoxTel Global Controller: Auth Gate (incl. Google OAuth + User Name), 7,923-Language Picker, Voice Assistant, SOS Hub, 3 Clean Modules */
+﻿/* Main VoxTel Global Controller: Auth Gate (incl. Google OAuth + User Name), 7,923-Language Picker, Voice Assistant, SOS Hub, 3 Clean Modules */
 (() => {
   const { escapeHtml } = window.VoxTelViews;
   const SESSION_KEY = "voxtel_session_id";
@@ -707,7 +707,7 @@
     const db = state.health?.database || {};
     document.getElementById("db-modal-body").innerHTML = db.connected
       ? `<p><span class="badge badge-paid">Connected</span> MySQL <strong>${escapeHtml(db.version || "")}</strong> at <code>${escapeHtml(db.host)}:${escapeHtml(db.port)}/${escapeHtml(db.database)}</code>.</p>`
-      : `<p><span class="badge badge-pending">Setup Required</span> Showing in-memory sample telecom data until <code>MYSQL_PASSWORD</code> is set in <code>.env</code>.</p>
+      : `<p><span class="badge badge-pending">Setup Required</span> Running in demo mode. To connect MySQL, set MYSQL_HOST (remote), MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE=voxtel_telecom in Vercel Environment Variables then Redeploy.</p>
          <pre>${escapeHtml(db.error || "Unknown error")}</pre>
          <ol><li>Edit <code>.env</code> and set <code>MYSQL_PASSWORD</code>.</li><li>Click <strong>Initialize MySQL Schema &amp; Seed Data</strong> below.</li></ol>`;
     modal.showModal();
