@@ -29,18 +29,38 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    ensure_output_dirs()
-    test_mysql_connection(include_db=True)
-    # Ensure trained models and initial module output artifacts exist
-    m03_out = get_module_output_dir("module1_voice_ai")
-    if not (m03_out / MODEL_FILENAME).exists():
-        train_intent_model()
-    if not rag_service.index_path.exists():
-        rag_service.build_index()
-    m10_out = get_module_output_dir("module1_voice_ai")
-    if not (m10_out / "world_languages_7923.json").exists():
-        world_languages.export_catalog()
-    repo.export_snapshot_to_output()
+    """Initialize application on startup (lazy-loading on serverless)."""
+    try:
+        ensure_output_dirs()
+    except Exception as e:
+        print(f"Warning: Output dirs not created (serverless read-only): {e}")
+    
+    # Test MySQL (non-blocking, will use demo mode if unavailable)
+    try:
+        test_mysql_connection(include_db=True)
+    except Exception as e:
+        print(f"Warning: MySQL connection failed, using demo mode: {e}")
+    
+    # Lazy-load models only on first use (not on startup) for serverless
+    # These will be initialized when first endpoint is called
+    try:
+        m03_out = get_module_output_dir("module1_voice_ai")
+        if not (m03_out / MODEL_FILENAME).exists():
+            print("Intent model not found, will train on first use")
+        if not rag_service.index_path.exists():
+            print("RAG index not found, will build on first use")
+        m10_out = get_module_output_dir("module1_voice_ai")
+        if not (m10_out / "world_languages_7923.json").exists():
+            print("Language catalog not found, will export on first use")
+    except Exception as e:
+        print(f"Warning: Model initialization deferred: {e}")
+    
+    # Export DB snapshot (optional, non-blocking)
+    try:
+        repo.export_snapshot_to_output()
+    except Exception as e:
+        print(f"Warning: DB snapshot export skipped: {e}")
+    
     yield
 
 
