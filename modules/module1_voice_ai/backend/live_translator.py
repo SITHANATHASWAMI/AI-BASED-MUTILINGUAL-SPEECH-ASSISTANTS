@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from config.settings import SUPPORTED_LANGUAGES, write_module_output
+from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES, write_module_output
 from modules.module1_voice_ai.backend.translator import translate_text_detailed
 from modules.module1_voice_ai.backend.world_languages import world_languages
 

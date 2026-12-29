@@ -11,7 +11,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from config.settings import get_module_output_dir, write_module_output
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir, write_module_output
 from modules.module2_database_auth.backend.repository import repo
 
 INDEX_FILENAME = "rag_index.joblib"

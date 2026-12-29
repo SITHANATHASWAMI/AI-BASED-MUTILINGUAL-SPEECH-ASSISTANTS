@@ -10,7 +10,7 @@ from fastapi import APIRouter, File, Form, Header, HTTPException, Query, UploadF
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
-from config.settings import (
+from modules.module1_voice_ai.backend.config.settings import (
     MODULE_OUTPUT_DIRS,
     SUPPORTED_LANGUAGES,
     get_module_output_dir,

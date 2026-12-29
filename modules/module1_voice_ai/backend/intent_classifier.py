@@ -13,7 +13,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from config.settings import get_module_output_dir, write_module_output
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir, write_module_output
 from modules.module1_voice_ai.backend.language_detector import detect_language
 from modules.module1_voice_ai.backend.training_data import INTENT_TRAINING_SAMPLES
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from typing import Any, Dict, Optional
 
-from config.settings import settings
+from modules.module1_voice_ai.backend.config.settings import settings
 
 _CLIENT_LOCK = threading.Lock()
 _CACHED_CLIENT: Any = None

@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from typing import List, Optional
 
-from config.settings import get_module_output_dir
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir
 from modules.module1_voice_ai.backend.translator import translate_text_detailed
 
 

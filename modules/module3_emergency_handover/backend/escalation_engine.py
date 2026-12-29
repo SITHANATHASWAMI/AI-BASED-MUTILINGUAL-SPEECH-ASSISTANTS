@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-from config.settings import settings, write_module_output
+from modules.module1_voice_ai.backend.config.settings import settings, write_module_output
 
 FRUSTRATION_KEYWORDS = [
     "angry", "frustrated", "worst", "terrible", "useless", "scam", "fraud",

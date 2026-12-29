@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from config.settings import write_module_output
+from modules.module1_voice_ai.backend.config.settings import write_module_output
 from modules.module2_database_auth.backend.repository import repo
 from modules.module1_voice_ai.backend.stt_service import stt_service
 from modules.module1_voice_ai.backend.intent_classifier import language_intent_service
@@ -226,7 +226,7 @@ def run_voice_pipeline(
     # Respect explicit language switch inside utterance (e.g. "I want my bill details in Hindi")
     requested_lang = detect_requested_response_language(stt_res["raw_text"])
     if requested_lang:
-        from config.settings import SUPPORTED_LANGUAGES
+        from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES
 
         detected_lang = requested_lang
         li_res["language"]["language_code"] = requested_lang

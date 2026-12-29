@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
-from config.settings import write_module_output
+from modules.module1_voice_ai.backend.config.settings import write_module_output
 from modules.module1_voice_ai.backend.translator import translate_text
 
 OSRM_BASE = "https://router.project-osrm.org/route/v1"

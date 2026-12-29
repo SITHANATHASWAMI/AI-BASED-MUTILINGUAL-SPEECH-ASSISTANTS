@@ -12,7 +12,7 @@ from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[4]
 load_dotenv(BASE_DIR / ".env")
 
 IS_SERVERLESS: bool = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
@@ -37,7 +37,7 @@ if IS_SERVERLESS:
     CONFIG_OUTPUT_DIR = _WRITABLE_ROOT / "config" / "output"
 else:
     MODULE_OUTPUT_DIRS = REPO_MODULE_OUTPUT_DIRS
-    CONFIG_OUTPUT_DIR = BASE_DIR / "config" / "output"
+    CONFIG_OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 
 _SEEDED_MODULES: Set[str] = set()
 

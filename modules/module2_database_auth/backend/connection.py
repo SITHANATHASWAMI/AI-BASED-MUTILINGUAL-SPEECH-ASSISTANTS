@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from config.settings import IS_SERVERLESS, settings, write_module_output
+from modules.module1_voice_ai.backend.config.settings import IS_SERVERLESS, settings, write_module_output
 
 _engine: Optional[Engine] = None
 _SessionLocal: Optional[sessionmaker] = None

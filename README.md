@@ -104,7 +104,7 @@ See **MODULE4_DOCUMENTATION.md** for complete API reference and examples.
    Open **http://127.0.0.1:8000** in Chrome or Edge.
 5. **Run tests**
    ```powershell
-   python -m pytest tests/ -v
+   python -m pytest modules/tests/ -v
    ```
 
 ## 🚀 Vercel Deployment (Production)

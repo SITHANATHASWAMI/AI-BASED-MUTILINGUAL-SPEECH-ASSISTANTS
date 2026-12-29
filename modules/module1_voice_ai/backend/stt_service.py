@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from config.settings import get_module_output_dir, settings, write_module_output
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir, settings, write_module_output
 from modules.module1_voice_ai.backend.accent_normalizer import normalize_utterance
 
 

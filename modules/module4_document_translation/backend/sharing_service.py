@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
-from config.settings import get_module_output_dir, settings
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir, settings
 
 
 class SharingService:

@@ -5,11 +5,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from config.settings import MODULE_OUTPUT_DIRS, ensure_output_dirs
+from modules.module1_voice_ai.backend.config.settings import MODULE_OUTPUT_DIRS, ensure_output_dirs
 from modules.module2_database_auth.backend.repository import repo
 from modules.module1_voice_ai.backend.accent_normalizer import normalize_utterance
 from modules.module1_voice_ai.backend.intent_classifier import language_intent_service, train_intent_model
@@ -21,7 +21,7 @@ from modules.module1_voice_ai.backend.pipeline import run_voice_pipeline
 
 def test_module_output_dirs_created():
     ensure_output_dirs()
-    assert len(MODULE_OUTPUT_DIRS) == 3
+    assert len(MODULE_OUTPUT_DIRS) == 4
     for name, path in MODULE_OUTPUT_DIRS.items():
         assert path.exists() and path.is_dir(), f"Missing output folder for {name}"
 
@@ -169,7 +169,7 @@ def test_emergency_routing_and_location_tracking():
 
 def test_pipeline_timings_and_i18n_browser_detection():
     from fastapi.testclient import TestClient
-    from api.main import app
+    from modules.module1_voice_ai.backend.api.main import app
     from modules.module1_voice_ai.backend.world_languages import world_languages
 
     trace = run_voice_pipeline(

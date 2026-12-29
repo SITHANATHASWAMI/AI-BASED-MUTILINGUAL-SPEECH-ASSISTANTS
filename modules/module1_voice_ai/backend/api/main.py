@@ -6,7 +6,7 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parents[4]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
@@ -16,14 +16,14 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 # Import routes directly (they're lightweight)
-from api.routes import router as api_router
+from modules.module1_voice_ai.backend.api.routes import router as api_router
 
 # Defer heavy imports until actually needed
-from config.settings import BASE_DIR, IS_SERVERLESS
+from modules.module1_voice_ai.backend.config.settings import BASE_DIR, IS_SERVERLESS
 
-FRONTEND_DIR   = BASE_DIR / "frontend"
 MODULES_DIR    = BASE_DIR / "modules"
-MOD1_FRONTEND  = MODULES_DIR / "module1_voice_ai"       / "frontend"
+FRONTEND_DIR   = MODULES_DIR / "module1_voice_ai" / "frontend"
+MOD1_FRONTEND  = FRONTEND_DIR
 MOD2_FRONTEND  = MODULES_DIR / "module2_database_auth"   / "frontend"
 MOD3_FRONTEND  = MODULES_DIR / "module3_emergency_handover" / "frontend"
 MOD4_FRONTEND  = MODULES_DIR / "module4_document_translation" / "frontend"
@@ -38,13 +38,13 @@ async def lifespan(app: FastAPI):
     if not IS_SERVERLESS:
         try:
             # Import heavy modules only for local development
-            from config.settings import ensure_output_dirs
+            from modules.module1_voice_ai.backend.config.settings import ensure_output_dirs
             from modules.module2_database_auth.backend.connection import test_mysql_connection
             from modules.module2_database_auth.backend.repository import repo
             from modules.module1_voice_ai.backend.intent_classifier import MODEL_FILENAME, train_intent_model
             from modules.module1_voice_ai.backend.retriever import rag_service
             from modules.module1_voice_ai.backend.world_languages import world_languages
-            from config.settings import get_module_output_dir
+            from modules.module1_voice_ai.backend.config.settings import get_module_output_dir
             
             ensure_output_dirs()
             test_mysql_connection(include_db=True)
@@ -91,7 +91,7 @@ except Exception as e:
 
 # Serve static frontend assets
 try:
-    from config.settings import get_module_output_dir
+    from modules.module1_voice_ai.backend.config.settings import get_module_output_dir
     tts_audio_dir = get_module_output_dir("module1_voice_ai") / "audio"
     tts_audio_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/outputs/tts", StaticFiles(directory=str(tts_audio_dir)), name="tts_audio")

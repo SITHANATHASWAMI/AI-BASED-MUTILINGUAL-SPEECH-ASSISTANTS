@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/main.py": {
+    "modules/module1_voice_ai/backend/api/main.py": {
       "maxDuration": 60,
-      "excludeFiles": "{*.pdf,*.pptx,tests/**}"
+      "excludeFiles": "{*.pdf,*.pptx,modules/tests/**,modules/docs/**}"
     }
   }
 }

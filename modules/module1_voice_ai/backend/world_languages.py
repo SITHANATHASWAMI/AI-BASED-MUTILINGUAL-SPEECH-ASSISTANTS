@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 
 import pycountry
 
-from config.settings import SUPPORTED_LANGUAGES, get_module_output_dir, write_module_output
+from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES, get_module_output_dir, write_module_output
 
 # Languages with direct Google Translate / gTTS broad Tier-2 coverage
 TIER_2_ALPHA2 = {

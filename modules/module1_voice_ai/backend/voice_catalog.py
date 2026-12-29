@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Dict
 
-from config.settings import SUPPORTED_LANGUAGES
+from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES
 
 
 def get_voice_profile(language_code: str) -> Dict[str, str]:

@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy import desc, select
 
-from config.settings import settings, write_module_output
+from modules.module1_voice_ai.backend.config.settings import settings, write_module_output
 from modules.module2_database_auth.backend.connection import get_db_session, is_mysql_connected
 from modules.module2_database_auth.backend.models import (
     AuthSession,

@@ -9,11 +9,11 @@ from pathlib import Path
 
 from sqlalchemy import create_engine, select, text
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = Path(__file__).resolve().parents[3]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from config.settings import ensure_output_dirs, get_module_output_dir, settings, write_module_output
+from modules.module1_voice_ai.backend.config.settings import ensure_output_dirs, get_module_output_dir, settings, write_module_output
 from modules.module2_database_auth.backend.connection import reset_engine, test_mysql_connection
 from modules.module2_database_auth.backend.models import (
     Base,

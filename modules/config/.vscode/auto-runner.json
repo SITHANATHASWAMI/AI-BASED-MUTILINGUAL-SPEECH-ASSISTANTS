@@ -1,0 +1,11 @@
+{
+  "frontend": {
+    "path": "modules/module1_voice_ai/frontend",
+    "command": ""
+  },
+  "backend": {
+    "path": ".",
+    "command": "python run.py"
+  },
+  "autoRun": true
+}

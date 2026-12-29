@@ -31,9 +31,9 @@ modules/*/output/metadata/*.json
 modules/*/output/traces/*.json
 modules/*/output/translations/*.json
 modules/*/output/routes/*.json
-config/output/*.json
+modules/module1_voice_ai/backend/config/output/*.json
 
 # OS / editor clutter
 .DS_Store
 Thumbs.db
-.vscode/
+/.vscode/

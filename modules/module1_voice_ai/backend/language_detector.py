@@ -7,7 +7,7 @@ from typing import Dict, Optional, Tuple
 
 from langdetect import DetectorFactory, detect_langs
 
-from config.settings import SUPPORTED_LANGUAGES
+from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES
 
 DetectorFactory.seed = 42
 

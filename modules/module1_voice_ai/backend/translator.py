@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
-from config.settings import SUPPORTED_LANGUAGES, get_module_output_dir, settings
+from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES, get_module_output_dir, settings
 
 # Instant zero-latency offline phrasebook for common greetings, support & emergency words
 INSTANT_PHRASEBOOK: Dict[str, Dict[str, str]] = {

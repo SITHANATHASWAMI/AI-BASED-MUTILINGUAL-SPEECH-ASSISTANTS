@@ -11,7 +11,7 @@ from typing import Optional, Tuple
 
 from PIL import Image
 
-from config.settings import settings, get_module_output_dir
+from modules.module1_voice_ai.backend.config.settings import settings, get_module_output_dir
 
 
 class OCRService:

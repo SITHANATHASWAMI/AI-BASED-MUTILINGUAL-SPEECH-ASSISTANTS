@@ -15,7 +15,7 @@ try:
 except ImportError:
     PIL_AVAILABLE = False
 
-from config.settings import get_module_output_dir
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir
 from modules.module4_document_translation.backend.ocr_service import ocr_service
 
 

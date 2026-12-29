@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from config.settings import SUPPORTED_LANGUAGES, settings, write_module_output
+from modules.module1_voice_ai.backend.config.settings import SUPPORTED_LANGUAGES, settings, write_module_output
 from modules.module2_database_auth.backend.repository import repo
 from modules.module1_voice_ai.backend.native_templates import render_native_reply
 from modules.module1_voice_ai.backend.prompts import build_rag_prompt

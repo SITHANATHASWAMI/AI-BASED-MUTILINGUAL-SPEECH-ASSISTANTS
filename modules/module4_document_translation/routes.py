@@ -13,7 +13,7 @@ from modules.module4_document_translation.backend.document_processor import docu
 from modules.module4_document_translation.backend.models import DocumentShareRequest, ShareResponse
 from modules.module4_document_translation.backend.sharing_service import sharing_service
 from modules.module4_document_translation.backend.translation_engine import translation_engine
-from config.settings import get_module_output_dir
+from modules.module1_voice_ai.backend.config.settings import get_module_output_dir
 
 router = APIRouter(prefix="/api/document", tags=["Document Translation"])
 

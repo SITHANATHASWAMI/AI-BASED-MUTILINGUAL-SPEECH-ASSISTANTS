@@ -6,7 +6,7 @@ import random
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from config.settings import write_module_output
+from modules.module1_voice_ai.backend.config.settings import write_module_output
 from modules.module2_database_auth.backend.repository import repo
 
 # Track live agent availability status (in-memory for demo/serverless simplicity)
