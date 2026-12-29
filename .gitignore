@@ -1,6 +1,0 @@
-﻿# See modules/config/.gitignore for full rules
-.env
-*.pyc
-__pycache__/
-.venv/
-venv/

@@ -1,4 +1,4 @@
-"""FastAPI application entry point for VoxTel Multilingual Telecom Speech Assistant."""
+﻿"""FastAPI application entry point for VoxTel Multilingual Telecom Speech Assistant."""
 
 from __future__ import annotations
 
@@ -6,7 +6,9 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parents[4]
+_p4 = Path(__file__).resolve().parents[4]
+_p3 = Path(__file__).resolve().parents[3]
+ROOT_DIR = _p3 if (_p3 / "module1_voice_ai").exists() and not (_p4 / "modules").exists() else _p4
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
@@ -135,7 +137,7 @@ def health():
 
 @app.get("/document-translator")
 def document_translator():
-    """Document translation page — served from Module 4 frontend."""
+    """Document translation page â€” served from Module 4 frontend."""
     # Try module4 frontend first (new structure), fall back to old location
     for candidate in [
         MOD4_FRONTEND / "document_translator.html",

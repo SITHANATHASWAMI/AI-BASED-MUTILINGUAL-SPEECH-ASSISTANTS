@@ -1,4 +1,4 @@
-"""Centralized configuration and per-module output folder registry for VoxTel."""
+﻿"""Centralized configuration and per-module output folder registry for VoxTel."""
 
 from __future__ import annotations
 
@@ -12,7 +12,12 @@ from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parents[4]
+# parents[4] = repo root (D:\AI BASED...) when run normally
+# parents[3] = modules/ dir when Vercel uses modules/ as rootDirectory
+_p4 = Path(__file__).resolve().parents[4]
+_p3 = Path(__file__).resolve().parents[3]
+# If p3 contains module1_voice_ai folder, Vercel is running from modules/
+BASE_DIR = _p3 if (_p3 / "module1_voice_ai").exists() and not (_p4 / "modules").exists() else _p4
 # Load .env from modules/config/env/ first, fall back to root
 _env_new = BASE_DIR / "modules" / "config" / "env" / ".env"
 _env_root = BASE_DIR / ".env"
@@ -65,7 +70,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "hi-IN": {
         "name": "Hindi",
-        "native_name": "हिन्दी",
+        "native_name": "à¤¹à¤¿à¤¨à¥à¤¦à¥€",
         "short": "hi",
         "accent": "Indian Hindi",
         "edge_voice": "hi-IN-SwaraNeural",
@@ -74,7 +79,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "ta-IN": {
         "name": "Tamil",
-        "native_name": "தமிழ்",
+        "native_name": "à®¤à®®à®¿à®´à¯",
         "short": "ta",
         "accent": "Indian Tamil",
         "edge_voice": "ta-IN-PallaviNeural",
@@ -83,7 +88,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "te-IN": {
         "name": "Telugu",
-        "native_name": "తెలుగు",
+        "native_name": "à°¤à±†à°²à±à°—à±",
         "short": "te",
         "accent": "Indian Telugu",
         "edge_voice": "te-IN-ShrutiNeural",
@@ -92,7 +97,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "kn-IN": {
         "name": "Kannada",
-        "native_name": "ಕನ್ನಡ",
+        "native_name": "à²•à²¨à³à²¨à²¡",
         "short": "kn",
         "accent": "Indian Kannada",
         "edge_voice": "kn-IN-SapnaNeural",
@@ -101,7 +106,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "bn-IN": {
         "name": "Bengali",
-        "native_name": "বাংলা",
+        "native_name": "à¦¬à¦¾à¦‚à¦²à¦¾",
         "short": "bn",
         "accent": "Indian Bengali",
         "edge_voice": "bn-IN-TanishaaNeural",
@@ -110,7 +115,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "es-ES": {
         "name": "Spanish",
-        "native_name": "Español",
+        "native_name": "EspaÃ±ol",
         "short": "es",
         "accent": "Castilian Spanish",
         "edge_voice": "es-ES-ElviraNeural",
@@ -119,7 +124,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "fr-FR": {
         "name": "French",
-        "native_name": "Français",
+        "native_name": "FranÃ§ais",
         "short": "fr",
         "accent": "Standard French",
         "edge_voice": "fr-FR-DeniseNeural",

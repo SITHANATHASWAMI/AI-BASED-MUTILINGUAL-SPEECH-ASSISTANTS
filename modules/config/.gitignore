@@ -1,5 +1,5 @@
 ﻿.env
-modules/config/env/.env
+config/env/.env
 *.pyc
 __pycache__/
 .pytest_cache/
@@ -8,3 +8,11 @@ venv/
 *.zip
 .DS_Store
 Thumbs.db
+module1_voice_ai/output/audio/*.mp3
+module1_voice_ai/output/audio/*.webm
+module2_database_auth/output/events/*.json
+module3_emergency_handover/output/routes/*.json
+module3_emergency_handover/output/sos_alerts/*.json
+module3_emergency_handover/output/handover_tickets/*.json
+module4_document_translation/output/uploads/
+module4_document_translation/output/translated/
