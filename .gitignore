@@ -1,0 +1,7 @@
+﻿.env
+modules/config/env/.env
+*.pyc
+__pycache__/
+.venv/
+venv/
+.DS_Store
