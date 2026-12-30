@@ -135,6 +135,7 @@ def health_check():
         "status": "ok", "version": "2.4",
         "document_translator_exists": (MOD4_FRONTEND / "document_translator.html").exists(),
         "frontend_dir": str(FRONTEND_DIR),
+        "mod4_frontend": str(MOD4_FRONTEND),
     }
 
 
