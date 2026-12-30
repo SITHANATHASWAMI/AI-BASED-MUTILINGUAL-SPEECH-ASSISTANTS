@@ -70,3 +70,34 @@ def generate_text(
 
     interaction = client.interactions.create(**kwargs)
     return (interaction.output_text or "").strip()
+
+
+def generate_with_media(
+    prompt: str,
+    *,
+    data: bytes,
+    mime_type: str,
+    model: Optional[str] = None,
+    timeout: float = 30.0,
+) -> str:
+    """Run a stateless multimodal Interactions API call with inline image or PDF bytes."""
+    import base64
+
+    client = get_gemini_client()
+    if client is None:
+        raise RuntimeError("GEMINI_API_KEY is not configured")
+
+    chosen_model = (model or settings.gemini_model).strip()
+    media_type = "document" if mime_type == "application/pdf" else "image"
+    b64 = base64.b64encode(data).decode("utf-8")
+
+    interaction = client.interactions.create(
+        model=chosen_model,
+        input=[
+            {"type": media_type, "data": b64, "mime_type": mime_type},
+            {"type": "text", "text": prompt},
+        ],
+        store=False,
+        timeout=timeout,
+    )
+    return (interaction.output_text or "").strip()

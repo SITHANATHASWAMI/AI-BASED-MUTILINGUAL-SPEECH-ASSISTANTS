@@ -1,7 +1,36 @@
-﻿.env
+﻿# Secrets & local environment (NEVER commit .env)
+.env
 modules/config/env/.env
+*.pem
+*.key
+
+# Python caches & editors
 *.pyc
 __pycache__/
+.pytest_cache/
 .venv/
 venv/
 .DS_Store
+Thumbs.db
+.vscode/
+
+# Runtime generated artifacts
+modules/*/output/audio/
+modules/*/output/events/
+modules/*/output/location_tracks/
+modules/*/output/sos_alerts/
+modules/*/output/handover_tickets/
+modules/*/output/escalation_decisions/
+modules/*/output/transcripts/
+modules/*/output/predictions/
+modules/*/output/retrievals/
+modules/*/output/responses/
+modules/*/output/metadata/
+modules/*/output/traces/
+modules/*/output/translations/
+modules/*/output/routes/
+modules/*/output/uploads/
+modules/*/output/translated/
+modules/*/output/ocr_cache/
+modules/*/output/shares/
+modules/module1_voice_ai/backend/config/output/

@@ -70,7 +70,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "hi-IN": {
         "name": "Hindi",
-        "native_name": "à¤¹à¤¿à¤¨à¥à¤¦à¥€",
+        "native_name": "हिन्दी",
         "short": "hi",
         "accent": "Indian Hindi",
         "edge_voice": "hi-IN-SwaraNeural",
@@ -79,7 +79,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "ta-IN": {
         "name": "Tamil",
-        "native_name": "à®¤à®®à®¿à®´à¯",
+        "native_name": "தமிழ்",
         "short": "ta",
         "accent": "Indian Tamil",
         "edge_voice": "ta-IN-PallaviNeural",
@@ -88,7 +88,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "te-IN": {
         "name": "Telugu",
-        "native_name": "à°¤à±†à°²à±à°—à±",
+        "native_name": "తెలుగు",
         "short": "te",
         "accent": "Indian Telugu",
         "edge_voice": "te-IN-ShrutiNeural",
@@ -97,7 +97,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "kn-IN": {
         "name": "Kannada",
-        "native_name": "à²•à²¨à³à²¨à²¡",
+        "native_name": "ಕನ್ನಡ",
         "short": "kn",
         "accent": "Indian Kannada",
         "edge_voice": "kn-IN-SapnaNeural",
@@ -106,7 +106,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "bn-IN": {
         "name": "Bengali",
-        "native_name": "à¦¬à¦¾à¦‚à¦²à¦¾",
+        "native_name": "বাংলা",
         "short": "bn",
         "accent": "Indian Bengali",
         "edge_voice": "bn-IN-TanishaaNeural",
@@ -115,7 +115,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "es-ES": {
         "name": "Spanish",
-        "native_name": "EspaÃ±ol",
+        "native_name": "Español",
         "short": "es",
         "accent": "Castilian Spanish",
         "edge_voice": "es-ES-ElviraNeural",
@@ -124,7 +124,7 @@ SUPPORTED_LANGUAGES: Dict[str, Dict[str, str]] = {
     },
     "fr-FR": {
         "name": "French",
-        "native_name": "FranÃ§ais",
+        "native_name": "Français",
         "short": "fr",
         "accent": "Standard French",
         "edge_voice": "fr-FR-DeniseNeural",
@@ -166,6 +166,7 @@ class Settings:
 
     api_host: str = os.getenv("API_HOST", "127.0.0.1")
     api_port: int = int(os.getenv("API_PORT", "8000"))
+    base_url: str = os.getenv("BASE_URL", "").strip()
 
     google_client_id: str = os.getenv("GOOGLE_CLIENT_ID", "").strip()
     google_client_secret: str = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()

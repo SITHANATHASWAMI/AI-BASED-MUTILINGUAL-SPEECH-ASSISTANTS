@@ -123,10 +123,12 @@ def test_auth_world_languages_and_emergency_modules():
     from modules.module1_voice_ai.backend.world_languages import world_languages
     from modules.module3_emergency_handover.backend.emergency_service import detect_emergency, emergency_service
 
-    # Auth signup, login & Google OAuth URL
-    signup_res = auth_service.signup("Test Student", "student.fyp@example.com", "pass1234", "hi-IN")
-    assert signup_res["token"] and signup_res["user"]["email"] == "student.fyp@example.com"
-    login_res = auth_service.login("student.fyp@example.com", "pass1234")
+    # Auth signup, login & Google OAuth URL (idempotent unique email per test run)
+    import uuid
+    test_email = f"student.{uuid.uuid4().hex[:8]}@example.com"
+    signup_res = auth_service.signup("Test Student", test_email, "pass1234", "hi-IN")
+    assert signup_res["token"] and signup_res["user"]["email"] == test_email
+    login_res = auth_service.login(test_email, "pass1234")
     assert login_res["user"]["full_name"] == "Test Student"
     google_url = auth_service.get_google_auth_url()
     assert google_url["configured"] is True and "accounts.google.com" in google_url["url"]
