@@ -6,11 +6,19 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-_p4 = Path(__file__).resolve().parents[4]
-_p3 = Path(__file__).resolve().parents[3]
-ROOT_DIR = _p3 if (_p3 / "module1_voice_ai").exists() else _p4
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+_p4 = Path(__file__).resolve().parents[4]  # repo root locally, parent of /var/task on Vercel
+_p3 = Path(__file__).resolve().parents[3]  # modules/ locally, /var/task when rootDirectory=modules
+ROOT_DIR = _p4 if (_p4 / "modules").is_dir() else _p3
+for _cand in (_p4, _p3):
+    if str(_cand) not in sys.path:
+        sys.path.insert(0, str(_cand))
+# When Vercel builds with Root Directory = "modules", there is no outer "modules/" directory.
+# Register a lightweight package alias so all `from modules.moduleX...` imports succeed verbatim.
+if "modules" not in sys.modules and not (_p4 / "modules").is_dir():
+    import types as _types
+    _modules_alias = _types.ModuleType("modules")
+    _modules_alias.__path__ = [str(_p3)]
+    sys.modules["modules"] = _modules_alias
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

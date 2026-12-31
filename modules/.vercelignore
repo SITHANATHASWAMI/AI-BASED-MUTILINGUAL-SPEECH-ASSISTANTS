@@ -1,0 +1,11 @@
+config/env/.env
+docs/
+tests/
+**/__pycache__/
+*.pyc
+**/output/audio/
+**/output/uploads/
+**/output/translated/
+**/output/shares/
+*.pdf
+*.pptx
