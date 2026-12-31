@@ -1,9 +1,11 @@
 ﻿{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/main.py": {
-      "maxDuration": 60,
-      "excludeFiles": "{*.pdf,*.pptx,modules/tests/**,modules/docs/**}"
+    "modules/module1_voice_ai/backend/api/main.py": {
+      "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/modules/module1_voice_ai/backend/api/main.py" }
+  ]
 }

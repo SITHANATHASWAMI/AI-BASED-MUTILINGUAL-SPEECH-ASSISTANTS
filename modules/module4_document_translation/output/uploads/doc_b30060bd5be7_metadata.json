@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "extracted_text": "Your VoxTel bill is INR 599 due January 5.",
+  "ocr_confidence": 1.0,
+  "word_count": 9,
+  "page_count": 1,
+  "source_language": "auto",
+  "engine_used": "none",
+  "document_id": "doc_b30060bd5be7",
+  "original_filename": "test_bill.txt",
+  "file_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\uploads\\doc_b30060bd5be7_test_bill.txt",
+  "file_size_bytes": 42,
+  "file_type": "txt",
+  "created_at": "2026-12-30T16:02:08.457284+00:00"
+}

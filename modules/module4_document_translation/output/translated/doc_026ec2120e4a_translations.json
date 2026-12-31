@@ -1,0 +1,37 @@
+{
+  "document_id": "doc_026ec2120e4a",
+  "source_language": "en-IN",
+  "source_text": "Your VoxTel bill is INR 599 due January 5.",
+  "translations": [
+    {
+      "language": "hi-IN",
+      "success": true,
+      "translated_text": "आपका VoxTel बिल INR 599 है जो 5 जनवरी तक देय है।",
+      "word_count": 12,
+      "files": [
+        {
+          "format": "txt",
+          "filename": "doc_026ec2120e4a_test_bill_hi-IN.txt",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_026ec2120e4a_test_bill_hi-IN.txt",
+          "size_bytes": 96,
+          "url": "/api/document/doc_026ec2120e4a/download/doc_026ec2120e4a_test_bill_hi-IN.txt"
+        },
+        {
+          "format": "pdf",
+          "filename": "doc_026ec2120e4a_test_bill_hi-IN.pdf",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_026ec2120e4a_test_bill_hi-IN.pdf",
+          "size_bytes": 1587,
+          "url": "/api/document/doc_026ec2120e4a/download/doc_026ec2120e4a_test_bill_hi-IN.pdf"
+        },
+        {
+          "format": "docx",
+          "filename": "doc_026ec2120e4a_test_bill_hi-IN.docx",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_026ec2120e4a_test_bill_hi-IN.docx",
+          "size_bytes": 35429,
+          "url": "/api/document/doc_026ec2120e4a/download/doc_026ec2120e4a_test_bill_hi-IN.docx"
+        }
+      ]
+    }
+  ],
+  "success": true
+}

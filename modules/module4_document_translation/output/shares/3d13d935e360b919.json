@@ -1,0 +1,17 @@
+{
+  "share_code": "3d13d935e360b919",
+  "document_id": "doc_28baf1d40e74",
+  "method": "qr",
+  "recipient": null,
+  "language_code": "hi-IN",
+  "include_original": false,
+  "file_paths": [
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_28baf1d40e74_bill_note_hi-IN.txt",
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_28baf1d40e74_bill_note_hi-IN.pdf",
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_28baf1d40e74_bill_note_hi-IN.docx"
+  ],
+  "created_at": "2026-12-30T06:08:39.804252+00:00",
+  "expires_at": "2027-01-02T06:08:39.804242+00:00",
+  "access_count": 0,
+  "status": "active"
+}

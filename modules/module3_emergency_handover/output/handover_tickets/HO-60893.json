@@ -1,0 +1,88 @@
+{
+  "handover_id": 10,
+  "ticket_code": "HO-60893",
+  "session_id": "pytest-sess-1",
+  "customer_id": 1,
+  "reason": "Customer explicitly requested a human agent; Complex request keywords: overcharge",
+  "escalation_score": 1.0,
+  "priority": "high",
+  "queue_name": "Billing & Disputes Desk",
+  "detected_language": "en-IN",
+  "conversation_summary": "Escalated en-IN session for Aarav Sharma (+919820112233, Acct VX-1001). Trigger: Customer explicitly requested a human agent; Complex request keywords: overcharge. Latest query: \"Please transfer me to a human agent, I was overcharged!\"",
+  "transcript_json": [
+    {
+      "role": "system_meta",
+      "text": "Customer: Aarav Sharma (+919820112233) · Intent: human_handover (82%)",
+      "reason": "Customer explicitly requested a human agent; Complex request keywords: overcharge",
+      "customer_name": "Aarav Sharma",
+      "customer_phone": "+919820112233",
+      "detected_intent": "human_handover",
+      "intent_confidence": 0.8162
+    },
+    {
+      "role": "user",
+      "text": "Please transfer me to a human agent, I was overcharged!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "What is my outstanding bill amount?",
+      "intent": "bill_inquiry",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Please transfer me to a human agent, I was overcharged!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "What is my outstanding bill amount?",
+      "intent": "bill_inquiry",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Please transfer me to a human agent, I was overcharged!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "What is my outstanding bill amount?",
+      "intent": "bill_inquiry",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Please transfer me to a human agent, I was overcharged!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "What is my outstanding bill amount?",
+      "intent": "bill_inquiry",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Please transfer me to a human agent, I was overcharged!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    }
+  ],
+  "status": "pending",
+  "assigned_agent": null,
+  "agent_note": null,
+  "created_at": "2026-12-30T11:38:20",
+  "resolved_at": null,
+  "customer_name": "Aarav Sharma",
+  "customer_phone": "+919820112233",
+  "account_number": "VX-1001",
+  "detected_intent": "human_handover",
+  "intent_confidence": 0.8162,
+  "agent_messages": []
+}

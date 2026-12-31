@@ -1,0 +1,201 @@
+{
+  "trace_id": "tr-1493fbf43e5a",
+  "session_id": "pytest-sess-1",
+  "customer_id": 1,
+  "timestamp": "2026-12-30T06:08:21.925837+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 1194,
+  "module_timings_ms": {
+    "m02_speech_recognition": 2,
+    "m03_language_intent": 9,
+    "m04_rag_knowledge": 42,
+    "m07_handover": 72,
+    "m05_response_generator": 1045,
+    "m06_speech_synthesis": 0
+  },
+  "input": {
+    "raw_text": "Please transfer me to a human agent, I was overcharged!",
+    "normalized_text": "Please transfer me to a human agent, I was overcharged!",
+    "source": "text_input",
+    "stt_confidence": 0.92,
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "en-IN",
+    "language_name": "English (India)",
+    "confidence": 0.96,
+    "method": "english_lexicon",
+    "is_code_mixed": false
+  },
+  "intent": "human_handover",
+  "intent_label": "HUMAN_HANDOVER",
+  "intent_confidence": 0.8162,
+  "top_3_intents": [
+    {
+      "intent": "human_handover",
+      "score": 0.8162
+    },
+    {
+      "intent": "bill_dispute",
+      "score": 0.0799
+    },
+    {
+      "intent": "package_change",
+      "score": 0.0191
+    }
+  ],
+  "entities": {},
+  "rag": {
+    "top_score": 0.3521,
+    "documents": [
+      {
+        "chunk_id": "kb_handover_policy",
+        "source_type": "kb_document",
+        "category": "escalation",
+        "title": "Human Agent Escalation & Multilingual Support Hours",
+        "content": "Live human customer care specialists are available 24x7 for urgent network outages and lost SIM blocking, and from 7 AM to 11 PM in English, Hindi, Tamil, Telugu, Kannada, Bengali, Spanish, and French. Requests involving billing disputes, legal complaints, repeated unresolved issues, or direct agent requests are immediately transferred with the full conversation transcript.",
+        "score": 0.3521
+      },
+      {
+        "chunk_id": "kb_bill_dispute",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Bill Dispute & Refund Policy",
+        "content": "If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.",
+        "score": 0.1178
+      },
+      {
+        "chunk_id": "pkg_PK-PRO-999",
+        "source_type": "service_package",
+        "category": "packages",
+        "title": "VoxTel Family Max 5G (PK-PRO-999)",
+        "content": "VoxTel Family Max 5G (Postpaid) costs INR 999.00 for 30 days. Data: 150.0 GB. Voice: Unlimited. SMS: Unlimited. Roaming included: Yes. Family bundle with 150 GB shared data, 2 free add-on SIMs, unlimited voice/SMS, priority support, and 2 OTT bundles. Features: 150 GB shared data, 2 free family SIMs, National roaming free, 2 OTT bundles + Priority Care.",
+        "score": 0.023
+      }
+    ],
+    "account_facts": [
+      "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+      "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+      "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+      "Latest complaint: CMP-84913 (Network) — 'I want to register a complaint', status: open, priority: high. Note: Pending review."
+    ]
+  },
+  "response": {
+    "text": "I understand your concern regarding the INR 749.00 outstanding bill, Aarav. I am connecting you to a human specialist in our Billing and Disputes desk to resolve this overcharge. Your reference number for this transfer is HO-60893.",
+    "english_draft": "I understand your concern regarding the INR 749.00 outstanding bill, Aarav. I am connecting you to a human specialist in our Billing and Disputes desk to resolve this overcharge. Your reference number for this transfer is HO-60893.",
+    "provider": "gemini:gemini-3.1-flash-lite",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": false,
+    "provider": "skipped",
+    "voice": null,
+    "audio_url": null
+  },
+  "handover": {
+    "triggered": true,
+    "escalation_score": 1.0,
+    "priority": "high",
+    "queue_name": "Billing & Disputes Desk",
+    "reasons": [
+      "Customer explicitly requested a human agent",
+      "Complex request keywords: overcharge"
+    ],
+    "ticket_code": "HO-60893",
+    "ticket": {
+      "handover_id": 10,
+      "ticket_code": "HO-60893",
+      "session_id": "pytest-sess-1",
+      "customer_id": 1,
+      "reason": "Customer explicitly requested a human agent; Complex request keywords: overcharge",
+      "escalation_score": 1.0,
+      "priority": "high",
+      "queue_name": "Billing & Disputes Desk",
+      "detected_language": "en-IN",
+      "conversation_summary": "Escalated en-IN session for Aarav Sharma (+919820112233, Acct VX-1001). Trigger: Customer explicitly requested a human agent; Complex request keywords: overcharge. Latest query: \"Please transfer me to a human agent, I was overcharged!\"",
+      "transcript_json": [
+        {
+          "role": "system_meta",
+          "text": "Customer: Aarav Sharma (+919820112233) · Intent: human_handover (82%)",
+          "reason": "Customer explicitly requested a human agent; Complex request keywords: overcharge",
+          "customer_name": "Aarav Sharma",
+          "customer_phone": "+919820112233",
+          "detected_intent": "human_handover",
+          "intent_confidence": 0.8162
+        },
+        {
+          "role": "user",
+          "text": "Please transfer me to a human agent, I was overcharged!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "What is my outstanding bill amount?",
+          "intent": "bill_inquiry",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Please transfer me to a human agent, I was overcharged!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "What is my outstanding bill amount?",
+          "intent": "bill_inquiry",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Please transfer me to a human agent, I was overcharged!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "What is my outstanding bill amount?",
+          "intent": "bill_inquiry",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Please transfer me to a human agent, I was overcharged!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "What is my outstanding bill amount?",
+          "intent": "bill_inquiry",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Please transfer me to a human agent, I was overcharged!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        }
+      ],
+      "status": "pending",
+      "assigned_agent": null,
+      "agent_note": null,
+      "created_at": "2026-12-30T11:38:20",
+      "resolved_at": null,
+      "customer_name": "Aarav Sharma",
+      "customer_phone": "+919820112233",
+      "account_number": "VX-1001",
+      "detected_intent": "human_handover",
+      "intent_confidence": 0.8162,
+      "agent_messages": [],
+      "artifact_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module3_emergency_handover\\output\\handover_tickets\\HO-60893.json"
+    }
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  }
+}

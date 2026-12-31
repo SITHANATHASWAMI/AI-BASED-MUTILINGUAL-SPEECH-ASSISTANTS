@@ -1,0 +1,19 @@
+{
+  "share_code": "020a5279f576a6ae",
+  "document_id": "doc_2c81a9322bef",
+  "method": "qr",
+  "recipient": "test@example.com",
+  "language_code": "ta-IN",
+  "include_original": false,
+  "file_paths": [
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_2c81a9322bef_test_bill_ta-IN.txt",
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_2c81a9322bef_test_bill_ta-IN.pdf",
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_2c81a9322bef_test_bill_ta-IN.docx"
+  ],
+  "created_at": "2026-12-30T16:02:40.487870+00:00",
+  "expires_at": "2027-01-02T16:02:40.487858+00:00",
+  "access_count": 1,
+  "status": "revoked",
+  "last_accessed": "2026-12-30T16:02:40.608732+00:00",
+  "revoked_at": "2026-12-30T16:02:40.623297+00:00"
+}
