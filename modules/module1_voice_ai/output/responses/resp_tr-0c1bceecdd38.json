@@ -1,0 +1,33 @@
+{
+  "trace_id": "tr-0c1bceecdd38",
+  "timestamp": "2026-12-31T14:28:33.239228+00:00",
+  "provider": "gemini:gemini-3.1-flash-lite",
+  "language_code": "ta-IN",
+  "language_name": "Tamil",
+  "translated_to_native": true,
+  "intent": "bill_inquiry",
+  "english_draft": "வணக்கம் ஆரவ் சர்மா, உங்கள் டிசம்பர் மாத நிலுவைத் தொகை 749 ரூபாய் ஆகும். இந்தத் தொகையை ஜனவரி 5, 2027-க்குள் செலுத்த வேண்டும். நீங்கள் வோக்ஸ்டெல் செயலி அல்லது யுபிஐ (UPI) மூலம் எளிதாகப் பணம் செலுத்தலாம்.",
+  "response_text": "வணக்கம் ஆரவ் சர்மா, உங்கள் டிசம்பர் மாத நிலுவைத் தொகை 749 ரூபாய் ஆகும். இந்தத் தொகையை ஜனவரி 5, 2027-க்குள் செலுத்த வேண்டும். நீங்கள் வோக்ஸ்டெல் செயலி அல்லது யுபிஐ (UPI) மூலம் எளிதாகப் பணம் செலுத்தலாம்.",
+  "rag_sources": [
+    {
+      "chunk_id": "kb_billing_cycle",
+      "title": "Billing Cycle, Due Dates & Payment Options",
+      "score": 0.1985
+    },
+    {
+      "chunk_id": "kb_bill_dispute",
+      "title": "Bill Dispute & Refund Policy",
+      "score": 0.1903
+    },
+    {
+      "chunk_id": "kb_complaints_sla",
+      "title": "Complaint Tracking & Resolution SLAs",
+      "score": 0.068
+    }
+  ],
+  "prompts": {
+    "system_prompt": "You are VoxTel, a warm, concise, and inclusive multilingual telecom voice customer service assistant. Always reply naturally in Tamil so your answer sounds great when spoken aloud. Keep answers clear, polite, accurate, and typically 2 to 4 short sentences (avoid markdown tables or heavy symbols). Ground every number, bill amount, due date, plan price, and ticket status STRICTLY in the provided Account Facts and Retrieved Knowledge Base documents. Never invent charges, ticket numbers, or promises. If handover is triggered, empathetically inform the customer they are being connected to a human specialist with their ticket reference.",
+    "user_prompt": "Customer Intent: bill_inquiry\nCustomer Utterance: என்னுடைய பில் எவ்வளவு?\n\nLive Account Facts (from MySQL):\n- Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).\n- Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).\n- Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.\n- Latest complaint: CMP-84913 (Network) — 'I want to register a complaint', status: open, priority: high. Note: Pending review.\n\nRetrieved Telecom Knowledge:\n- [Billing Cycle, Due Dates & Payment Options] (score 0.1985): VoxTel postpaid bills are generated on the 1st or 15th of every month depending on your activation date. Payment is due 15 days after bill generation. Customers can pay via UPI, credit/debit card, net banking, VoxTel mobile app, or any VoxTel retail store. Late payments incur a INR 100 fee after the grace period of 3 days. Instant payment confirmation SMS is delivered within 5 minutes.\n- [Bill Dispute & Refund Policy] (score 0.1903): If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.\n- [Complaint Tracking & Resolution SLAs] (score 0.068): Network and signal complaints carry a target resolution SLA of 24 hours (high priority) to 48 hours (standard). Broadband technician visits are dispatched within 24 hours. Billing issues take up to 3 business days. Every registered complaint receives a unique ticket number (format CMP-XXXXX) and live SMS updates at each status change.\n\nEscalation Status: Handover not required.\n\nRespond directly to the customer in Tamil:"
+  },
+  "latency_ms": 1209
+}

@@ -1,0 +1,114 @@
+{
+  "trace_id": "tr-0569aa18df1b",
+  "session_id": "task15-verify-session",
+  "customer_id": 1,
+  "timestamp": "2026-12-31T14:28:47.673674+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 5295,
+  "module_timings_ms": {
+    "m02_speech_recognition": 1,
+    "m03_language_intent": 6,
+    "m04_rag_knowledge": 15,
+    "m07_handover": 0,
+    "m05_response_generator": 805,
+    "m06_speech_synthesis": 4445
+  },
+  "input": {
+    "raw_text": "मेरा इंटरनेट काम नहीं कर रहा है",
+    "normalized_text": "मेरा इंटरनेट काम नहीं कर रहा है",
+    "source": "web_speech_api",
+    "stt_confidence": 0.92,
+    "semantic_hints": [
+      "internet data"
+    ]
+  },
+  "language": {
+    "language_code": "hi-IN",
+    "language_name": "Hindi",
+    "confidence": 0.99,
+    "method": "unicode_script",
+    "is_code_mixed": false
+  },
+  "intent": "complaint_register",
+  "intent_label": "NETWORK_ISSUE",
+  "intent_confidence": 0.78,
+  "top_3_intents": [
+    {
+      "intent": "complaint_register",
+      "score": 0.1856
+    },
+    {
+      "intent": "package_inquiry",
+      "score": 0.153
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1331
+    }
+  ],
+  "entities": {},
+  "rag": {
+    "top_score": 0.3704,
+    "documents": [
+      {
+        "chunk_id": "kb_network_troubleshooting",
+        "source_type": "kb_document",
+        "category": "network",
+        "title": "Mobile Internet, 5G & Broadband Troubleshooting Guide",
+        "content": "If your mobile internet or 5G data is not working: 1) Toggle Airplane Mode ON for 15 seconds then OFF to refresh tower registration. 2) Verify mobile data and 5G/4G preferred network type are enabled and check remaining data balance. 3) Reset APN settings to 'voxtel.net' and restart your handset. For AirFiber/broadband outages, reboot the Wi-Fi 6 router for 30 seconds and check LOS/internet indicator lights. If the issue persists, VoxTel registers a high-priority NOC complaint ticket with a 24-hour SLA.",
+        "score": 0.3704
+      },
+      {
+        "chunk_id": "kb_complaints_sla",
+        "source_type": "kb_document",
+        "category": "complaints",
+        "title": "Complaint Tracking & Resolution SLAs",
+        "content": "Network and signal complaints carry a target resolution SLA of 24 hours (high priority) to 48 hours (standard). Broadband technician visits are dispatched within 24 hours. Billing issues take up to 3 business days. Every registered complaint receives a unique ticket number (format CMP-XXXXX) and live SMS updates at each status change.",
+        "score": 0.135
+      },
+      {
+        "chunk_id": "pkg_PK-FIBER-799",
+        "source_type": "service_package",
+        "category": "packages",
+        "title": "VoxTel AirFiber 150 Mbps (PK-FIBER-799)",
+        "content": "VoxTel AirFiber 150 Mbps (Broadband) costs INR 799.00 for 30 days. Data: 3300.0 GB. Voice: Unlimited Landline. SMS: N/A. Roaming included: No. Home Wi-Fi broadband with 150 Mbps symmetrical speeds, unlimited 3.3 TB fair-usage data, free Wi-Fi 6 router, and landline calling. Features: 150 Mbps speed, 3.3 TB monthly data, Free Wi-Fi 6 router, Same-day installation.",
+        "score": 0.0446
+      }
+    ],
+    "account_facts": [
+      "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+      "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+      "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+      "Latest complaint: CMP-84913 (Network) — 'I want to register a complaint', status: open, priority: high. Note: Pending review."
+    ]
+  },
+  "response": {
+    "text": "नमस्ते आरव जी, आपकी इंटरनेट समस्या के लिए हमें खेद है। कृपया एक बार अपने फोन को एयरप्लेन मोड पर डालकर फिर से चालू करें और सुनिश्चित करें कि मोबाइल डेटा ऑन है। आपकी शिकायत CMP-84913 पहले से ही उच्च प्राथमिकता पर दर्ज है और हमारी टीम इस पर काम कर रही है।",
+    "english_draft": "नमस्ते आरव जी, आपकी इंटरनेट समस्या के लिए हमें खेद है। कृपया एक बार अपने फोन को एयरप्लेन मोड पर डालकर फिर से चालू करें और सुनिश्चित करें कि मोबाइल डेटा ऑन है। आपकी शिकायत CMP-84913 पहले से ही उच्च प्राथमिकता पर दर्ज है और हमारी टीम इस पर काम कर रही है।",
+    "provider": "gemini:gemini-3.1-flash-lite",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": true,
+    "provider": "edge-tts",
+    "voice": "hi-IN-SwaraNeural",
+    "audio_url": "/outputs/tts/tts_tr-0569aa18df1b.mp3"
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "high",
+    "queue_name": "Technical & NOC Escalations",
+    "reasons": [
+      "Handled confidently by AI assistant"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  }
+}

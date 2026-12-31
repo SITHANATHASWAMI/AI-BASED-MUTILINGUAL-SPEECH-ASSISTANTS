@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "extracted_text": "Your VoxTel monthly bill is Rs. 499 due on 15 January 2027.",
+  "ocr_confidence": 1.0,
+  "word_count": 12,
+  "page_count": 1,
+  "source_language": "auto",
+  "engine_used": "none",
+  "document_id": "doc_984fb7bac7ee",
+  "original_filename": "telecom_bill.txt",
+  "file_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\uploads\\doc_984fb7bac7ee_telecom_bill.txt",
+  "file_size_bytes": 59,
+  "file_type": "txt",
+  "created_at": "2026-12-31T14:28:25.752571+00:00"
+}

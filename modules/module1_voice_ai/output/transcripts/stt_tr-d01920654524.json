@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-d01920654524",
+  "timestamp": "2026-12-31T14:23:26.167103+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "What is my outstanding bill?",
+  "normalized_text": "What is my outstanding bill?",
+  "augmented_text": "What is my outstanding bill?",
+  "semantic_hints": [],
+  "applied_rules": []
+}

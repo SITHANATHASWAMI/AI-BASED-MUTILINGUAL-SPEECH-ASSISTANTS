@@ -1,0 +1,41 @@
+{
+  "trace_id": "tr-d01920654524",
+  "timestamp": "2026-12-31T14:23:26.194105+00:00",
+  "query": "What is my outstanding bill?",
+  "expanded_query": "What is my outstanding bill? bill invoice due date payment status",
+  "intent": "bill_inquiry",
+  "top_score": 0.2012,
+  "documents": [
+    {
+      "chunk_id": "kb_billing_cycle",
+      "source_type": "kb_document",
+      "category": "billing",
+      "title": "Billing Cycle, Due Dates & Payment Options",
+      "content": "VoxTel postpaid bills are generated on the 1st or 15th of every month depending on your activation date. Payment is due 15 days after bill generation. Customers can pay via UPI, credit/debit card, net banking, VoxTel mobile app, or any VoxTel retail store. Late payments incur a INR 100 fee after the grace period of 3 days. Instant payment confirmation SMS is delivered within 5 minutes.",
+      "score": 0.2012
+    },
+    {
+      "chunk_id": "kb_bill_dispute",
+      "source_type": "kb_document",
+      "category": "billing",
+      "title": "Bill Dispute & Refund Policy",
+      "content": "If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.",
+      "score": 0.1729
+    },
+    {
+      "chunk_id": "kb_complaints_sla",
+      "source_type": "kb_document",
+      "category": "complaints",
+      "title": "Complaint Tracking & Resolution SLAs",
+      "content": "Network and signal complaints carry a target resolution SLA of 24 hours (high priority) to 48 hours (standard). Broadband technician visits are dispatched within 24 hours. Billing issues take up to 3 business days. Every registered complaint receives a unique ticket number (format CMP-XXXXX) and live SMS updates at each status change.",
+      "score": 0.0768
+    }
+  ],
+  "account_facts": [
+    "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+    "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+    "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+    "Latest complaint: CMP-84913 (Network) — 'I want to register a complaint', status: open, priority: high. Note: Pending review."
+  ],
+  "storage_mode": "mysql_live"
+}

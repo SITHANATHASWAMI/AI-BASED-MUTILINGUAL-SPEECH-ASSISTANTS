@@ -1,0 +1,114 @@
+{
+  "trace_id": "tr-0c1bceecdd38",
+  "session_id": "task15-verify-session",
+  "customer_id": 1,
+  "timestamp": "2026-12-31T14:28:37.069166+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 5464,
+  "module_timings_ms": {
+    "m02_speech_recognition": 3,
+    "m03_language_intent": 65,
+    "m04_rag_knowledge": 73,
+    "m07_handover": 1,
+    "m05_response_generator": 1212,
+    "m06_speech_synthesis": 3718
+  },
+  "input": {
+    "raw_text": "என்னுடைய பில் எவ்வளவு?",
+    "normalized_text": "என்னுடைய பில் எவ்வளவு?",
+    "source": "web_speech_api",
+    "stt_confidence": 0.92,
+    "semantic_hints": [
+      "bill invoice"
+    ]
+  },
+  "language": {
+    "language_code": "ta-IN",
+    "language_name": "Tamil",
+    "confidence": 0.99,
+    "method": "unicode_script",
+    "is_code_mixed": false
+  },
+  "intent": "bill_inquiry",
+  "intent_label": "BILL_INQUIRY",
+  "intent_confidence": 0.74,
+  "top_3_intents": [
+    {
+      "intent": "bill_inquiry",
+      "score": 0.6798
+    },
+    {
+      "intent": "bill_dispute",
+      "score": 0.0799
+    },
+    {
+      "intent": "human_handover",
+      "score": 0.0436
+    }
+  ],
+  "entities": {},
+  "rag": {
+    "top_score": 0.1985,
+    "documents": [
+      {
+        "chunk_id": "kb_billing_cycle",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Billing Cycle, Due Dates & Payment Options",
+        "content": "VoxTel postpaid bills are generated on the 1st or 15th of every month depending on your activation date. Payment is due 15 days after bill generation. Customers can pay via UPI, credit/debit card, net banking, VoxTel mobile app, or any VoxTel retail store. Late payments incur a INR 100 fee after the grace period of 3 days. Instant payment confirmation SMS is delivered within 5 minutes.",
+        "score": 0.1985
+      },
+      {
+        "chunk_id": "kb_bill_dispute",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Bill Dispute & Refund Policy",
+        "content": "If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.",
+        "score": 0.1903
+      },
+      {
+        "chunk_id": "kb_complaints_sla",
+        "source_type": "kb_document",
+        "category": "complaints",
+        "title": "Complaint Tracking & Resolution SLAs",
+        "content": "Network and signal complaints carry a target resolution SLA of 24 hours (high priority) to 48 hours (standard). Broadband technician visits are dispatched within 24 hours. Billing issues take up to 3 business days. Every registered complaint receives a unique ticket number (format CMP-XXXXX) and live SMS updates at each status change.",
+        "score": 0.068
+      }
+    ],
+    "account_facts": [
+      "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+      "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+      "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+      "Latest complaint: CMP-84913 (Network) — 'I want to register a complaint', status: open, priority: high. Note: Pending review."
+    ]
+  },
+  "response": {
+    "text": "வணக்கம் ஆரவ் சர்மா, உங்கள் டிசம்பர் மாத நிலுவைத் தொகை 749 ரூபாய் ஆகும். இந்தத் தொகையை ஜனவரி 5, 2027-க்குள் செலுத்த வேண்டும். நீங்கள் வோக்ஸ்டெல் செயலி அல்லது யுபிஐ (UPI) மூலம் எளிதாகப் பணம் செலுத்தலாம்.",
+    "english_draft": "வணக்கம் ஆரவ் சர்மா, உங்கள் டிசம்பர் மாத நிலுவைத் தொகை 749 ரூபாய் ஆகும். இந்தத் தொகையை ஜனவரி 5, 2027-க்குள் செலுத்த வேண்டும். நீங்கள் வோக்ஸ்டெல் செயலி அல்லது யுபிஐ (UPI) மூலம் எளிதாகப் பணம் செலுத்தலாம்.",
+    "provider": "gemini:gemini-3.1-flash-lite",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": true,
+    "provider": "edge-tts",
+    "voice": "ta-IN-PallaviNeural",
+    "audio_url": "/outputs/tts/tts_tr-0c1bceecdd38.mp3"
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "medium",
+    "queue_name": "General Multilingual Care",
+    "reasons": [
+      "Handled confidently by AI assistant"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  }
+}

@@ -12,19 +12,20 @@ from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 
-# parents[4] = repo root (D:\AI BASED...) when run normally
-# parents[3] = modules/ dir when Vercel uses modules/ as rootDirectory
+# Detect if Vercel is running with rootDirectory=modules (p3) or from repo root (p4)
 _p4 = Path(__file__).resolve().parents[4]
 _p3 = Path(__file__).resolve().parents[3]
-# If p3 contains module1_voice_ai folder, Vercel is running from modules/
-BASE_DIR = _p3 if (_p3 / "module1_voice_ai").exists() and not (_p4 / "modules").exists() else _p4
-# Load .env from modules/config/env/ first, fall back to root
-_env_new = BASE_DIR / "modules" / "config" / "env" / ".env"
-_env_root = BASE_DIR / ".env"
-load_dotenv(_env_new if _env_new.exists() else _env_root)
+# p3 = modules/ when rootDirectory=modules; p4 = repo root normally
+BASE_DIR = _p3 if (_p3 / "module1_voice_ai").exists() else _p4
+# .env location changes based on BASE_DIR
+_env1 = BASE_DIR / "config" / "env" / ".env"           # modules/config/env/.env
+_env2 = BASE_DIR / "modules" / "config" / "env" / ".env"  # repo/modules/config/env/.env
+load_dotenv(_env1 if _env1.exists() else (_env2 if _env2.exists() else BASE_DIR / ".env"))
 
 IS_SERVERLESS: bool = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
-MODULES_DIR = BASE_DIR / "modules"
+# When Vercel rootDir=modules: BASE_DIR=modules/, MODULES_DIR=modules/
+# When running normally: BASE_DIR=repo/, MODULES_DIR=repo/modules/
+MODULES_DIR = BASE_DIR if (BASE_DIR / "module1_voice_ai").exists() else BASE_DIR / "modules"
 
 MODULE_NAMES = [
     "module1_voice_ai",

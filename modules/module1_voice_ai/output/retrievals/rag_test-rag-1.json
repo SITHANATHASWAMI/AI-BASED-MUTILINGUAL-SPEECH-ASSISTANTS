@@ -1,6 +1,6 @@
 {
   "trace_id": "test-rag-1",
-  "timestamp": "2026-12-30T06:08:11.562786+00:00",
+  "timestamp": "2026-12-31T14:23:12.625632+00:00",
   "query": "international roaming pack charges",
   "expanded_query": "international roaming pack charges international roaming travel global roam",
   "intent": "roaming_info",

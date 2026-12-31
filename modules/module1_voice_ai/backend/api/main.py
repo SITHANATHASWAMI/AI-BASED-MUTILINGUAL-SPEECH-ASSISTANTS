@@ -8,7 +8,7 @@ from pathlib import Path
 
 _p4 = Path(__file__).resolve().parents[4]
 _p3 = Path(__file__).resolve().parents[3]
-ROOT_DIR = _p3 if (_p3 / "module1_voice_ai").exists() and not (_p4 / "modules").exists() else _p4
+ROOT_DIR = _p3 if (_p3 / "module1_voice_ai").exists() else _p4
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from modules.module1_voice_ai.backend.api.routes import router as api_router
 from modules.module1_voice_ai.backend.config.settings import BASE_DIR, IS_SERVERLESS
 
-MODULES_DIR   = BASE_DIR / "modules"
+MODULES_DIR   = BASE_DIR if (BASE_DIR / "module1_voice_ai").exists() else BASE_DIR / "modules"
 FRONTEND_DIR  = MODULES_DIR / "module1_voice_ai"            / "frontend"
 MOD2_FRONTEND = MODULES_DIR / "module2_database_auth"        / "frontend"
 MOD3_FRONTEND = MODULES_DIR / "module3_emergency_handover"   / "frontend"

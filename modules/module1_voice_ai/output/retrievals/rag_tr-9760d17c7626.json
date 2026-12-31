@@ -1,0 +1,41 @@
+{
+  "trace_id": "tr-9760d17c7626",
+  "timestamp": "2026-12-31T14:28:51.963220+00:00",
+  "query": "What is the validity of my package?",
+  "expanded_query": "What is the validity of my package? plan package 5g prepaid postpaid broadband validity renewal rollover",
+  "intent": "package_inquiry",
+  "top_score": 0.2881,
+  "documents": [
+    {
+      "chunk_id": "kb_package_validity",
+      "source_type": "kb_document",
+      "category": "packages",
+      "title": "Data Packages, Plan Validity & Rollover Policy",
+      "content": "Starter 5G Prepaid (INR 299) is valid for 28 days with 1.5 GB/day (42 GB total). Smart Postpaid 75 (INR 599) and Family Max 5G (INR 999) follow a 30-day billing cycle with up to 200 GB unused data rollover. Global Roam 10D (INR 1499) is valid for 10 days across 110+ countries. AirFiber 150 Mbps (INR 799) has a 30-day cycle with 3300 GB high-speed data. Active plan renewal dates and remaining data are retrieved directly from your live account subscription.",
+      "score": 0.2881
+    },
+    {
+      "chunk_id": "kb_plans_overview",
+      "source_type": "kb_document",
+      "category": "packages",
+      "title": "VoxTel 5G Mobile & Broadband Plans Overview",
+      "content": "VoxTel offers Starter 5G Prepaid at INR 299 (1.5 GB/day for 28 days), Smart Postpaid 75 at INR 599 (75 GB + 200 GB rollover + 1 OTT), Family Max 5G at INR 999 (150 GB shared + 2 free family SIMs + 2 OTTs + free national roaming), Global Roam 10D at INR 1499 (10 GB + 250 mins in 110+ countries), and AirFiber 150 Mbps Broadband at INR 799 (3.3 TB data + Wi-Fi 6 router).",
+      "score": 0.2041
+    },
+    {
+      "chunk_id": "kb_plan_upgrade",
+      "source_type": "kb_document",
+      "category": "packages",
+      "title": "Upgrading or Changing Your Service Package",
+      "content": "Postpaid customers can upgrade their plan anytime with pro-rated billing starting the next day. Downgrades take effect on the next billing cycle date with zero penalty if you have completed 90 days on the current plan. Data rollover balances up to 200 GB remain intact when upgrading between Smart Postpaid and Family Max plans.",
+      "score": 0.129
+    }
+  ],
+  "account_facts": [
+    "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+    "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+    "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+    "Latest complaint: CMP-80552 (Network) — 'I want to register a complaint about slow internet', status: open, priority: high. Note: Pending review."
+  ],
+  "storage_mode": "mysql_live"
+}

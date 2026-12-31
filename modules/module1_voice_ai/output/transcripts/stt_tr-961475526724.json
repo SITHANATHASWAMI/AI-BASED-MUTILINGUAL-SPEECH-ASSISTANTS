@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-961475526724",
+  "timestamp": "2026-12-31T14:28:59.791148+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "Can I speak to a human agent?",
+  "normalized_text": "Can I speak to a human agent?",
+  "augmented_text": "Can I speak to a human agent?",
+  "semantic_hints": [],
+  "applied_rules": []
+}

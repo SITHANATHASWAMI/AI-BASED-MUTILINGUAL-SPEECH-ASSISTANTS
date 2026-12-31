@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-9760d17c7626",
+  "timestamp": "2026-12-31T14:28:51.926480+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "What is the validity of my package?",
+  "normalized_text": "What is the validity of my package?",
+  "augmented_text": "What is the validity of my package?",
+  "semantic_hints": [],
+  "applied_rules": []
+}

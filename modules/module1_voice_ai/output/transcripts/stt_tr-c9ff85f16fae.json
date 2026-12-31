@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-c9ff85f16fae",
+  "timestamp": "2026-12-31T14:28:47.697053+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "I want to register a complaint about slow internet",
+  "normalized_text": "I want to register a complaint about slow internet",
+  "augmented_text": "I want to register a complaint about slow internet",
+  "semantic_hints": [],
+  "applied_rules": []
+}

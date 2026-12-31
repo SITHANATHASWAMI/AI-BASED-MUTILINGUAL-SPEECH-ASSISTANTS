@@ -1,0 +1,112 @@
+{
+  "trace_id": "tr-f0dbf50dd3ef",
+  "session_id": "task15-verify-session",
+  "customer_id": 1,
+  "timestamp": "2026-12-31T14:29:30.955239+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 17734,
+  "module_timings_ms": {
+    "m02_speech_recognition": 0,
+    "m03_language_intent": 1416,
+    "m04_rag_knowledge": 15,
+    "m07_handover": 0,
+    "m05_response_generator": 2205,
+    "m06_speech_synthesis": 14071
+  },
+  "input": {
+    "raw_text": "I want my bill details in Hindi",
+    "normalized_text": "I want my bill details in Hindi",
+    "source": "web_speech_api",
+    "stt_confidence": 0.92,
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "hi-IN",
+    "language_name": "Hindi",
+    "confidence": 0.99,
+    "method": "explicit_response_language_request",
+    "is_code_mixed": false
+  },
+  "intent": "bill_inquiry",
+  "intent_label": "BILL_INQUIRY",
+  "intent_confidence": 0.74,
+  "top_3_intents": [
+    {
+      "intent": "bill_inquiry",
+      "score": 0.3943
+    },
+    {
+      "intent": "bill_dispute",
+      "score": 0.245
+    },
+    {
+      "intent": "complaint_register",
+      "score": 0.0785
+    }
+  ],
+  "entities": {},
+  "rag": {
+    "top_score": 0.184,
+    "documents": [
+      {
+        "chunk_id": "kb_billing_cycle",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Billing Cycle, Due Dates & Payment Options",
+        "content": "VoxTel postpaid bills are generated on the 1st or 15th of every month depending on your activation date. Payment is due 15 days after bill generation. Customers can pay via UPI, credit/debit card, net banking, VoxTel mobile app, or any VoxTel retail store. Late payments incur a INR 100 fee after the grace period of 3 days. Instant payment confirmation SMS is delivered within 5 minutes.",
+        "score": 0.184
+      },
+      {
+        "chunk_id": "kb_bill_dispute",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Bill Dispute & Refund Policy",
+        "content": "If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.",
+        "score": 0.1581
+      },
+      {
+        "chunk_id": "kb_complaints_sla",
+        "source_type": "kb_document",
+        "category": "complaints",
+        "title": "Complaint Tracking & Resolution SLAs",
+        "content": "Network and signal complaints carry a target resolution SLA of 24 hours (high priority) to 48 hours (standard). Broadband technician visits are dispatched within 24 hours. Billing issues take up to 3 business days. Every registered complaint receives a unique ticket number (format CMP-XXXXX) and live SMS updates at each status change.",
+        "score": 0.0702
+      }
+    ],
+    "account_facts": [
+      "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+      "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+      "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+      "Latest complaint: CMP-80552 (Network) — 'I want to register a complaint about slow internet', status: open, priority: high. Note: Pending review."
+    ]
+  },
+  "response": {
+    "text": "नमस्ते आरव जी, आपके दिसंबर 2026 के बिल (INV-2026-1201) की राशि 749 रुपये है, जिसका भुगतान 5 जनवरी 2027 तक करना आवश्यक है। आपका वर्तमान प्लान 1 जनवरी 2027 तक वैध है। यदि आपको बिल से संबंधित कोई और सहायता चाहिए, तो मैं आपको हमारे बिलिंग विशेषज्ञ से जोड़ देता हूँ, जिनका टिकट संदर्भ CMP-80552 है।",
+    "english_draft": "नमस्ते आरव जी, आपके दिसंबर 2026 के बिल (INV-2026-1201) की राशि 749 रुपये है, जिसका भुगतान 5 जनवरी 2027 तक करना आवश्यक है। आपका वर्तमान प्लान 1 जनवरी 2027 तक वैध है। यदि आपको बिल से संबंधित कोई और सहायता चाहिए, तो मैं आपको हमारे बिलिंग विशेषज्ञ से जोड़ देता हूँ, जिनका टिकट संदर्भ CMP-80552 है।",
+    "provider": "gemini:gemini-3.1-flash-lite",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": true,
+    "provider": "edge-tts",
+    "voice": "hi-IN-SwaraNeural",
+    "audio_url": "/outputs/tts/tts_tr-f0dbf50dd3ef.mp3"
+  },
+  "handover": {
+    "triggered": false,
+    "escalation_score": 0.0,
+    "priority": "medium",
+    "queue_name": "General Multilingual Care",
+    "reasons": [
+      "Handled confidently by AI assistant"
+    ],
+    "ticket_code": null,
+    "ticket": null
+  },
+  "emergency": {
+    "detected": false,
+    "category": null,
+    "helpline": null,
+    "alert": null
+  }
+}

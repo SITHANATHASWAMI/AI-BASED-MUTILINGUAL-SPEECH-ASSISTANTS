@@ -1,0 +1,38 @@
+{
+  "document_id": "doc_984fb7bac7ee",
+  "source_language": "auto",
+  "source_text": "Your VoxTel monthly bill is Rs. 499 due on 15 January 2027.",
+  "translations": [
+    {
+      "language": "ta-IN",
+      "success": true,
+      "translated_text": "உங்கள் VoxTel மாதாந்திர கட்டணம் Rs. 499, இது 15 ஜனவரி 2027 அன்று செலுத்தப்பட வேண்டும்.",
+      "word_count": 13,
+      "files": [
+        {
+          "format": "pdf",
+          "filename": "doc_984fb7bac7ee_telecom_bill_ta-IN.pdf",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_984fb7bac7ee_telecom_bill_ta-IN.pdf",
+          "size_bytes": 28479,
+          "font_used": "VoxTelNirmala",
+          "url": "/api/document/doc_984fb7bac7ee/download/doc_984fb7bac7ee_telecom_bill_ta-IN.pdf"
+        },
+        {
+          "format": "docx",
+          "filename": "doc_984fb7bac7ee_telecom_bill_ta-IN.docx",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_984fb7bac7ee_telecom_bill_ta-IN.docx",
+          "size_bytes": 35486,
+          "url": "/api/document/doc_984fb7bac7ee/download/doc_984fb7bac7ee_telecom_bill_ta-IN.docx"
+        },
+        {
+          "format": "txt",
+          "filename": "doc_984fb7bac7ee_telecom_bill_ta-IN.txt",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_984fb7bac7ee_telecom_bill_ta-IN.txt",
+          "size_bytes": 194,
+          "url": "/api/document/doc_984fb7bac7ee/download/doc_984fb7bac7ee_telecom_bill_ta-IN.txt"
+        }
+      ]
+    }
+  ],
+  "success": true
+}

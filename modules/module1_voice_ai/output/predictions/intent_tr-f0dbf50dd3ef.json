@@ -1,0 +1,29 @@
+{
+  "trace_id": "tr-f0dbf50dd3ef",
+  "timestamp": "2026-12-31T14:29:14.545384+00:00",
+  "language": {
+    "language_code": "en-IN",
+    "language_name": "English (India)",
+    "confidence": 0.7143,
+    "method": "langdetect_statistical",
+    "is_code_mixed": false
+  },
+  "intent": "bill_inquiry",
+  "intent_confidence": 0.74,
+  "boosted_from_ml": "bill_inquiry",
+  "top_3_intents": [
+    {
+      "intent": "bill_inquiry",
+      "score": 0.3943
+    },
+    {
+      "intent": "bill_dispute",
+      "score": 0.245
+    },
+    {
+      "intent": "complaint_register",
+      "score": 0.0785
+    }
+  ],
+  "entities": {}
+}

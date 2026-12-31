@@ -1,0 +1,19 @@
+{
+  "share_code": "6b6b6461f7d12733",
+  "document_id": "doc_984fb7bac7ee",
+  "method": "qr",
+  "recipient": null,
+  "language_code": "ta-IN",
+  "include_original": false,
+  "file_paths": [
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_984fb7bac7ee_telecom_bill_ta-IN.pdf",
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_984fb7bac7ee_telecom_bill_ta-IN.docx",
+    "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_984fb7bac7ee_telecom_bill_ta-IN.txt"
+  ],
+  "created_at": "2026-12-31T14:28:31.253450+00:00",
+  "expires_at": "2027-01-03T14:28:31.253441+00:00",
+  "access_count": 2,
+  "status": "revoked",
+  "last_accessed": "2026-12-31T14:28:31.470022+00:00",
+  "revoked_at": "2026-12-31T14:28:31.488477+00:00"
+}

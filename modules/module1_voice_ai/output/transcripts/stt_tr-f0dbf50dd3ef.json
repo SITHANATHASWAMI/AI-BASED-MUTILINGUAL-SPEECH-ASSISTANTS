@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-f0dbf50dd3ef",
+  "timestamp": "2026-12-31T14:29:13.129030+00:00",
+  "source": "web_speech_api",
+  "engine": "web_speech_api",
+  "language_hint": null,
+  "stt_confidence": 0.92,
+  "audio_file": null,
+  "raw_text": "I want my bill details in Hindi",
+  "normalized_text": "I want my bill details in Hindi",
+  "augmented_text": "I want my bill details in Hindi",
+  "semantic_hints": [],
+  "applied_rules": []
+}

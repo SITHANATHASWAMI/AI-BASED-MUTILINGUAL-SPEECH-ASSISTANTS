@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-0569aa18df1b",
+  "timestamp": "2026-12-31T14:28:47.566432+00:00",
+  "success": true,
+  "provider": "edge-tts",
+  "voice": "hi-IN-SwaraNeural",
+  "language_code": "hi-IN",
+  "accent": "Indian Hindi",
+  "text_length": 252,
+  "size_bytes": 144144,
+  "audio_file": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module1_voice_ai\\output\\audio\\tts_tr-0569aa18df1b.mp3",
+  "audio_url": "/outputs/tts/tts_tr-0569aa18df1b.mp3",
+  "error": null
+}

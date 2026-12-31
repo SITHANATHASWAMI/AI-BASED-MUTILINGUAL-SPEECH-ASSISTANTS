@@ -1,9 +1,0 @@
-﻿# Full rules in modules/config/.gitignore
-.env
-modules/config/env/.env
-*.pyc
-__pycache__/
-.venv/
-venv/
-.DS_Store
-Thumbs.db
