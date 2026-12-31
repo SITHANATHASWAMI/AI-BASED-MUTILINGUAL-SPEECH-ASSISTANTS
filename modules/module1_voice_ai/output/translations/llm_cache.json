@@ -30,5 +30,29 @@
   "8b1fe39c61d869c1de4bda6eef9059e3bab67c3b2c87b3db21f0b4c8d16e7a6e": {
     "text": "வருகிறேன்",
     "engine": "gemini:gemini-3.1-flash-lite"
+  },
+  "11c5937ae41704471eeb2ee128ae8cd0b437cd0e2a6f781d830361c3c5c1e946": {
+    "text": "आपका VoxTel मासिक बिल INR 599 है, जो 5 जनवरी को देय है।",
+    "engine": "gemini:gemini-3.1-flash-lite"
+  },
+  "cf80957be94d7c578d0a7ad53f178bb693b66bb6358df7c150fdf94942d7c67a": {
+    "text": "உங்கள் VoxTel கட்டணம் INR 599, ஜனவரி 5-க்குள் செலுத்தப்பட வேண்டும்.",
+    "engine": "gemini:gemini-3.1-flash-lite"
+  },
+  "327070407861de0ab8fdf286e35ff248c91bdc4bb8918951a987f52547576a2a": {
+    "text": "Su factura de VoxTel es de INR 599 con vencimiento el 5 de enero.",
+    "engine": "gemini:gemini-3.1-flash-lite"
+  },
+  "ea0c503edd18060c848c3c37f8853eebc827f0b35b6df636443d87f3f3390c49": {
+    "text": "आपका VoxTel बिल INR 599 है जो 5 जनवरी तक देय है।",
+    "engine": "gemini:gemini-3.1-flash-lite"
+  },
+  "5ea13f8aafd84316729795cd0bfef053c0db42043f4314386aff31321f6cecd5": {
+    "text": "VoxTel பில் 599 ரூபாய்",
+    "engine": "google_gtx"
+  },
+  "f5cc24a6fd8603414bd6656661845ea6c52970e536613dee059fd70fa65b22ed": {
+    "text": "உங்கள் மாதாந்திர தொலைத்தொடர்பு கட்டணம் ரூ. 499, இது ஜனவரி 15-ஆம் தேதிக்குள் செலுத்தப்பட வேண்டும்.",
+    "engine": "gemini:gemini-3.1-flash-lite"
   }
 }

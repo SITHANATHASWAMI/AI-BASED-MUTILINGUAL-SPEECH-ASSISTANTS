@@ -1,11 +1,11 @@
 {
   "trace_id": "test-intent-1",
-  "timestamp": "2026-12-27T06:20:50.634181+00:00",
+  "timestamp": "2026-12-30T06:08:10.792357+00:00",
   "language": {
     "language_code": "en-IN",
     "language_name": "English (India)",
-    "confidence": 0.97,
-    "method": "langdetect_statistical",
+    "confidence": 0.96,
+    "method": "english_lexicon",
     "is_code_mixed": false
   },
   "intent": "bill_inquiry",
