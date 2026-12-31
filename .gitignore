@@ -1,4 +1,5 @@
-﻿.env
+﻿# Full rules in modules/config/.gitignore
+.env
 modules/config/env/.env
 *.pyc
 __pycache__/
