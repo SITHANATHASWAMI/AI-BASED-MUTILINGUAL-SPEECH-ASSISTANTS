@@ -143,6 +143,9 @@ class Settings:
     mysql_user: str = os.getenv("MYSQL_USER", "root")
     mysql_password: str = os.getenv("MYSQL_PASSWORD", "")
     mysql_database: str = os.getenv("MYSQL_DATABASE", "voxtel_telecom")
+    mysql_ssl: bool = os.getenv("MYSQL_SSL", "").strip().lower() in {"1", "true", "yes"} or any(
+        h in os.getenv("MYSQL_HOST", "").lower() for h in ("tidbcloud.com", "aivencloud.com")
+    )
     allow_unconnected_demo: bool = os.getenv("ALLOW_UNCONNECTED_DEMO", "true").lower() == "true"
 
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()

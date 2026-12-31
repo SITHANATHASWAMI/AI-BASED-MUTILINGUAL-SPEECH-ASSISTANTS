@@ -17,6 +17,16 @@ _last_error: Optional[str] = None
 _mysql_available: bool = False
 
 
+def get_mysql_connect_args(timeout: int = 8) -> Dict[str, Any]:
+    """Return PyMySQL connect_args with TLS/SSL enabled for cloud MySQL (TiDB/Aiven/RDS)."""
+    args: Dict[str, Any] = {"connect_timeout": timeout}
+    if settings.mysql_ssl:
+        import ssl
+
+        args["ssl"] = ssl.create_default_context()
+    return args
+
+
 def test_mysql_connection(include_db: bool = True) -> Dict[str, Any]:
     """Probe MySQL connectivity without masking credential or server errors."""
     global _last_error, _mysql_available
@@ -54,7 +64,7 @@ def test_mysql_connection(include_db: bool = True) -> Dict[str, Any]:
         probe_engine = create_engine(
             url,
             pool_pre_ping=True,
-            connect_args={"connect_timeout": 4},
+            connect_args=get_mysql_connect_args(timeout=6),
         )
         with probe_engine.connect() as conn:
             version = conn.execute(text("SELECT VERSION()")).scalar()
@@ -111,6 +121,7 @@ def get_engine() -> Optional[Engine]:
         pool_recycle=1800,
         pool_size=5,
         max_overflow=10,
+        connect_args=get_mysql_connect_args(timeout=8),
     )
     _SessionLocal = sessionmaker(bind=_engine, autoflush=False, autocommit=False)
     return _engine

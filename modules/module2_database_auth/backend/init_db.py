@@ -14,7 +14,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from modules.module1_voice_ai.backend.config.settings import ensure_output_dirs, get_module_output_dir, settings, write_module_output
-from modules.module2_database_auth.backend.connection import reset_engine, test_mysql_connection
+from modules.module2_database_auth.backend.connection import get_mysql_connect_args, reset_engine, test_mysql_connection
 from modules.module2_database_auth.backend.models import (
     Base,
     Bill,
@@ -42,7 +42,8 @@ def init_mysql_database() -> dict:
     # Always copy schema.sql to module output folder as documented artifact
     schema_src = Path(__file__).parent.parent / "schema.sql"
     schema_dst = out_dir / "schema_export.sql"
-    shutil.copyfile(schema_src, schema_dst)
+    if schema_src.exists():
+        shutil.copyfile(schema_src, schema_dst)
 
     server_check = test_mysql_connection(include_db=False)
     if not server_check["connected"]:
@@ -58,7 +59,11 @@ def init_mysql_database() -> dict:
         return report
 
     # Create database
-    server_engine = create_engine(settings.mysql_server_url, pool_pre_ping=True)
+    server_engine = create_engine(
+        settings.mysql_server_url,
+        pool_pre_ping=True,
+        connect_args=get_mysql_connect_args(timeout=10),
+    )
     with server_engine.connect() as conn:
         conn.execute(
             text(
@@ -70,7 +75,11 @@ def init_mysql_database() -> dict:
     server_engine.dispose()
 
     # Create tables via SQLAlchemy ORM metadata
-    db_engine = create_engine(settings.mysql_url, pool_pre_ping=True)
+    db_engine = create_engine(
+        settings.mysql_url,
+        pool_pre_ping=True,
+        connect_args=get_mysql_connect_args(timeout=10),
+    )
     Base.metadata.create_all(db_engine)
 
     from sqlalchemy.orm import sessionmaker
