@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="VoxTel Multilingual Telecom Speech Assistant",
-    version="2.4.0",
+    version="2.5.0",
     lifespan=lifespan,
 )
 
@@ -124,15 +124,59 @@ def document_translator():
     return JSONResponse({"error": "Document translator page not found"}, status_code=404)
 
 
+@app.get("/shared/{share_code}")
+def view_shared_document(share_code: str):
+    """Branded public page for viewing and downloading a shared translated document."""
+    import html as _html
+    from fastapi.responses import HTMLResponse
+    from modules.module4_document_translation.backend.sharing_service import sharing_service
+    from modules.module4_document_translation.backend.translation_engine import translation_engine
+
+    share_info = sharing_service.get_share_info(share_code, increment_access=True)
+    if not share_info:
+        return HTMLResponse("<h2>Share link not found</h2><p><a href='/document-translator'>Back to VoxTel Translator</a></p>", status_code=404)
+    if share_info.get("status") in {"expired", "revoked"}:
+        return HTMLResponse(f"<h2>Share link { _html.escape(share_info['status']) }</h2><p><a href='/document-translator'>Translate a new document</a></p>", status_code=410)
+
+    doc_id = share_info["document_id"]
+    tr_data = translation_engine.get_translation_result(doc_id) or {}
+    cards = []
+    for tr in tr_data.get("translations", []):
+        if not tr.get("success"):
+            continue
+        lang = _html.escape(str(tr.get("language", "")))
+        txt = _html.escape(str(tr.get("translated_text", "")))
+        links = "".join(
+            f'<a class="btn" href="/api/document/{_html.escape(doc_id)}/download/{_html.escape(f["filename"])}" download>⬇ {_html.escape(str(f.get("format","file")).upper())}</a>'
+            for f in tr.get("files", [])
+        )
+        cards.append(f'<div class="card"><h3>🌐 {lang}</h3><pre>{txt}</pre><div class="btns">{links}</div></div>')
+
+    body = "".join(cards) or "<p>No translated files found for this document.</p>"
+    page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared Document — VoxTel Global</title>
+<style>body{{margin:0;padding:28px 18px;font-family:"Plus Jakarta Sans",Segoe UI,sans-serif;background:#f3f6ff;color:#111834}}
+.wrap{{max-width:860px;margin:0 auto}}.hero{{background:linear-gradient(125deg,#312e81,#4f46e5,#0d9488);color:#fff;padding:22px 26px;border-radius:18px;margin-bottom:20px}}
+.card{{background:#fff;border:1px solid #dfe5f5;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 14px rgba(17,24,52,.06)}}
+pre{{white-space:pre-wrap;background:#f8faff;border:1px solid #dfe5f5;border-radius:10px;padding:14px;font-family:inherit;line-height:1.6}}
+.btns{{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}}
+.btn{{background:#eef2ff;color:#312e81;border:1px solid #a5b4fc;border-radius:9px;padding:8px 14px;text-decoration:none;font-weight:700;font-size:13px}}
+.btn-home{{display:inline-block;margin-top:8px;color:#fff;text-decoration:underline;font-size:13px}}</style></head>
+<body><div class="wrap"><div class="hero"><h1 style="margin:0 0 4px;font-size:22px">VoxTel Global · Shared Translation</h1>
+<div>Expires: {_html.escape(str(share_info.get("expires_at","")))} · Views: {int(share_info.get("access_count",0))}</div>
+<a class="btn-home" href="/document-translator">Translate another document →</a></div>{body}</div></body></html>"""
+    return HTMLResponse(page)
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": "2.4", "serverless": IS_SERVERLESS}
+    return {"status": "ok", "version": "2.5", "serverless": IS_SERVERLESS}
 
 
 @app.get("/health-check")
 def health_check():
     return {
-        "status": "ok", "version": "2.4",
+        "status": "ok", "version": "2.5",
         "document_translator_exists": (MOD4_FRONTEND / "document_translator.html").exists(),
         "frontend_dir": str(FRONTEND_DIR),
         "mod4_frontend": str(MOD4_FRONTEND),

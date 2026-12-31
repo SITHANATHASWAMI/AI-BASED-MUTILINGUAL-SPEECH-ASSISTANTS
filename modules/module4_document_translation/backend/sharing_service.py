@@ -31,6 +31,7 @@ class SharingService:
         language_code: str = "en-IN",
         include_original: bool = False,
         file_paths: list = None,
+        base_url_override: Optional[str] = None,
     ) -> dict:
         """
         Create a shareable link for translated document.
@@ -72,9 +73,13 @@ class SharingService:
         share_metadata_path = self.share_dir / f"{share_code}.json"
         share_metadata_path.write_text(json.dumps(share_data, indent=2))
         
-        # Generate share URL
-        base_url = settings.base_url or "https://ai-based-mutilingual-speech-assista-three.vercel.app"
-        share_url = f"{base_url}/shared/{share_code}"
+        # Generate share URL pointing to the live FastAPI share endpoint
+        base_url = (
+            (base_url_override or "").rstrip("/")
+            or settings.base_url.rstrip("/")
+            or "https://ai-based-mutilingual-speech-assista-three.vercel.app"
+        )
+        share_url = f"{base_url}/api/document/shared/{share_code}"
         
         result = {
             "success": True,

@@ -1,0 +1,8 @@
+[project]
+name = "voxtel-multilingual-speech-assistant"
+version = "2.5.0"
+description = "VoxTel Global — AI-Based Multilingual Telecom Speech Assistant (Task 15)"
+requires-python = ">=3.11"
+
+[tool.vercel]
+entrypoint = "modules.module1_voice_ai.backend.api.main:app"

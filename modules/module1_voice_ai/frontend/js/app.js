@@ -64,11 +64,22 @@
     if (sosLang && [...sosLang.options].some((o) => o.value === state.selectedLang)) {
       sosLang.value = state.selectedLang;
     }
+    const docLang = document.getElementById("doc-target-lang");
+    if (docLang && state.selectedLang !== "auto" && [...docLang.options].some((o) => o.value === state.selectedLang)) {
+      docLang.value = state.selectedLang;
+    }
+    const topLang = document.getElementById("global-lang-select");
+    if (topLang && state.selectedLang !== "auto" && [...topLang.options].some((o) => o.value === state.selectedLang)) {
+      topLang.value = state.selectedLang;
+    }
 
     // Translate the entire Login page AND authenticated website!
     if (applyWholeSite && state.selectedLang !== "auto" && window.VoxTelSiteI18n) {
       await window.VoxTelSiteI18n.applyLanguage(state.selectedLang, state.selectedLangName);
-      if (state.initialized) renderWelcome();
+      if (state.initialized) {
+        const list = document.getElementById("messages-list");
+        if (list && list.querySelector(".welcome-box")) renderWelcome();
+      }
     }
   }
 
@@ -153,17 +164,18 @@
 
   function renderWelcome() {
     const first = (state.user?.full_name || "Friend").split(" ")[0];
+    const t = (k, fb) => window.VoxTelSiteI18n?.getString(k, fb) || fb;
     document.getElementById("messages-list").innerHTML = `
       <div class="welcome-box">
         <div class="ai-orb-hero" aria-hidden="true"></div>
-        <h3>Hi ${escapeHtml(first)}, how can VoxTel AI help today?</h3>
-        <p>Speak naturally or type in any of <strong>7,923 world languages</strong>. I can check live bills, recommend 5G plans, track complaints, escalate to a human agent, or guide you along the safest emergency route.</p>
+        <h3>${escapeHtml(t("welcome_title_pre", "Hi"))} ${escapeHtml(first)}${escapeHtml(t("welcome_title_post", ", how can VoxTel AI help today?"))}</h3>
+        <p>${escapeHtml(t("welcome_desc", "Speak naturally or type in any of our 8 core tested voice languages (or extended ISO 639-3 text translation). Check live bills, 5G plans, complaints, human-agent handover, or emergency routes."))}</p>
         <div class="welcome-caps">
           <span class="welcome-cap">🎤 Live Voice STT</span>
-          <span class="welcome-cap">🌐 7,923 Languages</span>
+          <span class="welcome-cap">🌐 8 Core Voices + ISO</span>
           <span class="welcome-cap">🗄️ Live MySQL + RAG</span>
           <span class="welcome-cap">🔊 Neural TTS</span>
-          <span class="welcome-cap">🚨 Emergency Route</span>
+          <span class="welcome-cap">👤 Agent Handover</span>
         </div>
       </div>`;
   }
@@ -1068,6 +1080,13 @@
         onEnd: () => drawerMic.classList.remove("recording"),
       });
       if (ok) drawerMic.classList.add("recording");
+    });
+    document.getElementById("global-lang-select")?.addEventListener("change", async (e) => {
+      const sel = e.target;
+      const code = sel.value;
+      const label = sel.options[sel.selectedIndex]?.text || code;
+      await setSelectedLanguage(code, label, true);
+      toast(`${window.VoxTelSiteI18n?.getString("switch_toast", "Language changed to")} ${label}`);
     });
     document.getElementById("retrain-btn")?.addEventListener("click", async () => {
       const res = await window.VoxTelAPI.retrainModules();

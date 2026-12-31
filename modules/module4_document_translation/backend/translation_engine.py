@@ -135,6 +135,33 @@ class DocumentTranslationEngine:
             "url": f"/api/document/{document_id}/download/{filename}",
         }
 
+    def _find_unicode_font(self, target_lang: str = "") -> Optional[tuple[str, str]]:
+        """Locate a TTF font supporting Indic/multilingual scripts when available."""
+        candidates = [
+            ("VoxTelNirmala", Path("C:/Windows/Fonts/Nirmala.ttf")),
+            ("VoxTelNotoSans", Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf")),
+            ("VoxTelDejaVu", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")),
+            ("VoxTelLatha", Path("C:/Windows/Fonts/latha.ttf")),
+            ("VoxTelMangal", Path("C:/Windows/Fonts/mangal.ttf")),
+            ("VoxTelArialUni", Path("C:/Windows/Fonts/ARIALUNI.TTF")),
+        ]
+        # Prefer script-specific Noto fonts on Linux when present
+        short = (target_lang or "").split("-")[0].lower()
+        script_noto = {
+            "ta": ("VoxTelNotoTamil", Path("/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf")),
+            "hi": ("VoxTelNotoDev", Path("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf")),
+            "te": ("VoxTelNotoTel", Path("/usr/share/fonts/truetype/noto/NotoSansTelugu-Regular.ttf")),
+            "kn": ("VoxTelNotoKan", Path("/usr/share/fonts/truetype/noto/NotoSansKannada-Regular.ttf")),
+            "bn": ("VoxTelNotoBen", Path("/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf")),
+            "ar": ("VoxTelNotoAr", Path("/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf")),
+        }
+        if short in script_noto:
+            candidates.insert(0, script_noto[short])
+        for font_name, path in candidates:
+            if path.exists():
+                return (font_name, str(path))
+        return None
+
     async def _generate_pdf(
         self,
         document_id: str,
@@ -143,62 +170,104 @@ class DocumentTranslationEngine:
         original_filename: str,
         preserve_layout: bool,
     ) -> dict:
-        """Generate PDF file with translated text."""
+        """Generate PDF file with translated text and Unicode font support."""
         try:
-            from reportlab.lib.pagesizes import letter, A4
+            from reportlab.lib.pagesizes import A4
             from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
             from reportlab.lib.units import inch
             from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
             from reportlab.pdfbase import pdfmetrics
             from reportlab.pdfbase.ttfonts import TTFont
-            
+            from reportlab.lib import colors
+
             base_name = Path(original_filename).stem
             filename = f"{document_id}_{base_name}_{target_lang}.pdf"
             output_path = self.output_dir / filename
-            
-            # Create PDF
-            doc = SimpleDocTemplate(str(output_path), pagesize=A4)
+
+            font_name = "Helvetica"
+            font_info = self._find_unicode_font(target_lang)
+            if font_info:
+                reg_name, font_path = font_info
+                try:
+                    if reg_name not in pdfmetrics.getRegisteredFontNames():
+                        pdfmetrics.registerFont(TTFont(reg_name, font_path))
+                    font_name = reg_name
+                except Exception as fe:
+                    print(f"Unicode font registration warning ({font_path}): {fe}")
+
+            doc = SimpleDocTemplate(
+                str(output_path),
+                pagesize=A4,
+                leftMargin=0.75 * inch,
+                rightMargin=0.75 * inch,
+                topMargin=0.75 * inch,
+                bottomMargin=0.75 * inch,
+            )
             story = []
             styles = getSampleStyleSheet()
-            
-            # Create custom style for better multilingual support
-            custom_style = ParagraphStyle(
-                'CustomStyle',
-                parent=styles['Normal'],
-                fontSize=12,
-                leading=18,
-                alignment=0,  # Left align
-                spaceAfter=12,
+
+            title_style = ParagraphStyle(
+                "VoxTelTitle",
+                parent=styles["Heading1"],
+                fontName=font_name,
+                fontSize=16,
+                leading=22,
+                textColor=colors.HexColor("#312e81"),
+                spaceAfter=10,
             )
-            
-            # Split text into paragraphs
+            meta_style = ParagraphStyle(
+                "VoxTelMeta",
+                parent=styles["Normal"],
+                fontName=font_name,
+                fontSize=9,
+                leading=13,
+                textColor=colors.HexColor("#64748b"),
+                spaceAfter=16,
+            )
+            custom_style = ParagraphStyle(
+                "VoxTelBody",
+                parent=styles["Normal"],
+                fontName=font_name,
+                fontSize=11.5,
+                leading=17,
+                textColor=colors.HexColor("#111834"),
+                alignment=0,
+                spaceAfter=10,
+            )
+
+            safe_name = original_filename.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            story.append(Paragraph(f"VoxTel Global · Translated Document ({target_lang.upper()})", title_style))
+            story.append(Paragraph(f"Source file: {safe_name}  |  Document ID: {document_id}", meta_style))
+
+            # Split text into paragraphs and preserve line breaks cleanly
             paragraphs = translated_text.split("\n\n")
-            
             for para in paragraphs:
                 if para.strip():
-                    # Escape special characters for reportlab
-                    para_escaped = para.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                    p = Paragraph(para_escaped, custom_style)
-                    story.append(p)
-                    story.append(Spacer(1, 0.2 * inch))
-            
-            # Build PDF
+                    para_escaped = (
+                        para.strip()
+                        .replace("&", "&amp;")
+                        .replace("<", "&lt;")
+                        .replace(">", "&gt;")
+                        .replace("\n", "<br/>")
+                    )
+                    story.append(Paragraph(para_escaped, custom_style))
+                    story.append(Spacer(1, 0.12 * inch))
+
             doc.build(story)
-            
+
             return {
                 "format": "pdf",
                 "filename": filename,
                 "path": str(output_path),
                 "size_bytes": output_path.stat().st_size,
+                "font_used": font_name,
                 "url": f"/api/document/{document_id}/download/{filename}",
             }
-            
+
         except ImportError:
-            # Fallback: create a simple text file if reportlab not available
             return await self._generate_txt(document_id, target_lang, translated_text, original_filename)
         except Exception as e:
             print(f"PDF generation error: {e}")
-            # Fallback to text
             return await self._generate_txt(document_id, target_lang, translated_text, original_filename)
 
     async def _generate_docx(

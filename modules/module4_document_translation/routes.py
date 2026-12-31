@@ -6,7 +6,7 @@ import asyncio
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
 from modules.module4_document_translation.backend.document_processor import document_processor
@@ -179,7 +179,7 @@ def download_translated_file(document_id: str, filename: str):
 
 
 @router.post("/{document_id}/share")
-def share_document(document_id: str, request: DocumentShareRequest):
+def share_document(document_id: str, request: DocumentShareRequest, http_request: Request):
     """
     Share translated document via email, WhatsApp, link, or QR code.
     """
@@ -194,7 +194,8 @@ def share_document(document_id: str, request: DocumentShareRequest):
         if trans.get("success") and trans.get("files"):
             file_paths.extend([f["path"] for f in trans["files"]])
     
-    # Create share
+    # Create share using active request origin so links work on both localhost and Vercel
+    origin = str(http_request.base_url).rstrip("/")
     share_result = sharing_service.create_share(
         document_id=document_id,
         method=request.method,
@@ -203,6 +204,7 @@ def share_document(document_id: str, request: DocumentShareRequest):
         language_code=request.language_code,
         include_original=request.include_original,
         file_paths=file_paths,
+        base_url_override=origin,
     )
     
     if not share_result.get("success"):
