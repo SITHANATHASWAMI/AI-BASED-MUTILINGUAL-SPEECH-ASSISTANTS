@@ -176,16 +176,38 @@ window.VoxTelExtras = (() => {
 })();
 
 /* ============================================================
-   INLINE DOCUMENT TRANSLATOR — tab functionality
+   INLINE DOCUMENT TRANSLATOR — tab functionality (fixed API & sharing)
    ============================================================ */
 window.VoxTelDocTab = (() => {
   let selectedFile = null;
+
+  function escapeHtml(str) {
+    if (window.VoxTelViews?.escapeHtml) return window.VoxTelViews.escapeHtml(str);
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function tr(key, fallback) {
+    return window.VoxTelSiteI18n?.getString(key, fallback) || fallback;
+  }
 
   function init() {
     const dropzone  = document.getElementById("doc-dropzone");
     const fileInput = document.getElementById("doc-file-input");
     const btn       = document.getElementById("doc-translate-btn");
-    if (!dropzone) return;
+    if (!dropzone || dropzone.dataset.bound === "1") return;
+    dropzone.dataset.bound = "1";
+
+    // Keyboard access on drop zone
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
 
     // File input change
     fileInput.addEventListener("change", () => {
@@ -193,9 +215,9 @@ window.VoxTelDocTab = (() => {
     });
 
     // Drag & drop
-    dropzone.addEventListener("dragover",  e => { e.preventDefault(); dropzone.classList.add("drag-over"); });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag-over"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
-    dropzone.addEventListener("drop", e => {
+    dropzone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("drag-over");
       if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
@@ -206,6 +228,11 @@ window.VoxTelDocTab = (() => {
   }
 
   function selectFile(file) {
+    if (file.size > 10 * 1024 * 1024) {
+      const body = document.getElementById("doc-results-body");
+      if (body) body.innerHTML = renderError("File exceeds 10 MB limit. Please upload a smaller file.");
+      return;
+    }
     selectedFile = file;
     const nameEl = document.getElementById("doc-file-name");
     nameEl.textContent = "✅ " + file.name + "  (" + (file.size / 1024).toFixed(1) + " KB)";
@@ -224,80 +251,185 @@ window.VoxTelDocTab = (() => {
 
     const targetLang = document.getElementById("doc-target-lang").value;
     const sourceLang = document.getElementById("doc-source-lang").value;
-    const formats    = [...document.querySelectorAll(".doc-fmt-chip input:checked")].map(i => i.value);
+    const formats    = [...document.querySelectorAll(".doc-fmt-chip input:checked")].map((i) => i.value);
+    const activeFormats = formats.length ? formats : ["pdf"];
 
     btn.disabled = true;
     progress.hidden = false;
+    badge.hidden = true;
     body.innerHTML = "";
-
-    // Animate progress
-    const steps = [
-      [15, "📤 Uploading file…"],
-      [40, "🔍 Extracting text with OCR…"],
-      [70, "🌐 Translating to " + targetLang + "…"],
-      [90, "📄 Generating output files…"],
-    ];
-    for (const [pct, msg] of steps) {
-      fill.style.width = pct + "%";
-      label.textContent = msg;
-      await new Promise(r => setTimeout(r, 600));
-    }
+    fill.style.width = "30%";
+    label.textContent = tr("doc_processing", "🔍 Extracting text & translating with Gemini AI…");
 
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
       formData.append("source_language", sourceLang);
-      formData.append("target_languages", JSON.stringify([targetLang]));
-      formData.append("output_formats", JSON.stringify(formats.length ? formats : ["pdf"]));
+      // FastAPI expects comma-separated strings (NOT JSON arrays)
+      formData.append("target_languages", targetLang);
+      formData.append("output_formats", activeFormats.join(","));
+      formData.append("ocr_engine", "gemini");
 
       const res = await fetch("/api/document/upload", { method: "POST", body: formData });
       const data = await res.json();
 
       fill.style.width = "100%";
-      label.textContent = "✅ Done!";
-
-      if (data.success !== false) {
-        badge.textContent = "✅ Translated";
-        badge.hidden = false;
-        renderResult(data, targetLang, formats);
+      if (!res.ok || data.success === false) {
+        label.textContent = "❌ Error";
+        body.innerHTML = renderError(data.detail || data.error || ("HTTP " + res.status));
       } else {
-        body.innerHTML = renderError(data.error || "Translation failed");
+        label.textContent = "✅ " + tr("doc_done", "Translation complete!");
+        badge.textContent = "✅ " + tr("doc_badge_ok", "Translated");
+        badge.hidden = false;
+        renderResult(data, targetLang);
       }
     } catch (err) {
       fill.style.width = "100%";
       label.textContent = "❌ Error";
       body.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { progress.hidden = true; fill.style.width = "0%"; }, 2600);
     }
-
-    btn.disabled = false;
-    setTimeout(() => { progress.hidden = true; fill.style.width = "0%"; }, 3000);
   }
 
-  function renderResult(data, lang, formats) {
-    const body = document.getElementById("doc-results-body");
-    const docId = data.document_id || "doc";
-    const text  = data.extracted_text || data.translations?.[0]?.translated_text || "Translation complete.";
-    const preview = text.length > 200 ? text.slice(0, 200) + "…" : text;
+  function triggerBlobDownload(fileObj, docId) {
+    if (fileObj.data_base64) {
+      const bin = atob(fileObj.data_base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: fileObj.mime_type || "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileObj.filename || `translated.${fileObj.format || "txt"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = fileObj.url || `/api/document/${encodeURIComponent(docId)}/download/${encodeURIComponent(fileObj.filename)}`;
+    a.download = fileObj.filename || "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
 
-    const dlBtns = formats.map(f =>
-      `<button class="doc-dl-btn" onclick="window.open('/api/document/${docId}/download/${docId}.${f}')">⬇ ${f.toUpperCase()}</button>`
+  function openUnicodePrintPdf(title, langCode, translatedText) {
+    const win = window.open("", "_blank", "width=880,height=720");
+    if (!win) {
+      alert("Please allow pop-ups to save a Unicode PDF.");
+      return;
+    }
+    const safeTitle = escapeHtml(title || "Translated Document");
+    const safeBody = escapeHtml(translatedText || "");
+    win.document.write(`<!DOCTYPE html><html lang="${escapeHtml((langCode || "en").split("-")[0])}"><head><meta charset="utf-8"><title>${safeTitle}</title>
+<style>body{font-family:"Nirmala UI","Noto Sans Tamil","Noto Sans Devanagari","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Bengali","Segoe UI",sans-serif;margin:32px;color:#111834;line-height:1.7}
+h1{font-size:20px;color:#312e81;border-bottom:2px solid #e0e7ff;padding-bottom:8px;margin-bottom:16px}
+pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
+.bar{margin-bottom:18px}.bar button{padding:8px 16px;background:#4f46e5;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+@media print{.bar{display:none}}</style></head><body>
+<div class="bar"><button onclick="window.print()">🖨 Print / Save as PDF</button></div>
+<h1>${safeTitle} (${escapeHtml(langCode || "")})</h1><pre>${safeBody}</pre></body></html>`);
+    win.document.close();
+  }
+
+  function renderResult(data, lang) {
+    const body = document.getElementById("doc-results-body");
+    const badge = document.getElementById("doc-result-badge");
+    const docId = data.document_id;
+    const trObj = (data.translations || [])[0] || {};
+    if (!trObj.success) {
+      badge.textContent = "❌ Failed";
+      badge.hidden = false;
+      body.innerHTML = renderError(trObj.error || data.error || "Translation failed for this document.");
+      return;
+    }
+
+    const translated = trObj.translated_text || "";
+    const original = data.extracted_preview || "";
+    const files = trObj.files || [];
+    const chunksInfo = trObj.chunks_total > 1 ? ` · Sections: <strong>${trObj.chunks_translated}/${trObj.chunks_total}</strong>` : "";
+    const engineInfo = trObj.engine_used ? ` · Engine: <strong>${escapeHtml(trObj.engine_used)}</strong>` : "";
+    const dlBtns = files.map((f, idx) =>
+      `<button type="button" class="doc-dl-btn" data-dl-idx="${idx}">⬇ ${escapeHtml((f.format || "file").toUpperCase())}</button>`
     ).join("");
 
     body.innerHTML = `
       <div class="doc-result-item">
-        <div class="doc-result-lang">🌐 Translated → ${lang}</div>
-        <div class="doc-result-text">${preview}</div>
+        <div class="doc-result-lang">🌐 ${escapeHtml(tr("doc_translated_to", "Translated →"))} ${escapeHtml(trObj.language || lang)}</div>
+        <div class="doc-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${escapeHtml(tr("doc_pages", "Pages"))}: <strong>${data.page_count || 1}</strong> · ${escapeHtml(tr("doc_words", "Words"))}: <strong>${trObj.word_count || data.word_count || 0}</strong>${chunksInfo}${engineInfo}</div>
+        <div class="doc-view-toggle" style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="doc-dl-btn" id="doc-tab-trans" style="background:#4f46e5;color:#fff;border-color:#4f46e5;">Translated</button>
+          ${original ? `<button type="button" class="doc-dl-btn" id="doc-tab-orig">Original</button>` : ""}
+          <button type="button" class="doc-dl-btn" id="doc-copy-btn">📋 Copy</button>
+        </div>
+        <div class="doc-result-text" id="doc-preview-box">${escapeHtml(translated)}</div>
         <div class="doc-result-actions">
           ${dlBtns}
-          <button class="doc-dl-btn" onclick="window.open('/document-translator')">🔗 Full View</button>
+          <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="qr">📱 ${escapeHtml(tr("doc_share_qr", "QR & Link"))}</button>
+          <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="whatsapp">💬 WhatsApp</button>
         </div>
+        <div id="doc-inline-share"></div>
       </div>`;
+
+    body.querySelectorAll("[data-dl-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => triggerBlobDownload(files[Number(btn.dataset.dlIdx)], docId));
+    });
+    document.getElementById("doc-copy-btn")?.addEventListener("click", (e) => {
+      navigator.clipboard?.writeText(translated).then(() => {
+        e.currentTarget.textContent = "✅ Copied";
+        setTimeout(() => { e.currentTarget.textContent = "📋 Copy"; }, 1800);
+      });
+    });
+    const box = document.getElementById("doc-preview-box");
+    const tabT = document.getElementById("doc-tab-trans");
+    const tabO = document.getElementById("doc-tab-orig");
+    tabT?.addEventListener("click", () => {
+      box.textContent = translated;
+      tabT.style.background = "#4f46e5"; tabT.style.color = "#fff";
+      if (tabO) { tabO.style.background = ""; tabO.style.color = ""; }
+    });
+    tabO?.addEventListener("click", () => {
+      box.textContent = original;
+      tabO.style.background = "#4f46e5"; tabO.style.color = "#fff";
+      tabT.style.background = ""; tabT.style.color = "";
+    });
+
+    body.querySelectorAll("[data-doc-share]").forEach((sbtn) => {
+      sbtn.addEventListener("click", async () => {
+        const out = document.getElementById("doc-inline-share");
+        const method = sbtn.dataset.docShare;
+        out.innerHTML = `<div class="doc-share-box">${escapeHtml(tr("doc_share_wait", "Generating share link…"))}</div>`;
+        try {
+          const sr = await fetch(`/api/document/${encodeURIComponent(docId)}/share`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ document_id: docId, method, language_code: trObj.language || lang }),
+          });
+          const sd = await sr.json();
+          if (!sr.ok || !sd.success) throw new Error(sd.detail || sd.error || "Share failed");
+          const prettyUrl = sd.share_url.replace("/api/document/shared/", "/shared/");
+          if (method === "whatsapp" && sd.whatsapp_url) window.open(sd.whatsapp_url, "_blank");
+          if (method === "qr") navigator.clipboard?.writeText(prettyUrl).catch(() => {});
+          out.innerHTML = `
+            <div class="doc-share-box">
+              <div><strong>${escapeHtml(tr("doc_share_link_lbl", "Share Link"))}:</strong> <a href="${escapeHtml(prettyUrl)}" target="_blank">${escapeHtml(prettyUrl)}</a></div>
+              ${sd.qr_code_url ? `<img src="${escapeHtml(sd.qr_code_url)}" alt="QR Code" />` : ""}
+            </div>`;
+        } catch (err) {
+          out.innerHTML = `<div class="doc-share-box doc-share-err">❌ ${escapeHtml(err.message)}</div>`;
+        }
+      });
+    });
   }
 
   function renderError(msg) {
-    return `<div class="doc-results-empty" style="color:#f87171">
-      ❌ ${msg}<br/><br/>
-      <a href="/document-translator" target="_blank" style="color:#a5b4fc">Try the full translator →</a>
+    return `<div class="doc-results-empty doc-error">
+      ❌ ${escapeHtml(msg)}<br/><br/>
+      <a href="/document-translator" target="_blank">Open full translator →</a>
     </div>`;
   }
 
