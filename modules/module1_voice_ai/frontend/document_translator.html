@@ -489,25 +489,62 @@
 
           const id = data.document_id;
           const tr = (data.translations || [])[0] || {};
-          const translated = tr.translated_text || data.extracted_text || 'Translation complete.';
+          if (!tr.success) {
+            throw new Error(tr.error || data.error || 'Translation failed');
+          }
+          const translated = tr.translated_text || '';
           const files = tr.files || [];
-          const dlBtns = files.map(f =>
-            `<a class="dt-dl" href="/api/document/${encodeURIComponent(id)}/download/${encodeURIComponent(f.filename)}" download>⬇ ${esc((f.format || 'file').toUpperCase())}</a>`
+          const chunksInfo = tr.chunks_total > 1 ? ` · Sections: <strong>${tr.chunks_translated}/${tr.chunks_total}</strong>` : '';
+          const engineInfo = tr.engine_used ? ` · Engine: <strong>${esc(tr.engine_used)}</strong>` : '';
+          const dlBtns = files.map((f, idx) =>
+            `<button type="button" class="dt-dl" data-dl-idx="${idx}">⬇ ${esc((f.format || 'file').toUpperCase())}</button>`
           ).join('');
+          const needsPrintPdf = !files.some(f => f.format === 'pdf' && f.unicode_pdf);
 
           results.innerHTML = `
             <div class="dt-result-item">
               <div class="dt-result-lang">🌐 ${esc(t('doc_translated_to', 'Translated →'))} ${esc(tr.language || tgt)}</div>
-              <div class="dt-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${esc(t('doc_pages', 'Pages'))}: <strong>${data.page_count || 1}</strong> · ${esc(t('doc_words', 'Words'))}: <strong>${tr.word_count || data.word_count || 0}</strong></div>
-              <div class="dt-result-text">${esc(translated)}</div>
+              <div class="dt-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${esc(t('doc_pages', 'Pages'))}: <strong>${data.page_count || 1}</strong> · ${esc(t('doc_words', 'Words'))}: <strong>${tr.word_count || data.word_count || 0}</strong>${chunksInfo}${engineInfo}</div>
+              <div class="dt-result-text" id="dt-res-txt">${esc(translated)}</div>
               <div class="dt-result-btns">
                 ${dlBtns}
+                <button type="button" class="dt-dl" id="dt-copy-btn">📋 Copy</button>
+                ${needsPrintPdf ? `<button type="button" class="dt-dl dt-dl-share" id="dt-print-pdf">🖨 Save Unicode PDF</button>` : ''}
                 <button type="button" class="dt-dl dt-dl-share" data-share="qr">📱 ${esc(t('doc_share_qr', 'QR & Link'))}</button>
                 <button type="button" class="dt-dl dt-dl-wa" data-share="whatsapp">💬 WhatsApp</button>
                 <button type="button" class="dt-dl dt-dl-mail" data-share="email">✉️ Email</button>
               </div>
               <div id="dt-share-out"></div>
             </div>`;
+
+          results.querySelectorAll('[data-dl-idx]').forEach(dbtn => {
+            dbtn.addEventListener('click', () => {
+              const f = files[Number(dbtn.dataset.dlIdx)];
+              if (f.data_base64) {
+                const bin = atob(f.data_base64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([bytes], { type: f.mime_type || 'application/octet-stream' }));
+                const a = document.createElement('a'); a.href = url; a.download = f.filename;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+              } else {
+                window.open(`/api/document/${encodeURIComponent(id)}/download/${encodeURIComponent(f.filename)}`, '_blank');
+              }
+            });
+          });
+          document.getElementById('dt-copy-btn')?.addEventListener('click', e => {
+            navigator.clipboard?.writeText(translated).then(() => {
+              e.currentTarget.textContent = '✅ Copied';
+              setTimeout(() => { e.currentTarget.textContent = '📋 Copy'; }, 1800);
+            });
+          });
+          document.getElementById('dt-print-pdf')?.addEventListener('click', () => {
+            const w = window.open('', '_blank', 'width=880,height=720');
+            if (!w) return;
+            w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(data.original_filename || 'Translated')}</title><style>body{font-family:"Nirmala UI","Noto Sans Tamil","Noto Sans Devanagari","Segoe UI",sans-serif;margin:32px;line-height:1.7}pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}@media print{button{display:none}}</style></head><body><button onclick="window.print()">🖨 Print / Save as PDF</button><h2>${esc(data.original_filename || 'Document')} (${esc(tr.language || tgt)})</h2><pre>${esc(translated)}</pre></body></html>`);
+            w.document.close();
+          });
 
           results.querySelectorAll('[data-share]').forEach(sbtn => {
             sbtn.addEventListener('click', () => handleShare(id, tr.language || tgt, sbtn.dataset.share));

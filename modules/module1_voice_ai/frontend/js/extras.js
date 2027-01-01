@@ -284,30 +284,115 @@ window.VoxTelDocTab = (() => {
     }
   }
 
+  function triggerBlobDownload(fileObj, docId) {
+    if (fileObj.data_base64) {
+      const bin = atob(fileObj.data_base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: fileObj.mime_type || "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileObj.filename || `translated.${fileObj.format || "txt"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = fileObj.url || `/api/document/${encodeURIComponent(docId)}/download/${encodeURIComponent(fileObj.filename)}`;
+    a.download = fileObj.filename || "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function openUnicodePrintPdf(title, langCode, translatedText) {
+    const win = window.open("", "_blank", "width=880,height=720");
+    if (!win) {
+      alert("Please allow pop-ups to save a Unicode PDF.");
+      return;
+    }
+    const safeTitle = escapeHtml(title || "Translated Document");
+    const safeBody = escapeHtml(translatedText || "");
+    win.document.write(`<!DOCTYPE html><html lang="${escapeHtml((langCode || "en").split("-")[0])}"><head><meta charset="utf-8"><title>${safeTitle}</title>
+<style>body{font-family:"Nirmala UI","Noto Sans Tamil","Noto Sans Devanagari","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Bengali","Segoe UI",sans-serif;margin:32px;color:#111834;line-height:1.7}
+h1{font-size:20px;color:#312e81;border-bottom:2px solid #e0e7ff;padding-bottom:8px;margin-bottom:16px}
+pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
+.bar{margin-bottom:18px}.bar button{padding:8px 16px;background:#4f46e5;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+@media print{.bar{display:none}}</style></head><body>
+<div class="bar"><button onclick="window.print()">🖨 Print / Save as PDF</button></div>
+<h1>${safeTitle} (${escapeHtml(langCode || "")})</h1><pre>${safeBody}</pre></body></html>`);
+    win.document.close();
+  }
+
   function renderResult(data, lang) {
     const body = document.getElementById("doc-results-body");
+    const badge = document.getElementById("doc-result-badge");
     const docId = data.document_id;
     const trObj = (data.translations || [])[0] || {};
-    const translated = trObj.translated_text || data.extracted_text || "Translation complete.";
-    const files = trObj.files || [];
+    if (!trObj.success) {
+      badge.textContent = "❌ Failed";
+      badge.hidden = false;
+      body.innerHTML = renderError(trObj.error || data.error || "Translation failed for this document.");
+      return;
+    }
 
-    const dlBtns = files.map((f) =>
-      `<a class="doc-dl-btn" href="/api/document/${encodeURIComponent(docId)}/download/${encodeURIComponent(f.filename)}" download>⬇ ${escapeHtml((f.format || "file").toUpperCase())}</a>`
+    const translated = trObj.translated_text || "";
+    const original = data.extracted_preview || "";
+    const files = trObj.files || [];
+    const chunksInfo = trObj.chunks_total > 1 ? ` · Sections: <strong>${trObj.chunks_translated}/${trObj.chunks_total}</strong>` : "";
+    const engineInfo = trObj.engine_used ? ` · Engine: <strong>${escapeHtml(trObj.engine_used)}</strong>` : "";
+    const dlBtns = files.map((f, idx) =>
+      `<button type="button" class="doc-dl-btn" data-dl-idx="${idx}">⬇ ${escapeHtml((f.format || "file").toUpperCase())}</button>`
     ).join("");
+    const needsPrintPdf = !files.some((f) => f.format === "pdf" && f.unicode_pdf);
 
     body.innerHTML = `
       <div class="doc-result-item">
         <div class="doc-result-lang">🌐 ${escapeHtml(tr("doc_translated_to", "Translated →"))} ${escapeHtml(trObj.language || lang)}</div>
-        <div class="doc-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${escapeHtml(tr("doc_pages", "Pages"))}: <strong>${data.page_count || 1}</strong> · ${escapeHtml(tr("doc_words", "Words"))}: <strong>${trObj.word_count || data.word_count || 0}</strong></div>
-        <div class="doc-result-text">${escapeHtml(translated)}</div>
+        <div class="doc-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${escapeHtml(tr("doc_pages", "Pages"))}: <strong>${data.page_count || 1}</strong> · ${escapeHtml(tr("doc_words", "Words"))}: <strong>${trObj.word_count || data.word_count || 0}</strong>${chunksInfo}${engineInfo}</div>
+        <div class="doc-view-toggle" style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="doc-dl-btn" id="doc-tab-trans" style="background:#4f46e5;color:#fff;border-color:#4f46e5;">Translated</button>
+          ${original ? `<button type="button" class="doc-dl-btn" id="doc-tab-orig">Original</button>` : ""}
+          <button type="button" class="doc-dl-btn" id="doc-copy-btn">📋 Copy</button>
+        </div>
+        <div class="doc-result-text" id="doc-preview-box">${escapeHtml(translated)}</div>
         <div class="doc-result-actions">
           ${dlBtns}
+          ${needsPrintPdf ? `<button type="button" class="doc-dl-btn doc-dl-share" id="doc-print-pdf-btn">🖨 Save Unicode PDF</button>` : ""}
           <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="qr">📱 ${escapeHtml(tr("doc_share_qr", "QR & Link"))}</button>
           <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="whatsapp">💬 WhatsApp</button>
-          <a class="doc-dl-btn" href="/document-translator?lang=${encodeURIComponent(lang)}" target="_blank">🔗 ${escapeHtml(tr("doc_full_view", "Full View"))}</a>
         </div>
         <div id="doc-inline-share"></div>
       </div>`;
+
+    body.querySelectorAll("[data-dl-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => triggerBlobDownload(files[Number(btn.dataset.dlIdx)], docId));
+    });
+    document.getElementById("doc-print-pdf-btn")?.addEventListener("click", () => {
+      openUnicodePrintPdf(data.original_filename || "Translated Document", trObj.language || lang, translated);
+    });
+    document.getElementById("doc-copy-btn")?.addEventListener("click", (e) => {
+      navigator.clipboard?.writeText(translated).then(() => {
+        e.currentTarget.textContent = "✅ Copied";
+        setTimeout(() => { e.currentTarget.textContent = "📋 Copy"; }, 1800);
+      });
+    });
+    const box = document.getElementById("doc-preview-box");
+    const tabT = document.getElementById("doc-tab-trans");
+    const tabO = document.getElementById("doc-tab-orig");
+    tabT?.addEventListener("click", () => {
+      box.textContent = translated;
+      tabT.style.background = "#4f46e5"; tabT.style.color = "#fff";
+      if (tabO) { tabO.style.background = ""; tabO.style.color = ""; }
+    });
+    tabO?.addEventListener("click", () => {
+      box.textContent = original;
+      tabO.style.background = "#4f46e5"; tabO.style.color = "#fff";
+      tabT.style.background = ""; tabT.style.color = "";
+    });
 
     body.querySelectorAll("[data-doc-share]").forEach((sbtn) => {
       sbtn.addEventListener("click", async () => {

@@ -209,7 +209,7 @@ def _translate_with_gemini(
         system_instruction=system_instruction,
         model=settings.gemini_model,
         temperature=0.1,
-        timeout=20.0,
+        timeout=30.0,
     )
     cleaned = _clean_llm_translation(out)
     return cleaned or None
@@ -298,21 +298,21 @@ def translate_text_detailed(
         except Exception:
             pass
 
-    # 4. Fallback: Google GTX endpoint (Tier 1/2 alpha-2 languages)
+    # 4. Fallback: Google GTX endpoint via POST (supports multi-paragraph chunks without 414 URI Too Long)
     gtx_target = target_meta.get("alpha_2") or target_short
     gtx_source = source_meta.get("alpha_2") or source_short
     if gtx_target and len(gtx_target) == 2:
         try:
-            with httpx.Client(timeout=8.0) as client:
-                resp = client.get(
+            with httpx.Client(timeout=12.0) as client:
+                resp = client.post(
                     "https://translate.googleapis.com/translate_a/single",
                     params={
                         "client": "gtx",
                         "sl": "auto" if gtx_source == "auto" else gtx_source,
                         "tl": gtx_target,
                         "dt": "t",
-                        "q": cleaned,
                     },
+                    data={"q": cleaned},
                 )
                 if resp.status_code == 200:
                     data = resp.json()

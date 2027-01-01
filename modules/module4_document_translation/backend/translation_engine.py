@@ -2,13 +2,117 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from modules.module1_voice_ai.backend.config.settings import get_module_output_dir
 from modules.module1_voice_ai.backend.translator import translate_text_detailed
+
+MAX_CHUNK_CHARS = 2400
+MAX_CHUNKS_PER_DOC = 18  # Keeps large 50+ page PDFs inside Vercel's 60s maxDuration
+
+
+def _split_into_chunks(text: str, max_chars: int = MAX_CHUNK_CHARS) -> List[str]:
+    """Split long documents cleanly on paragraph/line boundaries."""
+    cleaned = (text or "").strip()
+    if len(cleaned) <= max_chars:
+        return [cleaned] if cleaned else []
+    paragraphs = [p.strip() for p in cleaned.split("\n\n") if p.strip()]
+    if len(paragraphs) == 1:
+        paragraphs = [p.strip() for p in cleaned.split("\n") if p.strip()]
+    chunks: List[str] = []
+    cur = ""
+    for para in paragraphs:
+        # Handle single giant paragraph safely
+        while len(para) > max_chars:
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            cut = para.rfind(" ", 0, max_chars)
+            if cut < max_chars // 2:
+                cut = max_chars
+            chunks.append(para[:cut].strip())
+            para = para[cut:].strip()
+        if not para:
+            continue
+        if len(cur) + len(para) + 2 <= max_chars:
+            cur = f"{cur}\n\n{para}" if cur else para
+        else:
+            if cur:
+                chunks.append(cur)
+            cur = para
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _translate_chunked(
+    text: str, target_lang: str, source_lang: str
+) -> Tuple[str, bool, str, int, int, bool]:
+    """Translate long multi-page documents in parallel chunks without timing out."""
+    all_chunks = _split_into_chunks(text, MAX_CHUNK_CHARS)
+    if not all_chunks:
+        return "", False, "empty", 0, 0, False
+
+    truncated = len(all_chunks) > MAX_CHUNKS_PER_DOC
+    chunks = all_chunks[:MAX_CHUNKS_PER_DOC]
+    src = source_lang if source_lang and source_lang != "auto" else "auto"
+
+    def _run_one(idx_chunk: Tuple[int, str]):
+        idx, ch = idx_chunk
+        res = translate_text_detailed(text=ch, target_locale=target_lang, source_locale=src)
+        return idx, res
+
+    ordered = [None] * len(chunks)
+    engines: List[str] = []
+    ok_count = 0
+
+    max_workers = min(4, len(chunks))
+    if max_workers <= 1:
+        _, r0 = _run_one((0, chunks[0]))
+        ordered[0] = r0.get("translated_text") or chunks[0]
+        if r0.get("success"):
+            ok_count = 1
+            engines.append(str(r0.get("engine", "gemini")))
+    else:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futs = [pool.submit(_run_one, (i, ch)) for i, ch in enumerate(chunks)]
+            for fut in as_completed(futs):
+                try:
+                    idx, r = fut.result()
+                    ordered[idx] = r.get("translated_text") or chunks[idx]
+                    if r.get("success"):
+                        ok_count += 1
+                        eng = str(r.get("engine", "gemini"))
+                        if eng not in engines:
+                            engines.append(eng)
+                except Exception:
+                    pass
+        for i in range(len(chunks)):
+            if ordered[i] is None:
+                ordered[i] = chunks[i]
+
+    joined = "\n\n".join(x for x in ordered if x)
+    if truncated:
+        joined += (
+            f"\n\n[Note: Translated the first {len(chunks)} of {len(all_chunks)} sections "
+            "to finish within cloud timeout. Split larger PDFs for full coverage.]"
+        )
+    return joined, ok_count > 0, (engines[0] if engines else "fallback_echo"), ok_count, len(all_chunks), truncated
+
+
+def _encode_inline_download(path: Path, max_bytes: int = 2_000_000) -> Optional[str]:
+    """Attach base64 payload so downloads work across ephemeral Vercel serverless containers."""
+    try:
+        if path.exists() and path.stat().st_size <= max_bytes:
+            return base64.b64encode(path.read_bytes()).decode("ascii")
+    except Exception:
+        pass
+    return None
 
 
 class DocumentTranslationEngine:
@@ -53,26 +157,31 @@ class DocumentTranslationEngine:
         
         for target_lang in target_languages:
             try:
-                # Translate text using translate_text_detailed function
-                translation_result = translate_text_detailed(
-                    text=extracted_text,
-                    target_locale=target_lang,
-                    source_locale=source_language if source_language != "auto" else "auto",
-                )
-                
-                if not translation_result.get("success"):
+                (
+                    translated_text,
+                    ok,
+                    engine_used,
+                    chunks_ok,
+                    chunks_total,
+                    truncated,
+                ) = _translate_chunked(extracted_text, target_lang, source_language)
+
+                if not ok:
                     results["translations"].append({
                         "language": target_lang,
                         "success": False,
-                        "error": translation_result.get("error", "Translation failed"),
+                        "engine_used": engine_used,
+                        "chunks_translated": chunks_ok,
+                        "chunks_total": chunks_total,
+                        "error": (
+                            f"Translation engine could not translate this document into {target_lang} "
+                            "(check GEMINI_API_KEY / quota or try a smaller PDF)."
+                        ),
                     })
                     continue
-                
-                translated_text = translation_result["translated_text"]
-                
+
                 # Generate output files
                 lang_outputs = []
-                
                 for output_format in output_formats:
                     if output_format == "txt":
                         output_file = await self._generate_txt(
@@ -88,29 +197,42 @@ class DocumentTranslationEngine:
                         )
                     else:
                         continue
-                    
+
                     if output_file:
                         lang_outputs.append(output_file)
-                
+
                 results["translations"].append({
                     "language": target_lang,
                     "success": True,
+                    "engine_used": engine_used,
+                    "chunks_translated": chunks_ok,
+                    "chunks_total": chunks_total,
+                    "truncated": truncated,
                     "translated_text": translated_text,
                     "word_count": len(translated_text.split()),
                     "files": lang_outputs,
                 })
-                
+
             except Exception as e:
                 results["translations"].append({
                     "language": target_lang,
                     "success": False,
                     "error": str(e),
                 })
-        
-        # Save translation metadata
+
+        results["success"] = any(t.get("success") for t in results["translations"])
+        # Save translation metadata without bloating JSON with base64
+        meta_copy = dict(results)
+        meta_copy["translations"] = [
+            {
+                **t,
+                "files": [{k: v for k, v in f.items() if k != "data_base64"} for f in t.get("files", [])],
+            }
+            for t in results["translations"]
+        ]
         metadata_path = self.output_dir / f"{document_id}_translations.json"
-        metadata_path.write_text(json.dumps(results, indent=2, ensure_ascii=False))
-        
+        metadata_path.write_text(json.dumps(meta_copy, indent=2, ensure_ascii=False), encoding="utf-8")
+
         return results
 
     async def _generate_txt(
@@ -132,6 +254,8 @@ class DocumentTranslationEngine:
             "filename": filename,
             "path": str(output_path),
             "size_bytes": output_path.stat().st_size,
+            "mime_type": "text/plain;charset=utf-8",
+            "data_base64": _encode_inline_download(output_path),
             "url": f"/api/document/{document_id}/download/{filename}",
         }
 
@@ -261,6 +385,9 @@ class DocumentTranslationEngine:
                 "path": str(output_path),
                 "size_bytes": output_path.stat().st_size,
                 "font_used": font_name,
+                "unicode_pdf": font_name != "Helvetica",
+                "mime_type": "application/pdf",
+                "data_base64": _encode_inline_download(output_path),
                 "url": f"/api/document/{document_id}/download/{filename}",
             }
 
@@ -311,6 +438,8 @@ class DocumentTranslationEngine:
                 "filename": filename,
                 "path": str(output_path),
                 "size_bytes": output_path.stat().st_size,
+                "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "data_base64": _encode_inline_download(output_path),
                 "url": f"/api/document/{document_id}/download/{filename}",
             }
             

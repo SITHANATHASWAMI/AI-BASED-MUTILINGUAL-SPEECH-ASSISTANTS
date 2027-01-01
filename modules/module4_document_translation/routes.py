@@ -90,9 +90,13 @@ async def upload_document(
             original_filename=file.filename,
         )
         
-        # Combine results
+        translations_list = translation_result.get("translations", [])
+        any_ok = any(t.get("success") for t in translations_list)
+        first_err = next((t.get("error") for t in translations_list if not t.get("success")), None)
+        # Combine results (never report success=True when all translations failed)
         return {
-            "success": True,
+            "success": any_ok,
+            "error": None if any_ok else (first_err or "Translation failed"),
             "document_id": document_id,
             "original_filename": file.filename,
             "file_type": process_result.get("file_type"),
@@ -102,8 +106,9 @@ async def upload_document(
             "ocr_confidence": process_result.get("ocr_confidence", 1.0),
             "word_count": process_result.get("word_count", 0),
             "page_count": process_result.get("page_count", 1),
-            "translations": translation_result.get("translations", []),
-            "status": "completed",
+            "extracted_preview": extracted_text[:4000],
+            "translations": translations_list,
+            "status": "completed" if any_ok else "failed",
         }
         
     except Exception as e:
