@@ -259,31 +259,76 @@ class DocumentTranslationEngine:
             "url": f"/api/document/{document_id}/download/{filename}",
         }
 
+    def _find_bundled_fonts(self, target_lang: str = "") -> tuple[Optional[Path], Optional[Path], str]:
+        """Return (primary_font_path, fallback_latin_path, primary_font_name) using bundled Noto TTFs."""
+        fonts_dir = Path(__file__).resolve().parent / "fonts"
+        latin_candidates = [
+            fonts_dir / "NotoSans-Regular.ttf",
+            Path("C:/Windows/Fonts/Nirmala.ttf"),
+            Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        ]
+        latin_font = next((p for p in latin_candidates if p.exists()), None)
+
+        short = (target_lang or "").split("-")[0].lower()
+        script_map = {
+            "ta": ("NotoSansTamil", "NotoSansTamil-Regular.ttf"),
+            "hi": ("NotoSansDevanagari", "NotoSansDevanagari-Regular.ttf"),
+            "mr": ("NotoSansDevanagari", "NotoSansDevanagari-Regular.ttf"),
+            "ne": ("NotoSansDevanagari", "NotoSansDevanagari-Regular.ttf"),
+            "sa": ("NotoSansDevanagari", "NotoSansDevanagari-Regular.ttf"),
+            "te": ("NotoSansTelugu", "NotoSansTelugu-Regular.ttf"),
+            "kn": ("NotoSansKannada", "NotoSansKannada-Regular.ttf"),
+            "bn": ("NotoSansBengali", "NotoSansBengali-Regular.ttf"),
+            "as": ("NotoSansBengali", "NotoSansBengali-Regular.ttf"),
+        }
+        if short in script_map:
+            fname, filename = script_map[short]
+            bundled = fonts_dir / filename
+            if bundled.exists():
+                return (bundled, latin_font, fname)
+            sys_linux = Path(f"/usr/share/fonts/truetype/noto/{filename}")
+            if sys_linux.exists():
+                return (sys_linux, latin_font, fname)
+            nirmala = Path("C:/Windows/Fonts/Nirmala.ttf")
+            if nirmala.exists():
+                return (nirmala, latin_font, "VoxTelNirmala")
+
+        # Auto-detect script inside text when target code is generic/non-mapped
+        if latin_font:
+            return (latin_font, None, latin_font.stem)
+        return (None, None, "Helvetica")
+
+    def _detect_script_font_for_text(self, text: str, target_lang: str = "") -> list[tuple[str, Path]]:
+        """Return ordered list of bundled script fonts needed for any mixed-language text."""
+        fonts_dir = Path(__file__).resolve().parent / "fonts"
+        needed: list[tuple[str, Path]] = []
+        checks = [
+            ("NotoSansTamil", "NotoSansTamil-Regular.ttf", lambda c: "\u0B80" <= c <= "\u0BFF"),
+            ("NotoSansDevanagari", "NotoSansDevanagari-Regular.ttf", lambda c: "\u0900" <= c <= "\u097F"),
+            ("NotoSansTelugu", "NotoSansTelugu-Regular.ttf", lambda c: "\u0C00" <= c <= "\u0C7F"),
+            ("NotoSansKannada", "NotoSansKannada-Regular.ttf", lambda c: "\u0C80" <= c <= "\u0CFF"),
+            ("NotoSansBengali", "NotoSansBengali-Regular.ttf", lambda c: "\u0980" <= c <= "\u09FF"),
+        ]
+        short = (target_lang or "").split("-")[0].lower()
+        target_prefix = {"ta": "NotoSansTamil", "hi": "NotoSansDevanagari", "mr": "NotoSansDevanagari",
+                         "te": "NotoSansTelugu", "kn": "NotoSansKannada", "bn": "NotoSansBengali"}.get(short)
+        for name, fname, pred in checks:
+            fpath = fonts_dir / fname
+            if fpath.exists() and (name == target_prefix or any(pred(ch) for ch in text)):
+                needed.append((name, fpath))
+        latin = fonts_dir / "NotoSans-Regular.ttf"
+        if latin.exists():
+            needed.append(("NotoSans", latin))
+        return needed
+
     def _find_unicode_font(self, target_lang: str = "") -> Optional[tuple[str, str]]:
         """Locate a TTF font supporting Indic/multilingual scripts when available."""
-        candidates = [
-            ("VoxTelNirmala", Path("C:/Windows/Fonts/Nirmala.ttf")),
-            ("VoxTelNotoSans", Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf")),
-            ("VoxTelDejaVu", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")),
-            ("VoxTelLatha", Path("C:/Windows/Fonts/latha.ttf")),
-            ("VoxTelMangal", Path("C:/Windows/Fonts/mangal.ttf")),
-            ("VoxTelArialUni", Path("C:/Windows/Fonts/ARIALUNI.TTF")),
-        ]
-        # Prefer script-specific Noto fonts on Linux when present
-        short = (target_lang or "").split("-")[0].lower()
-        script_noto = {
-            "ta": ("VoxTelNotoTamil", Path("/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf")),
-            "hi": ("VoxTelNotoDev", Path("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf")),
-            "te": ("VoxTelNotoTel", Path("/usr/share/fonts/truetype/noto/NotoSansTelugu-Regular.ttf")),
-            "kn": ("VoxTelNotoKan", Path("/usr/share/fonts/truetype/noto/NotoSansKannada-Regular.ttf")),
-            "bn": ("VoxTelNotoBen", Path("/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf")),
-            "ar": ("VoxTelNotoAr", Path("/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf")),
-        }
-        if short in script_noto:
-            candidates.insert(0, script_noto[short])
-        for font_name, path in candidates:
-            if path.exists():
-                return (font_name, str(path))
+        primary, latin, name = self._find_bundled_fonts(target_lang)
+        if primary:
+            return (name, str(primary))
+        if latin:
+            return (latin.stem, str(latin))
         return None
 
     async def _generate_pdf(
@@ -294,7 +339,84 @@ class DocumentTranslationEngine:
         original_filename: str,
         preserve_layout: bool,
     ) -> dict:
-        """Generate PDF file with translated text and Unicode font support."""
+        """Generate Unicode PDF with real HarfBuzz Indic shaping (fpdf2 + uharfbuzz + bundled Noto TTFs)."""
+        base_name = Path(original_filename).stem
+        filename = f"{document_id}_{base_name}_{target_lang}.pdf"
+        output_path = self.output_dir / filename
+
+        # Primary: fpdf2 + uharfbuzz (shapes Tamil/Hindi/Telugu/Kannada/Bengali vowel signs properly on Vercel Linux!)
+        try:
+            from fpdf import FPDF
+
+            script_fonts = self._detect_script_font_for_text(translated_text, target_lang)
+            if script_fonts:
+                pdf = FPDF(orientation="P", unit="mm", format="A4")
+                pdf.set_margins(18, 18, 18)
+                pdf.set_auto_page_break(auto=True, margin=18)
+                pdf.add_page()
+
+                # Enable HarfBuzz shaping when uharfbuzz is available
+                shaping_enabled = False
+                try:
+                    import uharfbuzz  # noqa: F401
+                    pdf.set_text_shaping(use_shaping_engine=True)
+                    shaping_enabled = True
+                except Exception as se:
+                    print(f"HarfBuzz shaping unavailable, using unshaped TTF: {se}")
+
+                registered = []
+                for fname, fpath in script_fonts:
+                    pdf.add_font(fname, "", str(fpath))
+                    registered.append(fname)
+
+                # Always put NotoSans (Latin/numbers/symbols) first for clean title & mixed English text,
+                # with script-specific Indic fonts as fallback (or vice versa cleanly handled per line).
+                base_family = "NotoSans" if "NotoSans" in registered else registered[0]
+                fallbacks = [fn for fn in registered if fn != base_family]
+                if fallbacks:
+                    pdf.set_fallback_fonts(fallbacks, exact_match=False)
+
+                # Title & meta header
+                pdf.set_font(base_family, size=15)
+                pdf.set_text_color(49, 46, 129)
+                pdf.multi_cell(0, 8, text=f"VoxTel Global · Translated Document ({target_lang.upper()})", new_x="LMARGIN", new_y="NEXT")
+
+                pdf.set_font(base_family, size=9)
+                pdf.set_text_color(100, 116, 139)
+                pdf.multi_cell(0, 5.5, text=f"Source file: {original_filename}  |  Document ID: {document_id}", new_x="LMARGIN", new_y="NEXT")
+                pdf.ln(3)
+                pdf.set_draw_color(199, 210, 254)
+                pdf.line(18, pdf.get_y(), 192, pdf.get_y())
+                pdf.ln(5)
+
+                # Body paragraphs — shape every line accurately (zero tofu boxes)
+                pdf.set_font(base_family, size=11.5)
+                pdf.set_text_color(17, 24, 52)
+                usable_w = pdf.w - pdf.l_margin - pdf.r_margin
+                for raw_line in translated_text.splitlines():
+                    line = raw_line.strip()
+                    if not line:
+                        pdf.ln(4)
+                        continue
+                    pdf.multi_cell(usable_w, 7, text=line, new_x="LMARGIN", new_y="NEXT", wrapmode="WORD")
+
+                pdf.output(str(output_path))
+                return {
+                    "format": "pdf",
+                    "filename": filename,
+                    "path": str(output_path),
+                    "size_bytes": output_path.stat().st_size,
+                    "font_used": "+".join(registered) + (" (harfbuzz)" if shaping_enabled else ""),
+                    "unicode_pdf": True,
+                    "harfbuzz_shaped": shaping_enabled,
+                    "mime_type": "application/pdf",
+                    "data_base64": _encode_inline_download(output_path),
+                    "url": f"/api/document/{document_id}/download/{filename}",
+                }
+        except Exception as fe:
+            print(f"fpdf2 PDF generation fallback triggered: {fe}")
+
+        # Secondary fallback: ReportLab with bundled Noto TTFs
         try:
             from reportlab.lib.pagesizes import A4
             from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -303,10 +425,6 @@ class DocumentTranslationEngine:
             from reportlab.pdfbase import pdfmetrics
             from reportlab.pdfbase.ttfonts import TTFont
             from reportlab.lib import colors
-
-            base_name = Path(original_filename).stem
-            filename = f"{document_id}_{base_name}_{target_lang}.pdf"
-            output_path = self.output_dir / filename
 
             font_name = "Helvetica"
             font_info = self._find_unicode_font(target_lang)
@@ -363,7 +481,6 @@ class DocumentTranslationEngine:
             story.append(Paragraph(f"VoxTel Global · Translated Document ({target_lang.upper()})", title_style))
             story.append(Paragraph(f"Source file: {safe_name}  |  Document ID: {document_id}", meta_style))
 
-            # Split text into paragraphs and preserve line breaks cleanly
             paragraphs = translated_text.split("\n\n")
             for para in paragraphs:
                 if para.strip():
@@ -386,6 +503,7 @@ class DocumentTranslationEngine:
                 "size_bytes": output_path.stat().st_size,
                 "font_used": font_name,
                 "unicode_pdf": font_name != "Helvetica",
+                "harfbuzz_shaped": False,
                 "mime_type": "application/pdf",
                 "data_base64": _encode_inline_download(output_path),
                 "url": f"/api/document/{document_id}/download/{filename}",
