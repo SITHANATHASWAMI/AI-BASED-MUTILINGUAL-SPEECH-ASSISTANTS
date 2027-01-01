@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "extracted_text": "VELAMMALVELAMMAL ENGINEERING COLLEGE\nDepartment of Computer Science & Engineering\nTERMWORK - II\nACADEMIC YEAR: 2026 - 2027 Semester: ODD\nSl.No. Details\n1. Name of the Student Register Number Year/Sem./Sec\n/   /\n2.Course Code/\nCourse Name23CS301T - COMPILER DESIGN\n3.Tick the relevant\nCO'sCO1CO2CO3\nvCO4\nvCO5\n4.Course Outcome CO3Apply Syntax-Directed Definition (SDD) to examine the syntax and semantics of a\nprogramming language and design an intermediate code generator.\nCO4Apply intermediate code optimization techniques to generate efficient target code for a\nsample input string.\n5.Tick the Relevance\nPO's & PSO's\nPO1\nv\nPO2\nv\nPO3\nv\nPO4\nv\nPO5\nv\nPO6\nPO7\nPO8\nPO9\nPO10\nPO11\nPSO1\nv\nPSO2\n6.Time ManagementStart Date Due Date Date of Submission\n28.9.2026 28.9.2026\n7.Type of Assignment Project Based / Case Study / Skill based / Problem based\n8.Reference\nAssignment Evaluation:\nS.NoEVALUATION METRICS MARKS SECURED TOTAL (50)\nCO3(25) CO4(25)\n1.Conceptual Understanding (10)\n2.Coverage and Relevance of Content (10)\n3.Application, Analysis and Critical Thinking\n(20)\n4.Organization, Technical Writing and\nReferences (10)\nTOTAL\nSIGNATURE OF FACULTY",
+  "ocr_confidence": 0.99,
+  "word_count": 166,
+  "page_count": 1,
+  "page_texts": [
+    {
+      "page_number": 1,
+      "text": "VELAMMALVELAMMAL ENGINEERING COLLEGE\nDepartment of Computer Science & Engineering\nTERMWORK - II\nACADEMIC YEAR: 2026 - 2027 Semester: ODD\nSl.No. Details\n1. Name of the Student Register Number Year/Sem./Sec\n/   /\n2.Course Code/\nCourse Name23CS301T - COMPILER DESIGN\n3.Tick the relevant\nCO'sCO1CO2CO3\nvCO4\nvCO5\n4.Course Outcome CO3Apply Syntax-Directed Definition (SDD) to examine the syntax and semantics of a\nprogramming language and design an intermediate code generator.\nCO4Apply intermediate code optimization techniques to generate efficient target code for a\nsample input string.\n5.Tick the Relevance\nPO's & PSO's\nPO1\nv\nPO2\nv\nPO3\nv\nPO4\nv\nPO5\nv\nPO6\nPO7\nPO8\nPO9\nPO10\nPO11\nPSO1\nv\nPSO2\n6.Time ManagementStart Date Due Date Date of Submission\n28.9.2026 28.9.2026\n7.Type of Assignment Project Based / Case Study / Skill based / Problem based\n8.Reference\nAssignment Evaluation:\nS.NoEVALUATION METRICS MARKS SECURED TOTAL (50)\nCO3(25) CO4(25)\n1.Conceptual Understanding (10)\n2.Coverage and Relevance of Content (10)\n3.Application, Analysis and Critical Thinking\n(20)\n4.Organization, Technical Writing and\nReferences (10)\nTOTAL\nSIGNATURE OF FACULTY",
+      "confidence": 0.99,
+      "word_count": 166
+    }
+  ],
+  "source_language": "auto",
+  "engine_used": "pypdf2",
+  "document_id": "doc_267bafdefecf",
+  "original_filename": "COMPILER_DESIGN_FRONT_SHEET.pdf",
+  "file_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\uploads\\doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET.pdf",
+  "file_size_bytes": 20343,
+  "file_type": "pdf",
+  "created_at": "2027-01-01T08:49:50.588558+00:00"
+}

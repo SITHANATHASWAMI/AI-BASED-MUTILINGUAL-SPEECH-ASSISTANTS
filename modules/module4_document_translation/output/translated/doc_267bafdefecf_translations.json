@@ -1,0 +1,50 @@
+{
+  "document_id": "doc_267bafdefecf",
+  "source_language": "auto",
+  "source_text": "VELAMMALVELAMMAL ENGINEERING COLLEGE\nDepartment of Computer Science & Engineering\nTERMWORK - II\nACADEMIC YEAR: 2026 - 2027 Semester: ODD\nSl.No. Details\n1. Name of the Student Register Number Year/Sem./Sec\n/   /\n2.Course Code/\nCourse Name23CS301T - COMPILER DESIGN\n3.Tick the relevant\nCO'sCO1CO2CO3\nvCO4\nvCO5\n4.Course Outcome CO3Apply Syntax-Directed Definition (SDD) to examine the syntax and semantics of a\nprogramming language and design an intermediate code generator.\nCO4Apply intermediate code optimization techniques to generate efficient target code for a\nsample input string.\n5.Tick the Relevance\nPO's & PSO's\nPO1\nv\nPO2\nv\nPO3\nv\nPO4\nv\nPO5\nv\nPO6\nPO7\nPO8\nPO9\nPO10\nPO11\nPSO1\nv\nPSO2\n6.Time ManagementStart Date Due Date Date of Submission\n28.9.2026 28.9.2026\n7.Type of Assignment Project Based / Case Study / Skill based / Problem based\n8.Reference\nAssignment Evaluation:\nS.NoEVALUATION METRICS MARKS SECURED TOTAL (50)\nCO3(25) CO4(25)\n1.Conceptual Understanding (10)\n2.Coverage and Relevance of Content (10)\n3.Application, Analysis and Critical Thinking\n(20)\n4.Organization, Technical Writing and\nReferences (10)\nTOTAL\nSIGNATURE OF FACULTY",
+  "translations": [
+    {
+      "language": "ta-IN",
+      "success": true,
+      "engine_used": "gemini:layout-json",
+      "layout_preserved": true,
+      "chunks_translated": 1,
+      "chunks_total": 1,
+      "truncated": false,
+      "translated_text": "வேலம்மாள்\nவேலம்மாள் பொறியியல் கல்லூரி\nகணினி அறிவியல் மற்றும் பொறியியல் துறை\nபருவக்காலப் பணி - II\nகல்வி ஆண்டு: 2026 - 2027\nபருவம்: ODD\nவ.எண்.\nவிவரங்கள்\nமாணவர் பெயர்\nபதிவு எண்\nஆண்டு/பருவம்/பிரிவு\nபாடக் குறியீடு/ பாடத்தின் பெயர்\n23CS301T - கம்பைலர் வடிவமைப்பு\nதொடர்புடைய CO-க்களைக் குறிப்பிடவும் (Tick)\nபாட விளைவு (Course Outcome)\nநிரலாக்க மொழியின் தொடரியல் மற்றும் சொற்பொருளை ஆய்வு செய்ய தொடரியல்-சார்ந்த வரையறையை (SDD) பயன்படுத்துதல் மற்றும் இடைநிலை குறியீடு உருவாக்கியை வடிவமைத்தல்.\nமாதிரி உள்ளீட்டு சரத்திற்கு திறமையான இலக்கு குறியீட்டை உருவாக்க, இடைநிலை குறியீடு மேம்படுத்தும் நுட்பங்களைப் பயன்படுத்துதல்.\nதொடர்புடைய PO மற்றும் PSO-க்களைக் குறிப்பிடவும் (Tick)\nநேர மேலாண்மை\nதொடங்கும் தேதி\nமுடிவு தேதி\nசமர்ப்பித்த தேதி\nஒப்படைப்பு வகை\nதிட்டம் சார்ந்தது / ஆய்வுக் கட்டுரை / திறன் சார்ந்தது / சிக்கல் தீர்த்தல் சார்ந்தது\nமேற்கோள்\nஒப்படைப்பு மதிப்பீடு:\nவ.எண்\nமதிப்பீட்டு அளவீடுகள்\nபெறப்பட்ட மதிப்பெண்கள்\nமொத்தம் (50)\nகருத்தியல் புரிதல் (10)\nஉள்ளடக்கத்தின் பரவல் மற்றும் பொருத்தம் (10)\nபயன்பாடு, பகுப்பாய்வு மற்றும் விமர்சன சிந்தனை\nஒழுங்கமைப்பு, தொழில்நுட்ப எழுத்து மற்றும் மேற்கோள்கள் (10)\nமொத்தம்\nஆசிரியரின் கையொப்பம்",
+      "word_count": 131,
+      "files": [
+        {
+          "format": "pdf",
+          "filename": "doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.pdf",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.pdf",
+          "size_bytes": 59833,
+          "font_used": "PyMuPDF HarfBuzz (NotoSans, NotoSansTamil)",
+          "unicode_pdf": true,
+          "harfbuzz_shaped": true,
+          "layout_preserved": true,
+          "blocks_translated": 36,
+          "mime_type": "application/pdf",
+          "url": "/api/document/doc_267bafdefecf/download/doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.pdf"
+        },
+        {
+          "format": "docx",
+          "filename": "doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.docx",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.docx",
+          "size_bytes": 36213,
+          "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "/api/document/doc_267bafdefecf/download/doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.docx"
+        },
+        {
+          "format": "txt",
+          "filename": "doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.txt",
+          "path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module4_document_translation\\output\\translated\\doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.txt",
+          "size_bytes": 2922,
+          "mime_type": "text/plain;charset=utf-8",
+          "url": "/api/document/doc_267bafdefecf/download/doc_267bafdefecf_COMPILER_DESIGN_FRONT_SHEET_ta-IN.txt"
+        }
+      ]
+    }
+  ],
+  "success": true
+}
