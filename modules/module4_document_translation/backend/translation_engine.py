@@ -131,6 +131,7 @@ class DocumentTranslationEngine:
         output_formats: List[str] = ["pdf", "docx", "txt"],
         preserve_layout: bool = True,
         original_filename: str = "document",
+        source_file_path: Optional[str] = None,
     ) -> dict:
         """
         Translate document text into multiple target languages.
@@ -157,14 +158,50 @@ class DocumentTranslationEngine:
         
         for target_lang in target_languages:
             try:
-                (
-                    translated_text,
-                    ok,
-                    engine_used,
-                    chunks_ok,
-                    chunks_total,
-                    truncated,
-                ) = _translate_chunked(extracted_text, target_lang, source_language)
+                layout_pdf_meta: Optional[dict] = None
+                src_p = Path(source_file_path) if source_file_path else None
+                if (
+                    preserve_layout
+                    and "pdf" in output_formats
+                    and src_p
+                    and src_p.exists()
+                    and src_p.suffix.lower() == ".pdf"
+                ):
+                    try:
+                        from modules.module4_document_translation.backend.pdf_layout_translator import (
+                            translate_pdf_in_place,
+                        )
+                        base_name = Path(original_filename).stem
+                        out_pdf_name = f"{document_id}_{base_name}_{target_lang}.pdf"
+                        out_pdf_path = self.output_dir / out_pdf_name
+                        layout_pdf_meta = translate_pdf_in_place(
+                            source_pdf_path=src_p,
+                            output_pdf_path=out_pdf_path,
+                            target_lang=target_lang,
+                            source_lang=source_language,
+                        )
+                        if layout_pdf_meta:
+                            layout_pdf_meta["url"] = f"/api/document/{document_id}/download/{out_pdf_name}"
+                    except Exception as lp_err:
+                        print(f"In-place PDF layout translation fallback: {lp_err}")
+                        layout_pdf_meta = None
+
+                if layout_pdf_meta and layout_pdf_meta.get("translated_text"):
+                    translated_text = layout_pdf_meta["translated_text"]
+                    ok = True
+                    engine_used = layout_pdf_meta.get("engine_used", "gemini:layout-json")
+                    chunks_ok = 1
+                    chunks_total = 1
+                    truncated = False
+                else:
+                    (
+                        translated_text,
+                        ok,
+                        engine_used,
+                        chunks_ok,
+                        chunks_total,
+                        truncated,
+                    ) = _translate_chunked(extracted_text, target_lang, source_language)
 
                 if not ok:
                     results["translations"].append({
@@ -188,9 +225,16 @@ class DocumentTranslationEngine:
                             document_id, target_lang, translated_text, original_filename
                         )
                     elif output_format == "pdf":
-                        output_file = await self._generate_pdf(
-                            document_id, target_lang, translated_text, original_filename, preserve_layout
-                        )
+                        if layout_pdf_meta:
+                            output_file = {
+                                k: v
+                                for k, v in layout_pdf_meta.items()
+                                if k not in {"translated_text", "engine_used"}
+                            }
+                        else:
+                            output_file = await self._generate_pdf(
+                                document_id, target_lang, translated_text, original_filename, preserve_layout
+                            )
                     elif output_format == "docx":
                         output_file = await self._generate_docx(
                             document_id, target_lang, translated_text, original_filename, preserve_layout
@@ -205,6 +249,7 @@ class DocumentTranslationEngine:
                     "language": target_lang,
                     "success": True,
                     "engine_used": engine_used,
+                    "layout_preserved": bool(layout_pdf_meta),
                     "chunks_translated": chunks_ok,
                     "chunks_total": chunks_total,
                     "truncated": truncated,

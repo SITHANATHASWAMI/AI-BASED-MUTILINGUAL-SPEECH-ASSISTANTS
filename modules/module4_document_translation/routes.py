@@ -79,7 +79,7 @@ async def upload_document(
                 "ocr_confidence": process_result.get("ocr_confidence", 0.0),
             }
         
-        # Step 2: Translate document
+        # Step 2: Translate document (pass source file path so PDFs preserve table lines, borders & logos!)
         translation_result = await translation_engine.translate_document(
             document_id=document_id,
             extracted_text=extracted_text,
@@ -88,6 +88,7 @@ async def upload_document(
             output_formats=formats,
             preserve_layout=preserve_layout,
             original_filename=file.filename,
+            source_file_path=process_result.get("file_path"),
         )
         
         translations_list = translation_result.get("translations", [])
