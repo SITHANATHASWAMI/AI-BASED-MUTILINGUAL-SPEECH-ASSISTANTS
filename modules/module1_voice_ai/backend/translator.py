@@ -199,9 +199,9 @@ def _translate_with_gemini(
         "You are VoxTel's universal multilingual translator covering all 7,923 ISO 639-3 world languages, "
         "including low-resource, regional, and indigenous languages. "
         "Translate faithfully into natural, spoken-friendly target language using its standard native script. "
-        "Preserve numbers, currency codes (INR, USD), phone numbers (112, 108, 100, 101), brand names (VoxTel), "
-        "and any delimiter token like [[|]] exactly. "
-        "Output ONLY the translated text with no quotes, notes, romanization commentary, or explanations."
+        "Preserve numbers, currency codes (INR, USD), phone numbers (112, 108, 100, 101), and brand names exactly. "
+        + ("Preserve every delimiter token [[|]] exactly. " if "[[|]]" in text else "")
+        + "Output ONLY the translated text with no quotes, notes, romanization commentary, or explanations."
     )
     prompt = f"{source_clause}\nTranslate the following text into {target_desc}:\n\n{text}"
     out = generate_text(

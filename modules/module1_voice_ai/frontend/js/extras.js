@@ -181,6 +181,15 @@ window.VoxTelExtras = (() => {
 window.VoxTelDocTab = (() => {
   let selectedFile = null;
 
+  function escapeHtml(str) {
+    if (window.VoxTelViews?.escapeHtml) return window.VoxTelViews.escapeHtml(str);
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
   function tr(key, fallback) {
     return window.VoxTelSiteI18n?.getString(key, fallback) || fallback;
   }
