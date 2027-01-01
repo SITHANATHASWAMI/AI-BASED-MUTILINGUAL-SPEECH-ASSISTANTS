@@ -665,9 +665,12 @@
 .coverage-card span { font-size: 13px; font-weight: 700; color: #3730a3; }
 .coverage-card small { font-size: 12px; color: #5d698c; }
 
-/* Keep crisp contrast across OS light/dark settings */
+/* Keep crisp contrast across OS light/dark settings and honor hidden attribute */
 :root {
   color-scheme: light;
+}
+[hidden] {
+  display: none !important;
 }
 
 /* ============================================================

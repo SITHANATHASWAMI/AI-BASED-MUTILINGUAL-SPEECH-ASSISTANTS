@@ -347,7 +347,6 @@ pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
     const dlBtns = files.map((f, idx) =>
       `<button type="button" class="doc-dl-btn" data-dl-idx="${idx}">⬇ ${escapeHtml((f.format || "file").toUpperCase())}</button>`
     ).join("");
-    const needsPrintPdf = !files.some((f) => f.format === "pdf" && f.unicode_pdf);
 
     body.innerHTML = `
       <div class="doc-result-item">
@@ -361,7 +360,6 @@ pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
         <div class="doc-result-text" id="doc-preview-box">${escapeHtml(translated)}</div>
         <div class="doc-result-actions">
           ${dlBtns}
-          ${needsPrintPdf ? `<button type="button" class="doc-dl-btn doc-dl-share" id="doc-print-pdf-btn">🖨 Save Unicode PDF</button>` : ""}
           <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="qr">📱 ${escapeHtml(tr("doc_share_qr", "QR & Link"))}</button>
           <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="whatsapp">💬 WhatsApp</button>
         </div>
@@ -370,9 +368,6 @@ pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
 
     body.querySelectorAll("[data-dl-idx]").forEach((btn) => {
       btn.addEventListener("click", () => triggerBlobDownload(files[Number(btn.dataset.dlIdx)], docId));
-    });
-    document.getElementById("doc-print-pdf-btn")?.addEventListener("click", () => {
-      openUnicodePrintPdf(data.original_filename || "Translated Document", trObj.language || lang, translated);
     });
     document.getElementById("doc-copy-btn")?.addEventListener("click", (e) => {
       navigator.clipboard?.writeText(translated).then(() => {
