@@ -926,6 +926,26 @@
 .doc-share-box a { color: #312e81; font-weight: 700; word-break: break-all; }
 .doc-share-box img { max-width: 150px; border-radius: 8px; margin-top: 8px; background: #fff; padding: 5px; border: 1px solid #d1fae5; display: block; }
 .doc-share-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.doc-layout-warn {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.doc-img-preview {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #dfe5f5;
+  background: #f8faff;
+}
 
 /* Steps card */
 .doc-steps { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }

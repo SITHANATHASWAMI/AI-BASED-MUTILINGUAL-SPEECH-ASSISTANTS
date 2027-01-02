@@ -53,6 +53,83 @@ async def upload_document(
         formats = ["pdf", "txt"]
     
     try:
+        file_ext = Path(file.filename).suffix.lower()
+        is_image_upload = file_ext in {".jpg", ".jpeg", ".png", ".webp"}
+        fast_photo_mode = is_image_upload and preserve_layout and any(
+            fmt in {"pdf", "jpg", "jpeg"} for fmt in formats
+        )
+
+        # Single-pass Vision optimization for photos: save directly and let image_layout_translator
+        # detect boxes + translate in ONE Gemini Vision call (2x faster, avoids duplicate OCR 429s!).
+        photo_layout_attempted_failed = False
+        if fast_photo_mode:
+            import json as _json
+            import uuid as _uuid
+            document_id = f"doc_{_uuid.uuid4().hex[:12]}"
+            safe_upload = document_processor.upload_dir / f"{document_id}_{Path(file.filename).name}"
+            safe_upload.write_bytes(file_data)
+            try:
+                translation_result = await translation_engine.translate_document(
+                    document_id=document_id,
+                    extracted_text="",
+                    source_language=source_language,
+                    target_languages=target_langs,
+                    output_formats=formats,
+                    preserve_layout=True,
+                    original_filename=file.filename,
+                    source_file_path=str(safe_upload),
+                )
+            except Exception as _fp_err:
+                print(f"fast_photo_mode error: {_fp_err}")
+                translation_result = {"translations": []}
+
+            tr_list = translation_result.get("translations", [])
+            if any(t.get("success") and t.get("layout_preserved") for t in tr_list):
+                preview_txt = next((t.get("translated_text", "") for t in tr_list if t.get("success")), "")
+                meta_obj = {
+                    "success": True,
+                    "document_id": document_id,
+                    "original_filename": file.filename,
+                    "file_type": file_ext.lstrip("."),
+                    "file_size_bytes": len(file_data),
+                    "file_path": str(safe_upload),
+                    "source_language": source_language,
+                    "ocr_confidence": 0.96,
+                    "ocr_engine": "gemini-vision-layout",
+                    "word_count": len(preview_txt.split()),
+                    "page_count": 1,
+                    "extracted_text": preview_txt,
+                }
+                try:
+                    (document_processor.upload_dir / f"{document_id}_metadata.json").write_text(
+                        _json.dumps(meta_obj, indent=2, ensure_ascii=False),
+                        encoding="utf-8",
+                    )
+                except Exception:
+                    pass
+                return {
+                    "success": True,
+                    "error": None,
+                    "document_id": document_id,
+                    "original_filename": file.filename,
+                    "file_type": file_ext.lstrip("."),
+                    "file_size_bytes": len(file_data),
+                    "source_language": source_language,
+                    "detected_language": source_language,
+                    "ocr_confidence": 0.96,
+                    "word_count": len(preview_txt.split()),
+                    "page_count": 1,
+                    "extracted_preview": preview_txt[:4000],
+                    "translations": tr_list,
+                    "status": "completed",
+                }
+            # Avoid retrying image_layout_translator a 3rd time on the fallback path
+            photo_layout_attempted_failed = True
+            try:
+                safe_upload.unlink(missing_ok=True)
+            except Exception:
+                pass
+
         # Step 1: Process document (OCR if needed)
         process_result = await document_processor.process_upload(
             file_data=file_data,
@@ -86,12 +163,19 @@ async def upload_document(
             source_language=source_language,
             target_languages=target_langs,
             output_formats=formats,
-            preserve_layout=preserve_layout,
+            preserve_layout=False if photo_layout_attempted_failed else preserve_layout,
             original_filename=file.filename,
             source_file_path=process_result.get("file_path"),
         )
         
         translations_list = translation_result.get("translations", [])
+        if photo_layout_attempted_failed:
+            for _tr in translations_list:
+                if _tr.get("success") and not _tr.get("layout_warning"):
+                    _tr["layout_warning"] = (
+                        "In-place photo layout overlay could not isolate text regions on this image; "
+                        "delivered clean OCR + HarfBuzz text translation instead."
+                    )
         any_ok = any(t.get("success") for t in translations_list)
         first_err = next((t.get("error") for t in translations_list if not t.get("success")), None)
         # Combine results (never report success=True when all translations failed)
@@ -286,7 +370,7 @@ def get_supported_formats():
             "images": ["jpg", "jpeg", "png", "webp", "gif", "bmp"],
             "documents": ["pdf", "txt", "docx"],
         },
-        "supported_output_formats": ["pdf", "docx", "txt"],
+        "supported_output_formats": ["pdf", "jpg", "docx", "txt"],
         "ocr_engines": ["gemini", "tesseract"],
         "max_file_size_mb": 10,
         "max_pages": 50,

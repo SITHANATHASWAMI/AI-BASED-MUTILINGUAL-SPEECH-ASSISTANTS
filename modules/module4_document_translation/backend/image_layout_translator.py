@@ -128,32 +128,50 @@ def _detect_and_translate_regions(
         f"- Return ONLY a valid JSON array (no markdown commentary), each object strictly having keys:\n"
         f'  {{"text": "original phrase", "translated": "translated phrase", "box_2d": [ymin, xmin, ymax, xmax], "translate": true, "align": "center", "bold": true, "color": "#111111"}}\n'
     )
-    try:
-        raw = generate_with_media(prompt, data=data, mime_type=mime, timeout=45.0)
-    except Exception as exc:
-        print(f"Gemini Vision region detection failed: {exc}")
-        return None
-    if not raw:
-        return None
-
-    cleaned = raw.strip()
-    if cleaned.startswith("```"):
-        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
-        cleaned = re.sub(r"\s*```$", "", cleaned)
-    try:
-        arr = json.loads(cleaned)
-    except Exception:
-        m = re.search(r"\[[\s\S]*\]", cleaned)
-        if not m:
-            return None
+    last_err = ""
+    for attempt in range(2):
         try:
-            arr = json.loads(m.group(0))
-        except Exception:
-            return None
+            use_prompt = prompt if attempt == 0 else prompt + "\nREMINDER: Output strictly valid JSON array only, no extra text."
+            raw = generate_with_media(
+                use_prompt,
+                data=data,
+                mime_type=mime,
+                timeout=24.0 if attempt == 0 else 22.0,
+            )
+        except Exception as exc:
+            last_err = f"{type(exc).__name__}: {exc}"
+            print(f"Gemini Vision region detection attempt {attempt + 1} failed: {last_err}")
+            continue
+        if not raw:
+            last_err = "Empty Gemini Vision response"
+            continue
 
-    if not isinstance(arr, list) or not arr:
-        return None
-    return [item for item in arr if isinstance(item, dict) and item.get("box_2d") and len(item["box_2d"]) == 4]
+        cleaned = raw.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+            cleaned = re.sub(r"\s*```$", "", cleaned)
+        arr = None
+        try:
+            arr = json.loads(cleaned)
+        except Exception:
+            m = re.search(r"\[[\s\S]*\]", cleaned)
+            if m:
+                try:
+                    arr = json.loads(m.group(0))
+                except Exception as je:
+                    last_err = f"JSON parse error: {je}"
+        if isinstance(arr, list) and arr:
+            valid = [
+                item for item in arr
+                if isinstance(item, dict)
+                and isinstance(item.get("box_2d"), list)
+                and len(item["box_2d"]) == 4
+            ]
+            if valid:
+                return valid
+        last_err = "Gemini Vision returned no valid box_2d entries"
+    print(f"Gemini Vision region detection exhausted retries: {last_err}")
+    return None
 
 
 def translate_image_in_place(

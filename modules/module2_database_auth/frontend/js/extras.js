@@ -268,6 +268,7 @@ window.VoxTelDocTab = (() => {
       // FastAPI expects comma-separated strings (NOT JSON arrays)
       formData.append("target_languages", targetLang);
       formData.append("output_formats", activeFormats.join(","));
+      formData.append("preserve_layout", "true");
       formData.append("ocr_engine", "gemini");
 
       const res = await fetch("/api/document/upload", { method: "POST", body: formData });
@@ -351,22 +352,32 @@ pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
     const translated = trObj.translated_text || "";
     const original = data.extracted_preview || "";
     const files = trObj.files || [];
+    const jpgFile = files.find((f) => f.format === "jpg" && f.data_base64);
     const chunksInfo = trObj.chunks_total > 1 ? ` · Sections: <strong>${trObj.chunks_translated}/${trObj.chunks_total}</strong>` : "";
     const engineInfo = trObj.engine_used ? ` · Engine: <strong>${escapeHtml(trObj.engine_used)}</strong>` : "";
+    const layoutBadge = trObj.layout_preserved ? ` · <strong>Layout Preserved</strong>` : "";
+    const warnHtml = trObj.layout_warning
+      ? `<div class="doc-layout-warn">⚠️ ${escapeHtml(trObj.layout_warning)}</div>`
+      : "";
     const dlBtns = files.map((f, idx) =>
       `<button type="button" class="doc-dl-btn" data-dl-idx="${idx}">⬇ ${escapeHtml((f.format || "file").toUpperCase())}</button>`
     ).join("");
+    const previewImgHtml = jpgFile
+      ? `<img class="doc-img-preview" src="data:${escapeHtml(jpgFile.mime_type || "image/jpeg")};base64,${jpgFile.data_base64}" alt="Translated layout preview" />`
+      : "";
 
     body.innerHTML = `
       <div class="doc-result-item">
         <div class="doc-result-lang">🌐 ${escapeHtml(tr("doc_translated_to", "Translated →"))} ${escapeHtml(trObj.language || lang)}</div>
-        <div class="doc-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${escapeHtml(tr("doc_pages", "Pages"))}: <strong>${data.page_count || 1}</strong> · ${escapeHtml(tr("doc_words", "Words"))}: <strong>${trObj.word_count || data.word_count || 0}</strong>${chunksInfo}${engineInfo}</div>
-        <div class="doc-view-toggle" style="display:flex;gap:6px;margin-bottom:8px;">
-          <button type="button" class="doc-dl-btn" id="doc-tab-trans" style="background:#4f46e5;color:#fff;border-color:#4f46e5;">Translated</button>
+        <div class="doc-result-meta">OCR: <strong>${Math.round((data.ocr_confidence || 0) * 100)}%</strong> · ${escapeHtml(tr("doc_pages", "Pages"))}: <strong>${data.page_count || 1}</strong> · ${escapeHtml(tr("doc_words", "Words"))}: <strong>${trObj.word_count || data.word_count || 0}</strong>${chunksInfo}${engineInfo}${layoutBadge}</div>
+        ${warnHtml}
+        <div class="doc-view-toggle" style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+          ${jpgFile ? `<button type="button" class="doc-dl-btn" id="doc-tab-img" style="background:#4f46e5;color:#fff;border-color:#4f46e5;">🖼 Layout</button>` : ""}
+          <button type="button" class="doc-dl-btn" id="doc-tab-trans" ${jpgFile ? "" : `style="background:#4f46e5;color:#fff;border-color:#4f46e5;"`}>Translated</button>
           ${original ? `<button type="button" class="doc-dl-btn" id="doc-tab-orig">Original</button>` : ""}
           <button type="button" class="doc-dl-btn" id="doc-copy-btn">📋 Copy</button>
         </div>
-        <div class="doc-result-text" id="doc-preview-box">${escapeHtml(translated)}</div>
+        <div class="doc-result-text" id="doc-preview-box">${jpgFile ? previewImgHtml : escapeHtml(translated)}</div>
         <div class="doc-result-actions">
           ${dlBtns}
           <button type="button" class="doc-dl-btn doc-dl-share" data-doc-share="qr">📱 ${escapeHtml(tr("doc_share_qr", "QR & Link"))}</button>
@@ -385,17 +396,30 @@ pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px}
       });
     });
     const box = document.getElementById("doc-preview-box");
+    const tabI = document.getElementById("doc-tab-img");
     const tabT = document.getElementById("doc-tab-trans");
     const tabO = document.getElementById("doc-tab-orig");
+    function setTabActive(activeBtn) {
+      [tabI, tabT, tabO].forEach((b) => {
+        if (!b) return;
+        if (b === activeBtn) {
+          b.style.background = "#4f46e5"; b.style.color = "#fff"; b.style.borderColor = "#4f46e5";
+        } else {
+          b.style.background = ""; b.style.color = ""; b.style.borderColor = "";
+        }
+      });
+    }
+    tabI?.addEventListener("click", () => {
+      box.innerHTML = previewImgHtml;
+      setTabActive(tabI);
+    });
     tabT?.addEventListener("click", () => {
       box.textContent = translated;
-      tabT.style.background = "#4f46e5"; tabT.style.color = "#fff";
-      if (tabO) { tabO.style.background = ""; tabO.style.color = ""; }
+      setTabActive(tabT);
     });
     tabO?.addEventListener("click", () => {
       box.textContent = original;
-      tabO.style.background = "#4f46e5"; tabO.style.color = "#fff";
-      tabT.style.background = ""; tabT.style.color = "";
+      setTabActive(tabO);
     });
 
     body.querySelectorAll("[data-doc-share]").forEach((sbtn) => {
