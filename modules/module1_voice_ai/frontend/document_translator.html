@@ -266,7 +266,7 @@
           <div class="dt-chips">
             <span class="dt-chip" data-i18n="doc_chip_ocr">📸 Gemini Vision OCR</span>
             <span class="dt-chip" data-i18n="doc_chip_pdf">📄 PyPDF2 + Scanned PDF</span>
-            <span class="dt-chip" data-i18n="doc_chip_fmt">📥 PDF · JPG · DOCX · TXT</span>
+            <span class="dt-chip" data-i18n="doc_chip_fmt">📥 PDF · JPG · PPTX · DOCX · TXT</span>
             <span class="dt-chip" data-i18n="doc_chip_share">📤 Link · QR · WhatsApp · Email</span>
           </div>
         </div>
@@ -280,12 +280,12 @@
           <span class="dt-badge" data-i18n="doc_step_badge">Step 1 → 4</span>
         </div>
 
-        <input type="file" id="dt-file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,.txt" hidden />
+        <input type="file" id="dt-file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.pptx,.ppt,.docx,.txt" hidden />
 
         <div class="dt-drop" id="dt-drop" role="button" tabindex="0" aria-label="Upload file">
           <div class="dt-drop-icon" aria-hidden="true">☁️</div>
           <div class="dt-drop-title" data-i18n="doc_drop_title">Drag &amp; drop your file here</div>
-          <div class="dt-drop-hint" data-i18n="doc_drop_hint">or click to browse — JPG, PNG, PDF, DOCX, TXT · Max 4MB on Vercel (10MB local)</div>
+          <div class="dt-drop-hint" data-i18n="doc_drop_hint">or click to browse — JPG, PNG, PDF, PPTX, DOCX, TXT · Max 4MB on Vercel (10MB local)</div>
           <div id="dt-file-info" class="dt-file-info" hidden></div>
         </div>
 
@@ -335,6 +335,7 @@
         <div class="dt-formats">
           <label class="dt-fmt"><input type="checkbox" name="fmt" value="pdf" checked /> PDF</label>
           <label class="dt-fmt"><input type="checkbox" name="fmt" value="jpg" checked /> JPG</label>
+          <label class="dt-fmt"><input type="checkbox" name="fmt" value="pptx" checked /> PPTX</label>
           <label class="dt-fmt"><input type="checkbox" name="fmt" value="docx" checked /> DOCX</label>
           <label class="dt-fmt"><input type="checkbox" name="fmt" value="txt" checked /> TXT</label>
         </div>
@@ -392,7 +393,7 @@
   </main>
 
   <script src="/js/api.js"></script>
-  <script src="/js/site_i18n.js?v=20270106"></script>
+  <script src="/js/site_i18n.js?v=20270107"></script>
   <script>
     (() => {
       const drop    = document.getElementById('dt-drop');

@@ -27,7 +27,7 @@ class DocumentProcessor:
         self.upload_dir.mkdir(parents=True, exist_ok=True)
         
         self.supported_image_formats = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
-        self.supported_doc_formats = {".pdf", ".txt", ".docx", ".doc"}
+        self.supported_doc_formats = {".pdf", ".txt", ".docx", ".doc", ".pptx", ".ppt"}
 
     async def process_upload(
         self,
@@ -58,6 +58,17 @@ class DocumentProcessor:
             result = self._process_text(saved_path)
         elif file_ext in {".docx", ".doc"}:
             result = self._process_docx(saved_path, source_language)
+        elif file_ext == ".pptx":
+            result = self._process_pptx(saved_path, source_language)
+        elif file_ext == ".ppt":
+            return {
+                "success": False,
+                "error": (
+                    "Legacy binary .ppt (PowerPoint 97–2003) is not supported directly on serverless cloud. "
+                    "Please open it in PowerPoint / Google Slides, save as .pptx, and upload again."
+                ),
+                "supported_formats": sorted(self.supported_image_formats | self.supported_doc_formats),
+            }
         else:
             return {
                 "success": False,
@@ -174,6 +185,37 @@ class DocumentProcessor:
             return {
                 "success": False,
                 "error": "python-docx not installed. Install with: pip install python-docx",
+                "extracted_text": "",
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e),
+                "extracted_text": "",
+            }
+
+    def _process_pptx(self, pptx_path: Path, language_hint: str) -> dict:
+        """Process PPTX presentation file (shapes, groups, tables)."""
+        try:
+            from modules.module4_document_translation.backend.pptx_layout_translator import (
+                extract_pptx_text_by_slide,
+            )
+
+            info = extract_pptx_text_by_slide(pptx_path)
+            return {
+                "success": True,
+                "extracted_text": info.get("extracted_text", ""),
+                "ocr_confidence": 1.0,
+                "word_count": info.get("word_count", 0),
+                "page_count": info.get("slide_count", 1),
+                "slide_texts": info.get("slide_texts", []),
+                "source_language": language_hint,
+                "engine_used": "pptx_parser",
+            }
+        except ImportError:
+            return {
+                "success": False,
+                "error": "python-pptx not installed. Install with: pip install python-pptx",
                 "extracted_text": "",
             }
         except Exception as e:

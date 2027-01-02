@@ -165,19 +165,26 @@ class DocumentTranslationEngine:
         
         for target_lang in target_languages:
             try:
-                want_pdf_or_jpg = any(f in {"pdf", "jpg", "jpeg"} for f in output_formats)
                 norm_formats = []
                 for f in output_formats:
-                    nf = "jpg" if f == "jpeg" else f
+                    nf = "jpg" if f == "jpeg" else ("pptx" if f == "ppt" else f)
                     if nf not in norm_formats:
                         norm_formats.append(nf)
 
                 layout_pdf_meta: Optional[dict] = None
+                layout_pptx_meta: Optional[dict] = None
                 layout_warning: Optional[str] = None
                 src_p = Path(source_file_path) if source_file_path else None
                 base_name = _safe_stem(original_filename)
                 out_pdf_name = f"{document_id}_{base_name}_{target_lang}.pdf"
                 out_pdf_path = self.output_dir / out_pdf_name
+                out_pptx_name = f"{document_id}_{base_name}_{target_lang}.pptx"
+                out_pptx_path = self.output_dir / out_pptx_name
+                want_pdf_or_jpg = any(f in {"pdf", "jpg"} for f in norm_formats) or (
+                    "pptx" in norm_formats
+                    and src_p is not None
+                    and src_p.suffix.lower() in {".pdf", ".jpg", ".jpeg", ".png", ".webp"}
+                )
 
                 if (
                     preserve_layout
@@ -229,11 +236,37 @@ class DocumentTranslationEngine:
                         layout_warning = f"Photo layout overlay fell back to text PDF: {il_err}"
                         print(f"In-place image layout translation fallback: {il_err}")
                         layout_pdf_meta = None
+                elif (
+                    preserve_layout
+                    and "pptx" in norm_formats
+                    and src_p
+                    and src_p.exists()
+                    and src_p.suffix.lower() == ".pptx"
+                ):
+                    try:
+                        from modules.module4_document_translation.backend.pptx_layout_translator import (
+                            translate_pptx_in_place,
+                        )
+                        layout_pptx_meta = translate_pptx_in_place(
+                            source_pptx_path=src_p,
+                            output_pptx_path=out_pptx_path,
+                            target_lang=target_lang,
+                            source_lang=source_language,
+                        )
+                        if layout_pptx_meta:
+                            layout_pptx_meta["url"] = f"/api/document/{document_id}/download/{out_pptx_name}"
+                        else:
+                            layout_warning = "In-place PPTX layout translation returned no changes; built a clean translated slide deck instead."
+                    except Exception as px_err:
+                        layout_warning = f"PPTX layout translation fell back to rebuilt slides: {px_err}"
+                        print(f"In-place PPTX layout translation fallback: {px_err}")
+                        layout_pptx_meta = None
 
-                if layout_pdf_meta and layout_pdf_meta.get("translated_text"):
-                    translated_text = layout_pdf_meta["translated_text"]
+                active_layout_meta = layout_pdf_meta or layout_pptx_meta
+                if active_layout_meta and active_layout_meta.get("translated_text"):
+                    translated_text = active_layout_meta["translated_text"]
                     ok = True
-                    engine_used = layout_pdf_meta.get("engine_used", "gemini:layout-json")
+                    engine_used = active_layout_meta.get("engine_used", "gemini:layout-json")
                     chunks_ok = 1
                     chunks_total = 1
                     truncated = False
@@ -261,7 +294,7 @@ class DocumentTranslationEngine:
                     })
                     continue
 
-                # Ensure we have a PDF file on disk when generating JPG output
+                # Ensure we have a PDF file on disk when generating JPG output (or PDF/photo -> PPTX)
                 pdf_path_for_jpg: Optional[Path] = None
                 pdf_meta_obj: Optional[dict] = None
                 if layout_pdf_meta:
@@ -291,6 +324,31 @@ class DocumentTranslationEngine:
                             if pdf_path_for_jpg
                             else None
                         )
+                    elif output_format == "pptx":
+                        if layout_pptx_meta:
+                            output_file = {
+                                k: v for k, v in layout_pptx_meta.items() if k not in {"translated_text", "engine_used"}
+                            }
+                        elif layout_pdf_meta and pdf_path_for_jpg:
+                            from modules.module4_document_translation.backend.pptx_layout_translator import (
+                                generate_pptx_from_pdf,
+                            )
+                            output_file = generate_pptx_from_pdf(pdf_path_for_jpg, out_pptx_path)
+                            if output_file:
+                                output_file["url"] = f"/api/document/{document_id}/download/{out_pptx_name}"
+                        else:
+                            from modules.module4_document_translation.backend.pptx_layout_translator import (
+                                generate_pptx_from_text,
+                            )
+                            output_file = generate_pptx_from_text(
+                                translated_text,
+                                out_pptx_path,
+                                title=original_filename,
+                                target_lang=target_lang,
+                                source_lang=source_language,
+                            )
+                            if output_file:
+                                output_file["url"] = f"/api/document/{document_id}/download/{out_pptx_name}"
                     elif output_format == "docx":
                         output_file = await self._generate_docx(
                             document_id, target_lang, translated_text, original_filename, preserve_layout
@@ -305,7 +363,7 @@ class DocumentTranslationEngine:
                     "language": target_lang,
                     "success": True,
                     "engine_used": engine_used,
-                    "layout_preserved": bool(layout_pdf_meta),
+                    "layout_preserved": bool(layout_pdf_meta or layout_pptx_meta),
                     "layout_warning": layout_warning,
                     "chunks_translated": chunks_ok,
                     "chunks_total": chunks_total,

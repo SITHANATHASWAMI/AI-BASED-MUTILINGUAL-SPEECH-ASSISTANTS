@@ -55,9 +55,86 @@ async def upload_document(
     try:
         file_ext = Path(file.filename).suffix.lower()
         is_image_upload = file_ext in {".jpg", ".jpeg", ".png", ".webp"}
+        is_pptx_upload = file_ext == ".pptx"
         fast_photo_mode = is_image_upload and preserve_layout and any(
-            fmt in {"pdf", "jpg", "jpeg"} for fmt in formats
+            fmt in {"pdf", "jpg", "jpeg", "pptx", "ppt"} for fmt in formats
         )
+        fast_pptx_mode = is_pptx_upload and preserve_layout and any(
+            fmt in {"pptx", "ppt"} for fmt in formats
+        )
+
+        # Single-pass in-place translation for .pptx uploads (keeps themes, shapes, tables & images!)
+        pptx_layout_attempted_failed = False
+        if fast_pptx_mode:
+            import json as _json
+            import uuid as _uuid
+            document_id = f"doc_{_uuid.uuid4().hex[:12]}"
+            safe_upload = document_processor.upload_dir / f"{document_id}_{Path(file.filename).name}"
+            safe_upload.write_bytes(file_data)
+            try:
+                translation_result = await translation_engine.translate_document(
+                    document_id=document_id,
+                    extracted_text="",
+                    source_language=source_language,
+                    target_languages=target_langs,
+                    output_formats=formats,
+                    preserve_layout=True,
+                    original_filename=file.filename,
+                    source_file_path=str(safe_upload),
+                )
+            except Exception as _px_err:
+                print(f"fast_pptx_mode error: {_px_err}")
+                translation_result = {"translations": []}
+
+            tr_list = translation_result.get("translations", [])
+            if any(t.get("success") and t.get("layout_preserved") for t in tr_list):
+                preview_txt = next((t.get("translated_text", "") for t in tr_list if t.get("success")), "")
+                slide_cnt = next(
+                    (f.get("slide_count", 1) for t in tr_list for f in (t.get("files") or []) if f.get("format") == "pptx"),
+                    1,
+                )
+                meta_obj = {
+                    "success": True,
+                    "document_id": document_id,
+                    "original_filename": file.filename,
+                    "file_type": "pptx",
+                    "file_size_bytes": len(file_data),
+                    "file_path": str(safe_upload),
+                    "source_language": source_language,
+                    "ocr_confidence": 1.0,
+                    "ocr_engine": "pptx_layout_translator",
+                    "word_count": len(preview_txt.split()),
+                    "page_count": slide_cnt,
+                    "extracted_text": preview_txt,
+                }
+                try:
+                    (document_processor.upload_dir / f"{document_id}_metadata.json").write_text(
+                        _json.dumps(meta_obj, indent=2, ensure_ascii=False),
+                        encoding="utf-8",
+                    )
+                except Exception:
+                    pass
+                return {
+                    "success": True,
+                    "error": None,
+                    "document_id": document_id,
+                    "original_filename": file.filename,
+                    "file_type": "pptx",
+                    "file_size_bytes": len(file_data),
+                    "source_language": source_language,
+                    "detected_language": source_language,
+                    "ocr_confidence": 1.0,
+                    "word_count": len(preview_txt.split()),
+                    "page_count": slide_cnt,
+                    "extracted_preview": preview_txt[:4000],
+                    "translations": tr_list,
+                    "status": "completed",
+                }
+            pptx_layout_attempted_failed = True
+            try:
+                safe_upload.unlink(missing_ok=True)
+            except Exception:
+                pass
 
         # Single-pass Vision optimization for photos: save directly and let image_layout_translator
         # detect boxes + translate in ONE Gemini Vision call (2x faster, avoids duplicate OCR 429s!).
@@ -163,12 +240,19 @@ async def upload_document(
             source_language=source_language,
             target_languages=target_langs,
             output_formats=formats,
-            preserve_layout=False if photo_layout_attempted_failed else preserve_layout,
+            preserve_layout=False if (photo_layout_attempted_failed or pptx_layout_attempted_failed) else preserve_layout,
             original_filename=file.filename,
             source_file_path=process_result.get("file_path"),
         )
         
         translations_list = translation_result.get("translations", [])
+        if pptx_layout_attempted_failed:
+            for _tr in translations_list:
+                if _tr.get("success") and not _tr.get("layout_warning"):
+                    _tr["layout_warning"] = (
+                        "In-place PPTX translation could not update slides directly; "
+                        "built a clean translated presentation deck instead."
+                    )
         if photo_layout_attempted_failed:
             for _tr in translations_list:
                 if _tr.get("success") and not _tr.get("layout_warning"):
@@ -255,6 +339,8 @@ def download_translated_file(document_id: str, filename: str):
     media_types = {
         ".pdf": "application/pdf",
         ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        ".ppt": "application/vnd.ms-powerpoint",
         ".txt": "text/plain",
         ".png": "image/png",
         ".jpg": "image/jpeg",
@@ -368,9 +454,9 @@ def get_supported_formats():
     return {
         "supported_input_formats": {
             "images": ["jpg", "jpeg", "png", "webp", "gif", "bmp"],
-            "documents": ["pdf", "txt", "docx"],
+            "documents": ["pdf", "pptx", "txt", "docx"],
         },
-        "supported_output_formats": ["pdf", "jpg", "docx", "txt"],
+        "supported_output_formats": ["pdf", "jpg", "pptx", "docx", "txt"],
         "ocr_engines": ["gemini", "tesseract"],
         "max_file_size_mb": 10,
         "max_pages": 50,
