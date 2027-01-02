@@ -185,6 +185,31 @@ class DocumentTranslationEngine:
                     except Exception as lp_err:
                         print(f"In-place PDF layout translation fallback: {lp_err}")
                         layout_pdf_meta = None
+                elif (
+                    preserve_layout
+                    and "pdf" in output_formats
+                    and src_p
+                    and src_p.exists()
+                    and src_p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+                ):
+                    try:
+                        from modules.module4_document_translation.backend.image_layout_translator import (
+                            translate_image_in_place,
+                        )
+                        base_name = Path(original_filename).stem
+                        out_pdf_name = f"{document_id}_{base_name}_{target_lang}.pdf"
+                        out_pdf_path = self.output_dir / out_pdf_name
+                        layout_pdf_meta = translate_image_in_place(
+                            source_image_path=src_p,
+                            output_pdf_path=out_pdf_path,
+                            target_lang=target_lang,
+                            source_lang=source_language,
+                        )
+                        if layout_pdf_meta:
+                            layout_pdf_meta["url"] = f"/api/document/{document_id}/download/{out_pdf_name}"
+                    except Exception as il_err:
+                        print(f"In-place image layout translation fallback: {il_err}")
+                        layout_pdf_meta = None
 
                 if layout_pdf_meta and layout_pdf_meta.get("translated_text"):
                     translated_text = layout_pdf_meta["translated_text"]
