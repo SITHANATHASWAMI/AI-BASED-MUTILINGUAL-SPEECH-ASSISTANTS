@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-3c569804d7d3",
+  "timestamp": "2027-01-02T09:59:38.322331+00:00",
+  "triggered": true,
+  "escalation_score": 1.0,
+  "threshold": 0.6,
+  "reasons": [
+    "Customer explicitly requested a human agent",
+    "Repeated unresolved turns (3)"
+  ],
+  "reason_summary": "Customer explicitly requested a human agent; Repeated unresolved turns (3)",
+  "queue_name": "General Multilingual Care",
+  "priority": "high"
+}

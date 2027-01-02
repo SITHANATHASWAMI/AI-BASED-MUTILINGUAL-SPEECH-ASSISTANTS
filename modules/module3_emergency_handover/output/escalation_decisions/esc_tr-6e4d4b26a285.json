@@ -1,0 +1,14 @@
+{
+  "trace_id": "tr-6e4d4b26a285",
+  "timestamp": "2027-01-02T09:59:36.736991+00:00",
+  "triggered": true,
+  "escalation_score": 1.0,
+  "threshold": 0.6,
+  "reasons": [
+    "Customer explicitly requested a human agent",
+    "Complex request keywords: overcharge"
+  ],
+  "reason_summary": "Customer explicitly requested a human agent; Complex request keywords: overcharge",
+  "queue_name": "Billing & Disputes Desk",
+  "priority": "high"
+}

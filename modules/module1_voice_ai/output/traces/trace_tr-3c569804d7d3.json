@@ -1,0 +1,188 @@
+{
+  "trace_id": "tr-3c569804d7d3",
+  "session_id": "pytest-sos-1",
+  "customer_id": 1,
+  "timestamp": "2027-01-02T09:59:39.138398+00:00",
+  "storage_mode": "mysql_live",
+  "total_latency_ms": 762,
+  "module_timings_ms": {
+    "m02_speech_recognition": 0,
+    "m03_language_intent": 3,
+    "m04_rag_knowledge": 13,
+    "m07_handover": 46,
+    "m05_response_generator": 683,
+    "m06_speech_synthesis": 0
+  },
+  "input": {
+    "raw_text": "Emergency help me, I need an ambulance!",
+    "normalized_text": "Emergency help me, I need an ambulance!",
+    "source": "web_speech_api",
+    "stt_confidence": 0.92,
+    "semantic_hints": []
+  },
+  "language": {
+    "language_code": "en-IN",
+    "language_name": "English (India)",
+    "confidence": 0.96,
+    "method": "english_lexicon",
+    "is_code_mixed": false
+  },
+  "intent": "human_handover",
+  "intent_label": "HUMAN_HANDOVER",
+  "intent_confidence": 0.161,
+  "top_3_intents": [
+    {
+      "intent": "human_handover",
+      "score": 0.161
+    },
+    {
+      "intent": "bill_inquiry",
+      "score": 0.1559
+    },
+    {
+      "intent": "package_inquiry",
+      "score": 0.1207
+    }
+  ],
+  "entities": {},
+  "rag": {
+    "top_score": 0.3396,
+    "documents": [
+      {
+        "chunk_id": "kb_handover_policy",
+        "source_type": "kb_document",
+        "category": "escalation",
+        "title": "Human Agent Escalation & Multilingual Support Hours",
+        "content": "Live human customer care specialists are available 24x7 for urgent network outages and lost SIM blocking, and from 7 AM to 11 PM in English, Hindi, Tamil, Telugu, Kannada, Bengali, Spanish, and French. Requests involving billing disputes, legal complaints, repeated unresolved issues, or direct agent requests are immediately transferred with the full conversation transcript.",
+        "score": 0.3396
+      },
+      {
+        "chunk_id": "kb_bill_dispute",
+        "source_type": "kb_document",
+        "category": "billing",
+        "title": "Bill Dispute & Refund Policy",
+        "content": "If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.",
+        "score": 0.086
+      },
+      {
+        "chunk_id": "pkg_PK-PRO-999",
+        "source_type": "service_package",
+        "category": "packages",
+        "title": "VoxTel Family Max 5G (PK-PRO-999)",
+        "content": "VoxTel Family Max 5G (Postpaid) costs INR 999.00 for 30 days. Data: 150.0 GB. Voice: Unlimited. SMS: Unlimited. Roaming included: Yes. Family bundle with 150 GB shared data, 2 free add-on SIMs, unlimited voice/SMS, priority support, and 2 OTT bundles. Features: 150 GB shared data, 2 free family SIMs, National roaming free, 2 OTT bundles + Priority Care.",
+        "score": 0.0284
+      }
+    ],
+    "account_facts": [
+      "Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).",
+      "Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).",
+      "Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.",
+      "Latest complaint: CMP-80552 (Network) — 'I want to register a complaint about slow internet', status: open, priority: high. Note: Pending review."
+    ]
+  },
+  "response": {
+    "text": "EMERGENCY ALERT (SOS-55739): Please call 108 immediately! I need an ambulance and urgent medical help right now! A priority human responder has also been notified.",
+    "english_draft": "I am very sorry to hear you are in an emergency situation. Please contact your local emergency services immediately for medical assistance. I am connecting you now to a human specialist with your reference ticket HO-17800 to provide further support.",
+    "provider": "gemini:gemini-3.1-flash-lite",
+    "translated_to_native": true
+  },
+  "tts": {
+    "success": false,
+    "provider": "skipped",
+    "voice": null,
+    "audio_url": null
+  },
+  "handover": {
+    "triggered": true,
+    "escalation_score": 1.0,
+    "priority": "high",
+    "queue_name": "General Multilingual Care",
+    "reasons": [
+      "Customer explicitly requested a human agent",
+      "Repeated unresolved turns (3)"
+    ],
+    "ticket_code": "HO-17800",
+    "ticket": {
+      "handover_id": 16,
+      "ticket_code": "HO-17800",
+      "session_id": "pytest-sos-1",
+      "customer_id": 1,
+      "reason": "Customer explicitly requested a human agent; Repeated unresolved turns (3)",
+      "escalation_score": 1.0,
+      "priority": "high",
+      "queue_name": "General Multilingual Care",
+      "detected_language": "en-IN",
+      "conversation_summary": "Escalated en-IN session for Aarav Sharma (+919820112233, Acct VX-1001). Trigger: Customer explicitly requested a human agent; Repeated unresolved turns (3). Latest query: \"Emergency help me, I need an ambulance!\"",
+      "transcript_json": [
+        {
+          "role": "system_meta",
+          "text": "Customer: Aarav Sharma (+919820112233) · Intent: human_handover (16%)",
+          "reason": "Customer explicitly requested a human agent; Repeated unresolved turns (3)",
+          "customer_name": "Aarav Sharma",
+          "customer_phone": "+919820112233",
+          "detected_intent": "human_handover",
+          "intent_confidence": 0.161
+        },
+        {
+          "role": "user",
+          "text": "Emergency help me, I need an ambulance!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Emergency help me, I need an ambulance!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Emergency help me, I need an ambulance!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        },
+        {
+          "role": "user",
+          "text": "Emergency help me, I need an ambulance!",
+          "intent": "human_handover",
+          "language": "en-IN"
+        }
+      ],
+      "status": "pending",
+      "assigned_agent": null,
+      "agent_note": null,
+      "created_at": "2027-01-02T15:29:38",
+      "resolved_at": null,
+      "customer_name": "Aarav Sharma",
+      "customer_phone": "+919820112233",
+      "account_number": "VX-1001",
+      "detected_intent": "human_handover",
+      "intent_confidence": 0.161,
+      "agent_messages": [],
+      "artifact_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module3_emergency_handover\\output\\handover_tickets\\HO-17800.json"
+    }
+  },
+  "emergency": {
+    "detected": true,
+    "category": "ambulance",
+    "helpline": "108",
+    "alert": {
+      "alert_id": 9,
+      "alert_code": "SOS-55739",
+      "user_id": null,
+      "reporter_name": "Aarav Sharma",
+      "phone_number": "+919820112233",
+      "category": "ambulance",
+      "helpline_number": "108",
+      "language_code": "en-IN",
+      "message": "Emergency help me, I need an ambulance!",
+      "spoken_phrase": "I need an ambulance and urgent medical help right now!",
+      "latitude": null,
+      "longitude": null,
+      "location_text": "Not shared",
+      "status": "dispatched",
+      "created_at": "2027-01-02T15:29:38",
+      "artifact_path": "D:\\AI BASED MUTILINGUAL SPEECH ASSISTANTS\\modules\\module3_emergency_handover\\output\\sos_alerts\\SOS-55739.json"
+    }
+  }
+}

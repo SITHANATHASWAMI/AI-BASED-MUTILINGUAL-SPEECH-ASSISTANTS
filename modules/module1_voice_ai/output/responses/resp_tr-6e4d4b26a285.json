@@ -1,0 +1,33 @@
+{
+  "trace_id": "tr-6e4d4b26a285",
+  "timestamp": "2027-01-02T09:59:37.753218+00:00",
+  "provider": "gemini:gemini-3.1-flash-lite",
+  "language_code": "en-IN",
+  "language_name": "English (India)",
+  "translated_to_native": true,
+  "intent": "human_handover",
+  "english_draft": "I understand your concern regarding the bill amount of INR 749.00. I am connecting you to a human specialist now to resolve this billing dispute, and your reference number is HO-39411. They will be able to assist you further with the details of your invoice.",
+  "response_text": "I understand your concern regarding the bill amount of INR 749.00. I am connecting you to a human specialist now to resolve this billing dispute, and your reference number is HO-39411. They will be able to assist you further with the details of your invoice.",
+  "rag_sources": [
+    {
+      "chunk_id": "kb_handover_policy",
+      "title": "Human Agent Escalation & Multilingual Support Hours",
+      "score": 0.3521
+    },
+    {
+      "chunk_id": "kb_bill_dispute",
+      "title": "Bill Dispute & Refund Policy",
+      "score": 0.1178
+    },
+    {
+      "chunk_id": "pkg_PK-PRO-999",
+      "title": "VoxTel Family Max 5G (PK-PRO-999)",
+      "score": 0.023
+    }
+  ],
+  "prompts": {
+    "system_prompt": "You are VoxTel, a warm, concise, and inclusive multilingual telecom voice customer service assistant. Always reply naturally in English (India) so your answer sounds great when spoken aloud. Keep answers clear, polite, accurate, and typically 2 to 4 short sentences (avoid markdown tables or heavy symbols). Ground every number, bill amount, due date, plan price, and ticket status STRICTLY in the provided Account Facts and Retrieved Knowledge Base documents. Never invent charges, ticket numbers, or promises. If handover is triggered, empathetically inform the customer they are being connected to a human specialist with their ticket reference.",
+    "user_prompt": "Customer Intent: human_handover\nCustomer Utterance: Please transfer me to a human agent, I was overcharged!\n\nLive Account Facts (from MySQL):\n- Customer: Aarav Sharma (VX-1001, Postpaid, Mumbai).\n- Active plan: VoxTel Smart Postpaid 75 (Postpaid, INR 599.00/cycle), validity: 30 days (started 2026-06-01, renews/expires 2027-01-01), used 48.2 GB of 75.0 GB (26.8 GB remaining).\n- Latest outstanding bill: INV-2026-1201 (Dec 2026) — INR 749.00, status: unpaid, due date: 2027-01-05.\n- Latest complaint: CMP-80552 (Network) — 'I want to register a complaint about slow internet', status: open, priority: high. Note: Pending review.\n\nRetrieved Telecom Knowledge:\n- [Human Agent Escalation & Multilingual Support Hours] (score 0.3521): Live human customer care specialists are available 24x7 for urgent network outages and lost SIM blocking, and from 7 AM to 11 PM in English, Hindi, Tamil, Telugu, Kannada, Bengali, Spanish, and French. Requests involving billing disputes, legal complaints, repeated unresolved issues, or direct agent requests are immediately transferred with the full conversation transcript.\n- [Bill Dispute & Refund Policy] (score 0.1178): If you notice an unexpected charge, duplicate deduction, or overcharge on your VoxTel bill, you can raise a billing dispute within 30 days of the invoice date. Verified overcharges are refunded to the original payment method or credited to the next invoice within 5 to 7 business days. Complex disputes or amounts above INR 500 should be escalated to a Billing Specialist human agent.\n- [VoxTel Family Max 5G (PK-PRO-999)] (score 0.023): VoxTel Family Max 5G (Postpaid) costs INR 999.00 for 30 days. Data: 150.0 GB. Voice: Unlimited. SMS: Unlimited. Roaming included: Yes. Family bundle with 150 GB shared data, 2 free add-on SIMs, unlimited voice/SMS, priority support, and 2 OTT bundles. Features: 150 GB shared data, 2 free family SIMs, National roaming free, 2 OTT bundles + Priority Care.\n\nEscalation Status: HANDOVER TRIGGERED: ticket=HO-39411, queue=Billing & Disputes Desk, reason=None\n\nRecent Context:\nuser: Please transfer me to a human agent, I was overcharged!\nuser: What is my outstanding bill amount?\nuser: Please transfer me to a human agent, I was overcharged!\nuser: What is my outstanding bill amount?\n\nRespond directly to the customer in English (India):"
+  },
+  "latency_ms": 924
+}

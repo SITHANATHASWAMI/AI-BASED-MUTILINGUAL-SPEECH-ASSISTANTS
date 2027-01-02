@@ -1,0 +1,58 @@
+{
+  "handover_id": 16,
+  "ticket_code": "HO-17800",
+  "session_id": "pytest-sos-1",
+  "customer_id": 1,
+  "reason": "Customer explicitly requested a human agent; Repeated unresolved turns (3)",
+  "escalation_score": 1.0,
+  "priority": "high",
+  "queue_name": "General Multilingual Care",
+  "detected_language": "en-IN",
+  "conversation_summary": "Escalated en-IN session for Aarav Sharma (+919820112233, Acct VX-1001). Trigger: Customer explicitly requested a human agent; Repeated unresolved turns (3). Latest query: \"Emergency help me, I need an ambulance!\"",
+  "transcript_json": [
+    {
+      "role": "system_meta",
+      "text": "Customer: Aarav Sharma (+919820112233) · Intent: human_handover (16%)",
+      "reason": "Customer explicitly requested a human agent; Repeated unresolved turns (3)",
+      "customer_name": "Aarav Sharma",
+      "customer_phone": "+919820112233",
+      "detected_intent": "human_handover",
+      "intent_confidence": 0.161
+    },
+    {
+      "role": "user",
+      "text": "Emergency help me, I need an ambulance!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Emergency help me, I need an ambulance!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Emergency help me, I need an ambulance!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    },
+    {
+      "role": "user",
+      "text": "Emergency help me, I need an ambulance!",
+      "intent": "human_handover",
+      "language": "en-IN"
+    }
+  ],
+  "status": "pending",
+  "assigned_agent": null,
+  "agent_note": null,
+  "created_at": "2027-01-02T15:29:38",
+  "resolved_at": null,
+  "customer_name": "Aarav Sharma",
+  "customer_phone": "+919820112233",
+  "account_number": "VX-1001",
+  "detected_intent": "human_handover",
+  "intent_confidence": 0.161,
+  "agent_messages": []
+}
