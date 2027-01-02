@@ -269,7 +269,11 @@ def _batch_translate_items(
             f"5. Keep concise table labels concise so they fit the exact same table cell.\n\n"
             f"{json.dumps(payload, ensure_ascii=False)}"
         )
-        raw = generate_text(prompt, timeout=35.0)
+        try:
+            raw = generate_text(prompt, timeout=35.0)
+        except Exception as ge:
+            print(f"Layout batch Gemini warning: {ge}")
+            raw = None
         parsed: Optional[Dict[str, Any]] = None
         if raw:
             cleaned = raw.strip()
@@ -509,18 +513,20 @@ def translate_pdf_in_place(
                 dest_x0 = max(cx0 + pad_x, x0)
                 dest_x1 = min(cx1 - pad_x, cx1 - pad_x)
 
-            dest_y0 = max(cy0 + pad_y, y0 - 1.0)
-            dest_y1 = min(cy1 - pad_y, y1 + (max(3.0, it["font_size"] * 0.5) if it["num_lines"] == 1 else 14.0))
+            # Keep exact original vertical baseline (aligns labels straight with Sl.No. 1..8)
+            dest_y0 = max(cy0 + pad_y, y0)
+            dest_y1 = min(cy1 - pad_y, y1 + (max(2.5, it["font_size"] * 0.42) if it["num_lines"] == 1 else 14.0))
 
             # Strictly clamp against BOTH other translated blocks AND untouched static items (dates/ticks/codes)
             all_obstacles = [o["bbox"] for o in items if o["id"] != it["id"]] + all_static_rects
             for ox0, oy0, ox1, oy1 in all_obstacles:
-                v_overlap = min(y1 + 2.0, oy1) - max(y0 - 2.0, oy0) > 1.0
+                # Treat near-same-baseline pairs (e.g. logo caption vs academic year) as horizontal neighbors
+                v_overlap = (min(y1 + 3.0, oy1) - max(y0 - 3.0, oy0) > 0.5) or (abs(oy0 - y0) <= 6.0)
                 if v_overlap:
-                    if ox0 >= x1 - 2.0:
-                        dest_x1 = min(dest_x1, ox0 - 3.5)
-                    if ox1 <= x0 + 2.0:
-                        dest_x0 = max(dest_x0, ox1 + 3.5)
+                    if ox0 >= x1 - 4.0 and ox0 >= x0 + 6.0:
+                        dest_x1 = min(dest_x1, ox0 - 4.0)
+                    if ox1 <= x0 + 4.0 and ox1 <= x1 - 6.0:
+                        dest_x0 = max(dest_x0, ox1 + 4.0)
                 h_overlap = min(dest_x1, ox1) - max(dest_x0, ox0) > 2.0
                 if h_overlap and oy0 >= y1 - 1.5:
                     dest_y1 = min(dest_y1, oy0 - 1.5)
@@ -541,7 +547,7 @@ def translate_pdf_in_place(
                 f"{font_face_css}\n"
                 f"body {{ margin: 0; padding: 0; font-family: {font_family_css}; "
                 f"font-size: {target_fs:.1f}pt; font-weight: {weight}; {nowrap} "
-                f"line-height: 1.18; color: {it['color']}; text-align: {it['align']}; }}"
+                f"line-height: 1.16; color: {it['color']}; text-align: {it['align']}; }}"
             )
             try:
                 page.insert_htmlbox(

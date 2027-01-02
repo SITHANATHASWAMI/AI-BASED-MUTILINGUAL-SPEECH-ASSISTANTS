@@ -727,11 +727,16 @@
 /* Two-column grid */
 .doc-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: 20px;
   align-items: start;
 }
 @media (max-width: 860px) { .doc-grid { grid-template-columns: 1fr; } }
+@media (max-width: 540px) {
+  .doc-lang-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .doc-lang-arrow { text-align: center; padding: 0; transform: rotate(90deg); }
+  .doc-hero { padding: 20px; }
+}
 
 /* Drop zone (crisp light surface, dark readable text) */
 .doc-dropzone {
@@ -888,7 +893,8 @@
   border-radius: 10px;
   padding: 10px 12px;
 }
-.doc-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-result-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.doc-view-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .doc-dl-btn {
   font: inherit;
   font-size: 12px;
