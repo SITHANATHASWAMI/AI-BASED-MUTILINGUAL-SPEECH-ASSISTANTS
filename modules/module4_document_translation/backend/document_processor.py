@@ -56,8 +56,17 @@ class DocumentProcessor:
             result = self._process_pdf(saved_path, source_language, ocr_engine)
         elif file_ext == ".txt":
             result = self._process_text(saved_path)
-        elif file_ext in {".docx", ".doc"}:
+        elif file_ext == ".docx":
             result = self._process_docx(saved_path, source_language)
+        elif file_ext == ".doc":
+            return {
+                "success": False,
+                "error": (
+                    "Legacy binary .doc (Word 97–2003) is not supported directly on serverless cloud. "
+                    "Please open it in Word / Google Docs, save as .docx, and upload again."
+                ),
+                "supported_formats": sorted(self.supported_image_formats | self.supported_doc_formats),
+            }
         elif file_ext == ".pptx":
             result = self._process_pptx(saved_path, source_language)
         elif file_ext == ".ppt":
@@ -138,9 +147,18 @@ class DocumentProcessor:
         }
 
     def _process_text(self, text_path: Path) -> dict:
-        """Process plain text file."""
+        """Process plain text file (UTF-8, UTF-8 BOM, Windows-1252, Latin-1)."""
         try:
-            text_content = text_path.read_text(encoding="utf-8")
+            raw = text_path.read_bytes()
+            text_content = None
+            for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+                try:
+                    text_content = raw.decode(enc)
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if text_content is None:
+                text_content = raw.decode("utf-8", errors="replace")
             word_count = len(text_content.split())
             
             return {
@@ -160,15 +178,33 @@ class DocumentProcessor:
             }
 
     def _process_docx(self, docx_path: Path, language_hint: str) -> dict:
-        """Process DOCX file."""
+        """Process DOCX file (paragraphs and tables in document order)."""
         try:
             from docx import Document
+            from docx.table import Table
+            from docx.text.paragraph import Paragraph
             
             doc = Document(docx_path)
-            
-            # Extract all text from paragraphs
-            paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
-            extracted_text = "\n\n".join(paragraphs)
+            blocks: List[str] = []
+            paragraph_count = 0
+            table_count = 0
+
+            for child in doc.element.body.iterchildren():
+                tag = child.tag.rsplit("}", 1)[-1]
+                if tag == "p":
+                    txt = Paragraph(child, doc).text.strip()
+                    if txt:
+                        blocks.append(txt)
+                        paragraph_count += 1
+                elif tag == "tbl":
+                    table_count += 1
+                    tbl = Table(child, doc)
+                    for row in tbl.rows:
+                        cells = [c.text.strip().replace("\n", " ") for c in row.cells if c.text.strip()]
+                        if cells:
+                            blocks.append(" | ".join(cells))
+
+            extracted_text = "\n\n".join(blocks)
             word_count = len(extracted_text.split())
             
             return {
@@ -176,8 +212,9 @@ class DocumentProcessor:
                 "extracted_text": extracted_text,
                 "ocr_confidence": 1.0,  # No OCR needed
                 "word_count": word_count,
-                "page_count": len(doc.sections),
-                "paragraph_count": len(paragraphs),
+                "page_count": max(1, len(doc.sections)),
+                "paragraph_count": paragraph_count,
+                "table_count": table_count,
                 "source_language": language_hint,
                 "engine_used": "docx_parser",
             }
