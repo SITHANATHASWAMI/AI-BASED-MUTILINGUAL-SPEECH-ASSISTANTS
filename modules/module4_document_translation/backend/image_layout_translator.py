@@ -122,9 +122,8 @@ def _detect_and_translate_regions(
     prompt = (
         f"Detect every distinct readable text phrase or label in this image and translate translatable phrases into natural {target_name} ({code}).\n"
         f"IMPORTANT RULES:\n"
-        f"- Group words that belong to the SAME visual phrase together (e.g., 'Good Health' is ONE item, 'Dreams Come True' is ONE item, 'Peace of Mind' is ONE item).\n"
-        f"- Keep brand handles, watermarks, standalone numbers/years (like '2027', '@G STELLA GEORGE', 'ShareChat', '1st Trend Lifestyle') untouched with \"translate\": false.\n"
-        f"- For decorative/stylized centerpiece words (like ornate silver 3D script 'Happy'), set \"translate\": true only if it can be cleanly replaced; otherwise include its translation in the list.\n"
+        f"- Group ALL lines of the SAME visual phrase into ONE tight box covering line 1 through the last line completely (e.g., BOTH 'Dreams' AND 'Come True' inside one box; BOTH 'Financial' AND 'Prosperity' inside one box; BOTH 'Good' AND 'Health' inside one box).\n"
+        f"- Keep brand handles, watermarks, standalone numbers/years (like '2027', '@G STELLA GEORGE', 'ShareChat', '1st Trend Lifestyle'), and huge decorative 3D/metallic/embossed centerpiece script words (like silver 3D 'Happy' above '2027') untouched with \"translate\": false.\n"
         f"- Return tightly fitting bounding boxes [ymin, xmin, ymax, xmax] as integers on a 0..1000 scale.\n"
         f"- Return ONLY a valid JSON array (no markdown commentary), each object strictly having keys:\n"
         f'  {{"text": "original phrase", "translated": "translated phrase", "box_2d": [ymin, xmin, ymax, xmax], "translate": true, "align": "center", "bold": true, "color": "#111111"}}\n'
@@ -200,11 +199,11 @@ def translate_image_in_place(
 
         if not should_tr or not trans_text:
             continue
-        # Skip replacing huge ornate 3D centerpiece script covering >16% height (keep art intact)
+        # Skip replacing huge ornate 3D centerpiece script covering >11% height & >38% width (keep art intact)
         ymin, xmin, ymax, xmax = [int(max(0, min(1000, float(v)))) for v in reg["box_2d"]]
         if ymax <= ymin or xmax <= xmin:
             continue
-        if (ymax - ymin) > 155 and (xmax - xmin) > 420:
+        if (ymax - ymin) > 110 and (xmax - xmin) > 380:
             continue
 
         x0 = int(xmin * w / 1000)
@@ -217,18 +216,19 @@ def translate_image_in_place(
         bg_rgb = _sample_bg_color(img, (x0, y0, x1, y1))
         text_color = _contrast_text_color(bg_rgb, str(reg.get("color") or ""))
 
-        # Paint soft feathered rounded patch slightly padded over original English text
-        pad_x = max(4, int((x1 - x0) * 0.06))
-        pad_y = max(3, int((y1 - y0) * 0.06))
+        # Paint 100% opaque rounded mask (slight blur softens outer edge only -> zero ghost text!)
+        pad_x = max(5, int((x1 - x0) * 0.08))
+        pad_y = max(4, int((y1 - y0) * 0.10))
         rx0, ry0 = max(0, x0 - pad_x), max(0, y0 - pad_y)
         rx1, ry1 = min(w - 1, x1 + pad_x), min(h - 1, y1 + pad_y)
         radius = min(14, max(4, (ry1 - ry0) // 4))
-        draw.rounded_rectangle([rx0, ry0, rx1, ry1], radius=radius, fill=(*bg_rgb, 242))
+        draw.rounded_rectangle([rx0, ry0, rx1, ry1], radius=radius, fill=(*bg_rgb, 255))
 
         render_items.append({
             "orig": orig_text,
             "text": trans_text,
             "rect": (rx0, ry0, rx1, ry1),
+            "bg_rgb": bg_rgb,
             "color": text_color,
             "align": reg.get("align") if reg.get("align") in {"left", "center", "right"} else "center",
             "bold": bool(reg.get("bold", True)),
@@ -237,9 +237,17 @@ def translate_image_in_place(
     if not render_items:
         return None
 
-    # Soften edges of painted masks slightly so they blend naturally into gradients/clock faces
-    soft_mask = mask_layer.filter(ImageFilter.GaussianBlur(radius=2.2))
-    masked_img = Image.alpha_composite(masked_img.convert("RGBA"), soft_mask).convert("RGB")
+    # Light 1.4px edge feather keeps center 100% opaque (zero English ghosting underneath!)
+    soft_mask = mask_layer.filter(ImageFilter.GaussianBlur(radius=1.4))
+    masked_img = Image.alpha_composite(masked_img.convert("RGBA"), soft_mask)
+    # Re-stamp core interior fully opaque so thin serif strokes never bleed through
+    core_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    core_draw = ImageDraw.Draw(core_layer)
+    for it in render_items:
+        rx0, ry0, rx1, ry1 = it["rect"]
+        rad = min(12, max(3, (ry1 - ry0) // 4))
+        core_draw.rounded_rectangle([rx0 + 2, ry0 + 2, rx1 - 2, ry1 - 2], radius=rad, fill=(*it["bg_rgb"], 255))
+    masked_img = Image.alpha_composite(masked_img, core_layer).convert("RGB")
 
     # Save cleaned background photo to a temp JPEG buffer in memory
     import io
@@ -276,14 +284,16 @@ def translate_image_in_place(
         box_h = pdf_rect.height
         words = max(1, len(it["text"].split()))
         lines_est = 2 if words >= 2 else 1
-        base_fs = max(7.0, min(22.0, (box_h / (lines_est * 1.38)) * (0.82 if is_indic else 0.92)))
+        base_fs = max(7.0, min(20.0, (box_h / (lines_est * 1.48)) * (0.86 if is_indic else 0.94)))
+        est_text_h = lines_est * base_fs * 1.25
+        v_pad = max(0.0, (box_h - est_text_h) / 2.0)
         weight = "700" if it["bold"] else "400"
         escaped = _html.escape(it["text"])
         css = (
             f"{font_face_css}\n"
             f"html, body {{ margin: 0; padding: 0; width: 100%; height: 100%; }}\n"
-            f"body {{ font-family: {font_family_css}; font-size: {base_fs:.1f}pt; font-weight: {weight}; "
-            f"line-height: 1.18; color: {it['color']}; text-align: {it['align']}; }}"
+            f"body {{ padding-top: {v_pad:.1f}pt; font-family: {font_family_css}; font-size: {base_fs:.1f}pt; font-weight: {weight}; "
+            f"line-height: 1.22; color: {it['color']}; text-align: {it['align']}; }}"
         )
         try:
             page.insert_htmlbox(
